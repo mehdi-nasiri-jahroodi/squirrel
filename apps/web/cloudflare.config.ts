@@ -6,9 +6,8 @@ export default defineConfig({
     entrypoint: "../api/src/index.ts",
     compatibilityDate: "2026-12-17",
     env: {
-      // Placeholder until the production database exists. Without an ID, a deploy would create
-      // one by itself, outside our choice of region.
-      DB: bindings.d1({ id: "00000000-0000-4000-8000-000000000000", name: "squirrel" }),
+      // The production database, stored in the EU. bun run dev uses a local copy under the same ID.
+      DB: bindings.d1({ id: "04268fdb-3c62-4b2a-9c9f-8318cfd0cd74", name: "squirrel" }),
       SIGNED_OUT_LIMIT: bindings.rateLimit({
         namespace: "1001",
         simple: { limit: 30, period: 60 },

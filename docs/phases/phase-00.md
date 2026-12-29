@@ -6,14 +6,14 @@
 
 Last updated: 2026-12-29. Numbers refer to "What this phase delivers".
 
-- **Done:** repository safety (1), monorepo (2), API (3), web page (4), local database (5), error shape (9), request logs (10), coding standards as checks (12).
+- **Done:** repository safety (1), monorepo (2), API (3), web page (4), local database (5), production database (6), error shape (9), request logs (10), coding standards as checks (12).
 - **Partly done:**
   - Checks and deploy (7): the checks run on GitHub and passed on the first push. Deploy is open.
   - Request limit (11): works locally. Whether the free Cloudflare plan includes it shows at the first deploy.
   - Monitoring (14): Issues is on in `cloudflare.config.ts`, but starts with the first deploy.
   - Asking before commits (13): `opencode.jsonc` is written but not tried.
-- **Not started:** production database (6), backups (8).
-- **Next step:** production database and automatic deploy, then the first backup.
+- **Not started:** backups (8).
+- **Next step:** automatic deploy with migrations, then the checks on the public address and the first backup.
 
 **Goal:** an empty web page on a public address that shows a live answer from the API and the database, and updates by itself when code reaches the main branch.
 
@@ -45,7 +45,7 @@ Sentry or another monitoring tool, sign-in, design, translations, real tables, m
 - [x] Install Bun 1.5 and Node LTS.
 - [x] Create a public GitHub repository named `squirrel`, with secret scanning and push protection on.
 - [x] Create a free Cloudflare account and sign in to its command-line tool.
-- [ ] Create the production database when the agent asks for it.
+- [x] Create the production database when the agent asks for it.
 - [ ] Create a Cloudflare access token with only the permissions needed to deploy, and store it in GitHub's secret settings. Never paste it into a chat or a file.
 
 ## Decisions already made
