@@ -1,0 +1,29 @@
+{
+  "name": "squirrel",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "engines": {
+    "bun": "1.5.0",
+    "node": ">=22.19.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run --cwd apps/web dev",
+    "build": "turbo run build",
+    "format": "bun fmt",
+    "verify:lint": "bun lint",
+    "verify:format": "bun fmt --check",
+    "verify:size": "bun scripts/check-file-size.ts",
+    "verify:tasks": "turbo run typecheck test build",
+    "verify": "bun run verify:lint && bun run verify:format && bun run verify:size && bun run verify:tasks"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "turbo": "2.11.18",
+    "typescript": "7.1.2"
+  }
+}

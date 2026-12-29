@@ -1,0 +1,49 @@
+[install]
+exact = true
+
+[lint]
+ignorePatterns = ["docs/", "apps/api/migrations/"]
+
+[lint.rules]
+"max-lines" = ["warn", { max = 300, skipBlankLines = true, skipComments = true }]
+"max-lines-per-function" = ["warn", { max = 80, skipBlankLines = true, skipComments = true }]
+"complexity" = ["warn", 12]
+"max-depth" = ["warn", 4]
+"import/no-cycle" = "error"
+"import/no-default-export" = "error"
+"unicorn/filename-case" = ["error", { case = "kebabCase" }]
+"@typescript-eslint/no-explicit-any" = "error"
+"@typescript-eslint/ban-ts-comment" = "error"
+"no-nested-ternary" = "error"
+"no-restricted-imports" = [
+  "error",
+  { patterns = [
+    { group = ["@radix-ui/*", "radix-ui", "react-day-picker", "@material-symbols/*"], message = "Only packages/ui imports these. Use our own components." },
+  ] },
+]
+
+[[lint.overrides]]
+files = ["packages/ui/**"]
+rules = { "no-restricted-imports" = "off" }
+
+# An override replaces the rule above, so routes repeat the interface libraries.
+[[lint.overrides]]
+files = ["**/*.routes.ts"]
+
+[lint.overrides.rules]
+"no-restricted-imports" = [
+  "error",
+  { patterns = [
+    { group = ["@radix-ui/*", "radix-ui", "react-day-picker", "@material-symbols/*"], message = "Only packages/ui imports these. Use our own components." },
+    { group = ["*.queries", "*.queries.ts", "drizzle-orm", "drizzle-orm/*"], message = "Routes call a service. Only queries talk to the database." },
+  ] },
+]
+
+# These tools read a default export.
+[[lint.overrides]]
+files = ["**/vite.config.ts", "**/cloudflare.config.ts", "apps/api/src/index.ts"]
+rules = { "import/no-default-export" = "off" }
+
+[fmt]
+printWidth = 100
+ignorePatterns = ["docs/", "AGENTS.md"]

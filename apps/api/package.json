@@ -1,0 +1,16 @@
+{
+  "name": "@squirrel/api",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "bun check",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@squirrel/schemas": "workspace:*",
+    "hono": "5.0.6"
+  }
+}

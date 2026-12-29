@@ -1,0 +1,11 @@
+# Phase 6: Install and offline entry
+
+**Status:** outline only. Do not build from this file yet.
+
+The web app can be installed on a phone. New expenses can be entered without a connection; they wait on the phone and are sent once, when the app is next open and online.
+
+**Overview:** the section "Phase 6: Install and offline entry" in `docs/plan.md`.
+
+**Rules already decided:** "Entering expenses offline" in `docs/plan.md`.
+
+**Details:** to be written after Phase 5 is complete, based on the code that exists then and what was learned. Follow the format of `phase-01.md`, and let the owner approve it before building starts.

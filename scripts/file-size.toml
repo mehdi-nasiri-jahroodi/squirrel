@@ -1,0 +1,12 @@
+# Read by check-file-size.ts. Only the size counts here, so all other rules are off.
+[lint]
+ignorePatterns = ["docs/", "apps/api/migrations/"]
+inlineConfig = false
+
+[lint.rules]
+"eslint/*" = "off"
+"@typescript-eslint/*" = "off"
+"react/*" = "off"
+"react-hooks/*" = "off"
+"bun/*" = "off"
+"max-lines" = ["error", { max = 600, skipBlankLines = true, skipComments = true }]
