@@ -1,13 +1,19 @@
 {
   "$schema": "https://opencode.ai/config.json",
   // The owner allows each of these once, never "always". The last matching rule wins.
+  // The leading * also covers npx, bunx and a full path to the tool.
   "permissions": [
     { "action": "shell", "resource": "git commit *", "effect": "ask" },
     { "action": "shell", "resource": "git push *", "effect": "ask" },
     { "action": "shell", "resource": "git merge *", "effect": "ask" },
     { "action": "shell", "resource": "git reset *", "effect": "ask" },
-    { "action": "shell", "resource": "cf deploy *", "effect": "ask" },
-    { "action": "shell", "resource": "bunx cf deploy *", "effect": "ask" },
-    { "action": "shell", "resource": "npx cf deploy *", "effect": "ask" },
+    { "action": "shell", "resource": "*cf deploy *", "effect": "ask" },
+    { "action": "shell", "resource": "*cf d1 *", "effect": "ask" },
+    // Costs also need the owner's exact text, see docs/cost-approval.md.
+    { "action": "shell", "resource": "*cf billing *", "effect": "ask" },
+    { "action": "shell", "resource": "*cf accounts billing *", "effect": "ask" },
+    { "action": "shell", "resource": "*cf accounts subscriptions *", "effect": "ask" },
+    { "action": "shell", "resource": "*cf zones subscriptions *", "effect": "ask" },
+    { "action": "shell", "resource": "*cf registrar *", "effect": "ask" },
   ],
 }

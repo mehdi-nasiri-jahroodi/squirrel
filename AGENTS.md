@@ -63,9 +63,15 @@ Do not update them after a question, a small fix or an idea that is not decided 
 | Anything useful that fits nowhere else | `docs/agent-notes.md` |
 
 - **Progress:** when a step is finished, update "Status" at the top of the phase file: not started, in progress or complete. While it is in progress, keep a short "Progress" section below it with what is done and what remains. Tick a "Done when" item only after testing it. A phase is complete only when every item is ticked.
+- **Last step:** after each implementation, replace the "Last step" line at the top of `docs/agent-notes.md`. Always one line, never a second one.
 - **Notes:** one to three lines with what, why and the date. Do not log what you did; Git shows that. Correct or delete what is no longer true.
 - Never change a decision or a rule without the owner's yes. List every doc change in your report.
 - The repository is public: no secrets or personal data.
+
+## Anything that costs money
+
+Never create or change a cost, such as a plan, subscription, payment method, domain or paid feature, unless the owner replied with exactly `APPROVE COST: <what> <amount>`. "Yes" or an approved plan is not enough. If you are unsure whether something costs money, treat it as if it does.
+**Before asking for this approval, read `docs/cost-approval.md`.**
 
 ## Stack
 
