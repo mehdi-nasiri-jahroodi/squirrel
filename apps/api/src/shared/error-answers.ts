@@ -7,11 +7,13 @@ export function answerNotFound(context: Context<ApiEnv>) {
   return context.json(error, 404);
 }
 
-export function answerUnexpectedError(cause: Error, context: Context<ApiEnv>) {
-  const requestId = context.get("requestId");
-  // Only the name: an error message can repeat amounts, notes or other request contents.
-  console.error({ requestId, cause: cause.name });
+export function answerTooManyRequests(context: Context<ApiEnv>) {
+  const error: ApiError = { code: "too_many_requests", requestId: context.get("requestId") };
+  return context.json(error, 429);
+}
 
-  const error: ApiError = { code: "internal_error", requestId };
+// The cause is not in the answer. The request log adds its name to the line.
+export function answerUnexpectedError(_cause: Error, context: Context<ApiEnv>) {
+  const error: ApiError = { code: "internal_error", requestId: context.get("requestId") };
   return context.json(error, 500);
 }

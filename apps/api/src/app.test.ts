@@ -1,12 +1,29 @@
-import { expect, spyOn, test } from "bun:test";
+import { afterEach, beforeEach, expect, type Mock, spyOn, test } from "bun:test";
 import { apiErrorSchema } from "@squirrel/schemas";
 import { createApp } from "./app";
 
-// Safe assertion: no request in this file reaches the database.
-const env = { DB: {} as D1Database };
+function buildEnv({ withinLimit = true } = {}) {
+  return {
+    // Safe assertion: no request in this file reaches the database.
+    DB: {} as D1Database,
+    SIGNED_OUT_LIMIT: { limit: async () => ({ success: withinLimit }) },
+  };
+}
+
+let log: Mock<typeof console.log>;
+let errorLog: Mock<typeof console.error>;
+
+beforeEach(() => {
+  log = spyOn(console, "log").mockImplementation(() => {});
+  errorLog = spyOn(console, "error").mockImplementation(() => {});
+});
+afterEach(() => {
+  log.mockRestore();
+  errorLog.mockRestore();
+});
 
 test("an unknown address answers in the shared error shape", async () => {
-  const response = await createApp().request("/api/unknown", {}, env);
+  const response = await createApp().request("/api/unknown", {}, buildEnv());
 
   expect(response.status).toBe(404);
   expect(apiErrorSchema.parse(await response.json()).code).toBe("not_found");
@@ -16,7 +33,7 @@ test("a caller cannot choose the request ID", async () => {
   const response = await createApp().request(
     "/api/unknown",
     { headers: { "X-Request-Id": "chosen-by-caller" } },
-    env,
+    buildEnv(),
   );
 
   const { requestId } = apiErrorSchema.parse(await response.json());
@@ -24,21 +41,76 @@ test("a caller cannot choose the request ID", async () => {
   expect(requestId).not.toBe("chosen-by-caller");
 });
 
-test("an unexpected failure keeps its message out of the answer and the log", async () => {
-  const log = spyOn(console, "error").mockImplementation(() => {});
+test("a request over the limit is refused before it reaches its route", async () => {
+  const app = createApp();
+  let reached = false;
+  app.get("/api/trial", (context) => {
+    reached = true;
+    return context.json({});
+  });
+
+  const response = await app.request("/api/trial", {}, buildEnv({ withinLimit: false }));
+
+  expect(response.status).toBe(429);
+  expect(apiErrorSchema.parse(await response.json()).code).toBe("too_many_requests");
+  expect(reached).toBe(false);
+  expect(log).toHaveBeenCalledTimes(1);
+});
+
+test("a request writes one log line without its contents, address or token", async () => {
+  const app = createApp();
+  app.post("/api/trial/:id", (context) => context.json({ note: "private-answer" }));
+
+  await app.request(
+    "/api/trial/private-id?search=private-search",
+    {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer private-token",
+        Cookie: "session=private-cookie",
+        "CF-Connecting-IP": "203.0.113.7",
+      },
+      body: JSON.stringify({ note: "private-note" }),
+    },
+    buildEnv(),
+  );
+
+  expect(log.mock.calls).toEqual([
+    [
+      {
+        requestId: expect.any(String),
+        method: "POST",
+        route: "/api/trial/:id",
+        status: 200,
+        durationMs: expect.any(Number),
+      },
+    ],
+  ]);
+  expect(errorLog).not.toHaveBeenCalled();
+});
+
+test("an unknown address is not written to the log", async () => {
+  await createApp().request("/api/private-address", {}, buildEnv());
+
+  expect(log).toHaveBeenCalledTimes(1);
+  expect(JSON.stringify(log.mock.calls)).not.toContain("private-address");
+});
+
+test("an unexpected failure is found by its request ID, without its message", async () => {
   const app = createApp();
   app.get("/api/failure", () => {
     throw new Error("private detail");
   });
 
-  const response = await app.request("/api/failure", {}, env);
+  const response = await app.request("/api/failure", {}, buildEnv());
   const body = await response.text();
-  const logged = JSON.stringify(log.mock.calls);
-  log.mockRestore();
+  const logged = JSON.stringify(errorLog.mock.calls);
 
   const error = apiErrorSchema.parse(JSON.parse(body));
   expect(response.status).toBe(500);
   expect(error.code).toBe("internal_error");
+  expect(errorLog).toHaveBeenCalledTimes(1);
+  expect(log).not.toHaveBeenCalled();
   expect(logged).toContain(error.requestId);
   expect(body + logged).not.toContain("private detail");
 });

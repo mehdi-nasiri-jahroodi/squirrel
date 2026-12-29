@@ -6,12 +6,14 @@
 
 Last updated: 2026-12-29. Numbers refer to "What this phase delivers".
 
-- **Done:** repository safety (1), monorepo (2), API (3), web page (4), local database (5), error shape (9), coding standards as checks (12).
+- **Done:** repository safety (1), monorepo (2), API (3), web page (4), local database (5), error shape (9), request logs (10), coding standards as checks (12).
 - **Partly done:**
   - Checks and deploy (7): the checks run on GitHub and passed on the first push. Deploy is open.
+  - Request limit (11): works locally. Whether the free Cloudflare plan includes it shows at the first deploy.
+  - Monitoring (14): Issues is on in `cloudflare.config.ts`, but starts with the first deploy.
   - Asking before commits (13): `opencode.jsonc` is written but not tried.
-- **Not started:** production database (6), backups (8), request logs (10), request limit (11), monitoring (14).
-- **Next step:** request logs and the request limit, which still need no Cloudflare account.
+- **Not started:** production database (6), backups (8).
+- **Next step:** production database and automatic deploy, then the first backup.
 
 **Goal:** an empty web page on a public address that shows a live answer from the API and the database, and updates by itself when code reaches the main branch.
 
@@ -80,10 +82,10 @@ A small trial on 28 December 2026 confirmed that these parts work together local
 - [ ] The public page shows an answer that came from the production database.
 - [ ] A failing test stops the deploy.
 - [ ] One production backup has passed the restore check.
-- [ ] An unknown API address and a deliberate failure both answer in the shared error shape, and the failure's request ID finds its log line.
+- [x] An unknown API address and a deliberate failure both answer in the shared error shape, and the failure's request ID finds its log line.
 - [ ] On the public address, a test failure appears in Cloudflare's Issues. The test route is removed afterwards.
-- [ ] Too many requests in a minute are refused with `too_many_requests`.
-- [ ] A test proves that a log line contains no request contents, address or token.
+- [x] Too many requests in a minute are refused with `too_many_requests`.
+- [x] A test proves that a log line contains no request contents, address or token.
 - [x] A trial file of 350 lines gives a warning, one of 650 lines fails, also with a comment that switches the rule off, and a route that imports a query fails. The trial files are removed afterwards.
 - [x] The health address already follows route, service, queries, as the example for later features.
 - [ ] The coding tool asks before a trial commit, and refusing it leaves everything uncommitted.

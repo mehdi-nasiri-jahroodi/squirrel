@@ -43,6 +43,10 @@ apps/web/src/
 - File names are in lower case with hyphens: `expense-form.tsx`. Components are `ExpenseForm`, hooks `useExpenseForm`, functions start with a verb: `postDueRules`.
 - Names say what something is in the words of the plan: expense, fixed cost, savings target. No `data`, `item`, `manager`, `handleStuff`, and no short forms.
 - No file called `utils` or `helpers`. Name it after what it does, such as `budget-month.ts`.
+- **Every fixed value has one place,** next to what it belongs to. Never write the same value twice; import it, also in tests.
+  - Used in one file: a named constant at the top of that file, such as `WARNING_POINTS`.
+  - Used in several files: a file named after the topic, such as `budget-status.ts`. No general `constants.ts`.
+  - Read by a tool: in that tool's configuration, such as the request limit in `cloudflare.config.ts`.
 - Named exports only, except where a tool needs a default export.
 - No circular imports. A feature does not import from inside another feature.
 
