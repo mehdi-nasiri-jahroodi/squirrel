@@ -4,16 +4,16 @@
 
 ## Progress
 
-Last updated: 2026-12-29. Numbers refer to "What this phase delivers".
+Last updated: 2026-12-30. Numbers refer to "What this phase delivers".
 
 - **Done:** repository safety (1), monorepo (2), API (3), web page (4), local database (5), production database (6), error shape (9), request logs (10), coding standards as checks (12).
 - **Partly done:**
-  - Checks and deploy (7): the checks run on GitHub for every pull request, and `main` accepts no direct pushes. Deploy is open.
+  - Checks and deploy (7): the checks run on GitHub for every pull request, and `main` accepts no direct pushes. The deploy job is written, but has not run yet.
   - Request limit (11): works locally. Whether the free Cloudflare plan includes it shows at the first deploy.
   - Monitoring (14): Issues is on in `cloudflare.config.ts`, but starts with the first deploy.
   - Asking before commits (13): `opencode.jsonc` is written but not tried.
 - **Not started:** backups (8).
-- **Next step:** automatic deploy with migrations, then the checks on the public address and the first backup.
+- **Next step:** merge the deploy job, then the checks on the public address and the first backup.
 
 **Goal:** an empty web page on a public address that shows a live answer from the API and the database, and updates by itself when code reaches the main branch.
 

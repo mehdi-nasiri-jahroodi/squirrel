@@ -20,6 +20,8 @@
     "verify:lint": "bun lint",
     "verify:format": "bun fmt --check",
     "verify:size": "bun scripts/check-file-size.ts",
+    "verify:types": "turbo run typecheck",
+    "verify:tests": "turbo run test",
     "verify:migrations": "bun run --cwd apps/api db:check",
     "verify:packages": "bun audit --audit-level=high",
     "verify:e2e": "turbo run test:e2e",

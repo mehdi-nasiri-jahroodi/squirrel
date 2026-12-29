@@ -1,6 +1,6 @@
 # Notes for the next session
 
-**Last step (2026-12-29):** Checks for pull requests, `main` protected on GitHub. Next: automatic deploy (Phase 0).
+**Last step (2026-12-30):** Deploy job written; merging it puts the app online for the first time. Next: check the public address and make the first backup (Phase 0).
 
 Things an agent needs to know that fit in no other document. The rule is in `AGENTS.md`, section "Keep the docs up to date". Correct or delete a note that is no longer true.
 
@@ -9,3 +9,4 @@ Things an agent needs to know that fit in no other document. The rule is in `AGE
 - **API tests (2026-12-29):** they run the built Worker, so run them with `bun run verify` or build `apps/web` first. A plain `bun test` can test an old build.
 - **Health hook (2026-12-29):** `useHealth` is in `apps/web` only because Phase 0 allows one shared package. Move it to `packages/api-client` when that package is created.
 - **drizzle-kit (2026-12-29):** it exits with 0 even after an error and cannot write to an absolute path. `check-migrations.ts` therefore reads its output.
+- **Public address (2026-12-30):** the repository is public, so never write the address of the app in it. The deploy job hides it in its log.
