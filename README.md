@@ -8,10 +8,11 @@ Needs [Bun](https://bun.com) 1.5.0 and Node 22.19 or later.
 
 ```sh
 bun install
+bun run db:reset
 bun run dev
 ```
 
-The page shows whether the API answers. `bun run verify` runs lint, format, file size, type checks, tests and the build.
+`db:reset` deletes the local database, runs all migrations and adds invented sample data. The page shows whether the API and the database answer. `bun run verify` runs lint, format, file size, type checks, tests and the build.
 
 ## Where things are
 

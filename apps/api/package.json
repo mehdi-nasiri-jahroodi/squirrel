@@ -7,10 +7,18 @@
   },
   "scripts": {
     "typecheck": "bun check",
-    "test": "bun test"
+    "test": "bun test",
+    "db:generate": "drizzle-kit generate",
+    "db:reset": "bun scripts/reset-local-database.ts"
   },
   "dependencies": {
     "@squirrel/schemas": "workspace:*",
+    "drizzle-orm": "0.45.4",
     "hono": "5.0.6"
+  },
+  "devDependencies": {
+    "@cloudflare/test-server": "0.3.2",
+    "@cloudflare/workers-types": "5.20261225.1",
+    "drizzle-kit": "0.31.11"
   }
 }

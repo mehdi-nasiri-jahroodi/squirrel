@@ -6,14 +6,12 @@
 
 Last updated: 2026-12-29. Numbers refer to "What this phase delivers".
 
-- **Done, tested locally:** monorepo (2), web page (4), error shape (9), coding standards as checks (12).
+- **Done:** repository safety (1), monorepo (2), API (3), web page (4), local database (5), error shape (9), coding standards as checks (12).
 - **Partly done:**
-  - Repository safety (1): ignore rules, example environment file and secret scan in GitHub's checks exist. Secret scanning and push protection on GitHub are open.
-  - API (3): the health address answers, but does not check the database yet.
-  - Checks and deploy (7): the workflow is written but has not run yet. Deploy is open.
+  - Checks and deploy (7): the checks run on GitHub and passed on the first push. Deploy is open.
   - Asking before commits (13): `opencode.jsonc` is written but not tried.
-- **Not started:** local database (5), production database (6), backups (8), request logs (10), request limit (11), monitoring (14).
-- **Next step:** local database, with the health address checking it.
+- **Not started:** production database (6), backups (8), request logs (10), request limit (11), monitoring (14).
+- **Next step:** request logs and the request limit, which still need no Cloudflare account.
 
 **Goal:** an empty web page on a public address that shows a live answer from the API and the database, and updates by itself when code reaches the main branch.
 
@@ -43,8 +41,8 @@ Sentry or another monitoring tool, sign-in, design, translations, real tables, m
 ## The owner's part
 
 - [x] Install Bun 1.5 and Node LTS.
-- [ ] Create a public GitHub repository named `squirrel`, with secret scanning and push protection on.
-- [ ] Create a free Cloudflare account and sign in to its command-line tool.
+- [x] Create a public GitHub repository named `squirrel`, with secret scanning and push protection on.
+- [x] Create a free Cloudflare account and sign in to its command-line tool.
 - [ ] Create the production database when the agent asks for it.
 - [ ] Create a Cloudflare access token with only the permissions needed to deploy, and store it in GitHub's secret settings. Never paste it into a chat or a file.
 
@@ -77,7 +75,7 @@ A small trial on 28 December 2026 confirmed that these parts work together local
 
 ## Done when
 
-- [ ] On a fresh copy of the repository, install, reset and start are the only steps needed to see the page say OK.
+- [x] On a fresh copy of the repository, install, reset and start are the only steps needed to see the page say OK.
 - [ ] A visible change on the main branch appears on the public address without manual work.
 - [ ] The public page shows an answer that came from the production database.
 - [ ] A failing test stops the deploy.
@@ -87,6 +85,6 @@ A small trial on 28 December 2026 confirmed that these parts work together local
 - [ ] Too many requests in a minute are refused with `too_many_requests`.
 - [ ] A test proves that a log line contains no request contents, address or token.
 - [x] A trial file of 350 lines gives a warning, one of 650 lines fails, also with a comment that switches the rule off, and a route that imports a query fails. The trial files are removed afterwards.
-- [ ] The health address already follows route, service, queries, as the example for later features.
+- [x] The health address already follows route, service, queries, as the example for later features.
 - [ ] The coding tool asks before a trial commit, and refusing it leaves everything uncommitted.
 - [ ] No secret, database file or backup is in the repository.

@@ -862,7 +862,7 @@ apps/api/
   src/index.ts           Hono app, the Worker's entry point
   src/db/
     client.ts            The connection file: creates Drizzle from env.DB
-    schema.ts            All tables
+    schema/              One file per table
     seed.ts              Invented sample data for local use
 ```
 

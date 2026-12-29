@@ -4,6 +4,7 @@
   "tasks": {
     "typecheck": { "dependsOn": ["^typecheck"] },
     "test": { "dependsOn": ["^typecheck"] },
+    "@squirrel/api#test": { "dependsOn": ["^typecheck", "@squirrel/web#build"] },
     "build": { "dependsOn": ["^typecheck"], "outputs": [".cloudflare/output/**"] }
   }
 }

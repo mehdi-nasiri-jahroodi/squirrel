@@ -41,9 +41,14 @@ files = ["**/*.routes.ts"]
 
 # These tools read a default export.
 [[lint.overrides]]
-files = ["**/vite.config.ts", "**/cloudflare.config.ts", "apps/api/src/index.ts"]
+files = [
+  "**/vite.config.ts",
+  "**/cloudflare.config.ts",
+  "apps/api/src/index.ts",
+  "**/drizzle.config.ts",
+]
 rules = { "import/no-default-export" = "off" }
 
 [fmt]
 printWidth = 100
-ignorePatterns = ["docs/", "AGENTS.md"]
+ignorePatterns = ["docs/", "AGENTS.md", "apps/api/migrations/"]

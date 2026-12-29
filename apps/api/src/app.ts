@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { requestId } from "hono/request-id";
+import { createDb } from "./db/client";
 import { healthRoutes } from "./features/health/health.routes";
 import type { ApiEnv } from "./shared/api-env";
 import { answerNotFound, answerUnexpectedError } from "./shared/error-answers";
@@ -9,6 +10,10 @@ export function createApp() {
 
   // No header name: a caller must not choose the ID that ends up in our logs.
   app.use(requestId({ headerName: "" }));
+  app.use(async (context, next) => {
+    context.set("db", createDb(context.env.DB));
+    await next();
+  });
   app.notFound(answerNotFound);
   app.onError(answerUnexpectedError);
 

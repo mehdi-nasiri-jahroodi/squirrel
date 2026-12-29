@@ -2,24 +2,22 @@ import { expect, spyOn, test } from "bun:test";
 import { apiErrorSchema } from "@squirrel/schemas";
 import { createApp } from "./app";
 
-test("the health address answers ok", async () => {
-  const response = await createApp().request("/api/health");
-
-  expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({ status: "ok" });
-});
+// Safe assertion: no request in this file reaches the database.
+const env = { DB: {} as D1Database };
 
 test("an unknown address answers in the shared error shape", async () => {
-  const response = await createApp().request("/api/unknown");
+  const response = await createApp().request("/api/unknown", {}, env);
 
   expect(response.status).toBe(404);
   expect(apiErrorSchema.parse(await response.json()).code).toBe("not_found");
 });
 
 test("a caller cannot choose the request ID", async () => {
-  const response = await createApp().request("/api/unknown", {
-    headers: { "X-Request-Id": "chosen-by-caller" },
-  });
+  const response = await createApp().request(
+    "/api/unknown",
+    { headers: { "X-Request-Id": "chosen-by-caller" } },
+    env,
+  );
 
   const { requestId } = apiErrorSchema.parse(await response.json());
   expect(requestId).not.toBe("");
@@ -33,7 +31,7 @@ test("an unexpected failure keeps its message out of the answer and the log", as
     throw new Error("private detail");
   });
 
-  const response = await app.request("/api/failure");
+  const response = await app.request("/api/failure", {}, env);
   const body = await response.text();
   const logged = JSON.stringify(log.mock.calls);
   log.mockRestore();
