@@ -10,6 +10,7 @@
     "test": "bun test",
     "db:generate": "drizzle-kit generate",
     "db:check": "bun scripts/check-migrations.ts",
+    "db:migrate:production": "bun scripts/migrate-production-database.ts",
     "db:reset": "bun scripts/reset-local-database.ts"
   },
   "dependencies": {

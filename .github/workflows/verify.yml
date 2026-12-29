@@ -1,4 +1,4 @@
-name: Verify
+name: Verify and deploy
 
 on:
   push:
@@ -38,3 +38,38 @@ jobs:
       - name: Install the browser for the end-to-end test
         run: bun run --cwd apps/web playwright install --with-deps chromium
       - run: bun run verify:e2e
+
+  deploy:
+    # Only main reaches production, and only after both jobs above have passed.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [secrets, verify]
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    env:
+      CF_SEND_TELEMETRY: "false"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      # Before the app, because new code can need a new table.
+      - name: Migrate the production database
+        run: bun run --cwd apps/api db:migrate:production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # The log is public, so the address of the app is hidden in it.
+      - name: Deploy the app
+        shell: bash
+        working-directory: apps/web
+        run: ./node_modules/.bin/cf deploy --prebuilt 2>&1 | sed -E 's/[a-z0-9-]+\.workers\.dev/***.workers.dev/g'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
