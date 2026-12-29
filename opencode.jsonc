@@ -7,6 +7,7 @@
     { "action": "shell", "resource": "git push *", "effect": "ask" },
     { "action": "shell", "resource": "git merge *", "effect": "ask" },
     { "action": "shell", "resource": "git reset *", "effect": "ask" },
+    { "action": "github_merge_pull_request", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "*cf deploy *", "effect": "ask" },
     { "action": "shell", "resource": "*cf d1 *", "effect": "ask" },
     // Costs also need the owner's exact text, see docs/cost-approval.md.

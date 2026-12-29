@@ -20,8 +20,11 @@
     "verify:lint": "bun lint",
     "verify:format": "bun fmt --check",
     "verify:size": "bun scripts/check-file-size.ts",
+    "verify:migrations": "bun run --cwd apps/api db:check",
+    "verify:packages": "bun audit --audit-level=high",
+    "verify:e2e": "turbo run test:e2e",
     "verify:tasks": "turbo run typecheck test build",
-    "verify": "bun run verify:lint && bun run verify:format && bun run verify:size && bun run verify:tasks"
+    "verify": "bun run verify:lint && bun run verify:format && bun run verify:size && bun run verify:migrations && bun run verify:tasks"
   },
   "devDependencies": {
     "@types/bun": "1.5.0",

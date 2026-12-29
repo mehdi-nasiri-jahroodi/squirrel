@@ -12,7 +12,7 @@ bun run db:reset
 bun run dev
 ```
 
-`db:reset` deletes the local database, runs all migrations and adds invented sample data. The page shows whether the API and the database answer. `bun run verify` runs lint, format, file size, type checks, tests and the build.
+`db:reset` deletes the local database, runs all migrations and adds invented sample data. The page shows whether the API and the database answer. `bun run verify` runs lint, format, file size, migrations, type checks, tests and the build. `bun run verify:e2e` opens the app in a real browser; run `bun run --cwd apps/web playwright install chromium` once before it.
 
 ## Where things are
 

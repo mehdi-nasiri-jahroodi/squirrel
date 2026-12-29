@@ -9,6 +9,7 @@
     "typecheck": "bun check",
     "test": "bun test",
     "db:generate": "drizzle-kit generate",
+    "db:check": "bun scripts/check-migrations.ts",
     "db:reset": "bun scripts/reset-local-database.ts"
   },
   "dependencies": {
