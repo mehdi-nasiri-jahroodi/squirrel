@@ -270,7 +270,7 @@ TypeScript runs everywhere, so types and business rules are written once. One Cl
 | Icons | `@material-symbols/svg-500` | Google’s Material Symbols as SVG; one package for web and mobile, only used icons are shipped |
 | Forms on web | TanStack Form | Our fields are registered once for all forms; works with Zod and checks field names |
 | Mobile | React Native + Expo | One codebase for Android and later iOS |
-| Tests | bun test for everything | API tests use Cloudflare’s test server, which runs the real Worker with a local D1 |
+| Tests | bun test for everything | API tests use Cloudflare’s test server, which runs the real Worker with a local D1. Playwright opens the real page in a browser for end-to-end tests |
 
 Bun is the default tool in every package. The API, web and mobile apps each need a few tools beside it; the appendix lists them.
 

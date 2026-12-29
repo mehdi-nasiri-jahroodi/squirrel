@@ -39,7 +39,8 @@ For any screen, also open `docs/design/README.md`. It lists the pictures and the
 4. Build only the current phase. Do not add code, tables or packages for later phases. The base components listed for Phase 2 are the one exception: they are built before the screens that use them.
 5. If the phase file and the code disagree, or a documented command fails, stop and say so. Do not work around it silently.
 6. Before finishing, run `bun run verify` and go through every "Done when" item. Report what passed, what did not, and what you could not test, in the form described in `docs/coding-standards.md`.
-7. **Never commit, push, merge or deploy without the owner's clear yes.** The owner reviews every change first. The steps are in `docs/coding-standards.md`, "Commits need the owner's yes".
+7. **Never commit or push directly to `main`.** Work on a branch and open a pull request. Merge only when all checks pass and the owner said yes to this merge. Once automatic deploy exists, merging puts the app online.
+8. **Never commit, push, merge or deploy without the owner's clear yes.** The owner reviews every change first. The steps are in `docs/coding-standards.md`, "Commits need the owner's yes".
 
 The owner is an experienced frontend developer who is newer to backend and databases. Explain backend and database choices in one or two plain sentences.
 

@@ -94,13 +94,16 @@ A request always takes the same path, so every feature reads the same way:
 
 The owner reviews everything before it becomes part of the history.
 
-1. When a step is finished and `bun run verify` passes, leave the changes uncommitted.
-2. Say what changed, which files to look at first, and suggest the commit message.
-3. Wait. Commit only after a clear yes to this commit, and only the files that were shown.
+1. Work on a branch named after the change, such as `add-expense-form`. GitHub refuses direct pushes to `main`.
+2. When a step is finished and `bun run verify` passes, leave the changes uncommitted.
+3. Say what changed, which files to look at first, and suggest the commit message.
+4. Wait. Commit only after a clear yes to this commit, and only the files that were shown.
+5. Push the branch and open a pull request. GitHub runs `verify`, the package security check, the browser test and the secret scan.
+6. When all checks pass, ask for the merge.
 
 - **One yes is for one commit.** It does not cover the next one. A yes to a plan or a phase is not a yes to commit.
 - **If anything changes after the yes,** show it again and ask again.
-- **Push, merge and deploy each need their own yes.** A push to the main branch also deploys, so say that when asking. The same goes for any command that changes the production database.
+- **Push, merge and deploy each need their own yes.** Merging into main also deploys, so say that when asking. The same goes for any command that changes the production database.
 - **Never throw away or rewrite work without a yes:** no reset, no discarding of changes, no amending, no force push.
 - Do not start the next step on top of unreviewed changes, unless the owner says so.
 

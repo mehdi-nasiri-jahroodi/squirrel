@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "cf dev",
     "build": "cf build",
-    "typecheck": "bun check"
+    "typecheck": "bun check",
+    "test:e2e": "bun test e2e"
   },
   "dependencies": {
     "@squirrel/schemas": "workspace:*",
@@ -14,12 +15,15 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@cloudflare/test-server": "0.3.2",
     "@cloudflare/vite-plugin": "2.2.3",
     "@squirrel/api": "workspace:*",
+    "@types/bun": "1.5.0",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.4.0",
     "cf": "1.4.0",
+    "playwright": "1.66.1",
     "vite": "8.4.6"
   }
 }
