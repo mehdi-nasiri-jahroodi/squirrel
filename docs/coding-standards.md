@@ -98,7 +98,7 @@ The owner reviews everything before it becomes part of the history.
 2. When a step is finished and `bun run verify` passes, leave the changes uncommitted.
 3. Say what changed, which files to look at first, and suggest the commit message.
 4. Wait. Commit only after a clear yes to this commit, and only the files that were shown.
-5. Push the branch and open a pull request. GitHub runs `verify`, the package security check, the browser test and the secret scan.
+5. Push the branch and open a pull request. GitHub runs the jobs in `.github/workflows/verify.yml`. The last one, `verify`, passes only if all others did. A new check becomes a job there and is added to the `needs` of `verify`.
 6. When all checks pass, ask for the merge.
 
 - **One yes is for one commit.** It does not cover the next one. A yes to a plan or a phase is not a yes to commit.

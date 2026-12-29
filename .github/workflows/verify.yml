@@ -18,31 +18,59 @@ jobs:
       - name: Scan the history for secrets
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
 
-  verify:
+  code:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: bun run verify:lint
+      - run: bun run verify:format
+      - run: bun run verify:size
+      - run: bun run verify:types
+      - name: Check packages for known security problems
+        run: bun run verify:packages
+
+  migrations:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
-          # The migration check compares with main.
+          # The check compares with main.
           fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
-      - run: bun install --frozen-lockfile
-      - run: bun run verify
-      - name: Check packages for known security problems
-        run: bun run verify:packages
-      - name: Install the browser for the end-to-end test
-        run: bun run --cwd apps/web playwright install --with-deps chromium
+      - uses: ./.github/actions/setup
+      - run: bun run verify:migrations
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: bun run verify:tests
+
+  browser-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: bun run --cwd apps/web playwright install --with-deps chromium
       - run: bun run verify:e2e
 
+  # The one check that main requires, so a new job above needs no change in GitHub's settings.
+  verify:
+    # Without always(), a failed job would skip this one, and GitHub accepts a skipped check.
+    if: always()
+    needs: [secrets, code, migrations, tests, browser-test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job above must have passed
+        run: test "$ALL_PASSED" = "true"
+        env:
+          ALL_PASSED: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}
+
   deploy:
-    # Only main reaches production, and only after both jobs above have passed.
+    # Only main reaches production, and only after every check has passed.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [secrets, verify]
+    needs: verify
     runs-on: ubuntu-latest
     concurrency:
       group: deploy
@@ -51,13 +79,7 @@ jobs:
       CF_SEND_TELEMETRY: "false"
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
-      - run: bun install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: bun run build
       # Before the app, because new code can need a new table.
       - name: Migrate the production database
