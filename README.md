@@ -25,3 +25,5 @@ bun run dev
 | `docs/phases`      | One file for each phase                |
 | `docs/design`      | Screen designs, with invented data     |
 | `AGENTS.md`        | Rules for coding agents                |
+
+`bun run db:backup` saves the production database to `~/squirrel-backups`, outside this repository. `bun run db:backup:check` proves that the newest backup can be restored, without touching any other database. The first backup needs a sign-in with limited permissions: `./apps/api/node_modules/.bin/wrangler login --scopes account:read user:read d1:write`. Without `--scopes`, the sign-in also covers deploys and billing.

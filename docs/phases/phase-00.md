@@ -6,14 +6,11 @@
 
 Last updated: 2026-12-30. Numbers refer to "What this phase delivers".
 
-- **Done:** repository safety (1), monorepo (2), API (3), web page (4), local database (5), production database (6), error shape (9), request logs (10), coding standards as checks (12).
+- **Done:** repository safety (1), monorepo (2), API (3), web page (4), local database (5), production database (6), checks and deploy (7), error shape (9), request logs (10), request limit (11), backups (8), coding standards as checks (12).
 - **Partly done:**
-  - Checks and deploy (7): the checks run on GitHub for every pull request, and `main` accepts no direct pushes. The deploy job is written, but has not run yet.
-  - Request limit (11): works locally. Whether the free Cloudflare plan includes it shows at the first deploy.
-  - Monitoring (14): Issues is on in `cloudflare.config.ts`, but starts with the first deploy.
+  - Monitoring (14): Issues is on. `/api/test-failure` fails on purpose to prove it, and must be removed afterwards.
   - Asking before commits (13): `opencode.jsonc` is written but not tried.
-- **Not started:** backups (8).
-- **Next step:** merge the deploy job, then the checks on the public address and the first backup.
+- **Next step:** see the deliberate failure in Issues, then remove its address.
 
 **Goal:** an empty web page on a public address that shows a live answer from the API and the database, and updates by itself when code reaches the main branch.
 
@@ -78,10 +75,10 @@ A small trial on 28 December 2026 confirmed that these parts work together local
 ## Done when
 
 - [x] On a fresh copy of the repository, install, reset and start are the only steps needed to see the page say OK.
-- [ ] A visible change on the main branch appears on the public address without manual work.
-- [ ] The public page shows an answer that came from the production database.
+- [x] A visible change on the main branch appears on the public address without manual work.
+- [x] The public page shows an answer that came from the production database.
 - [ ] A failing test stops the deploy.
-- [ ] One production backup has passed the restore check.
+- [x] One production backup has passed the restore check.
 - [x] An unknown API address and a deliberate failure both answer in the shared error shape, and the failure's request ID finds its log line.
 - [ ] On the public address, a test failure appears in Cloudflare's Issues. The test route is removed afterwards.
 - [x] Too many requests in a minute are refused with `too_many_requests`.
