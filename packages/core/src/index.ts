@@ -19,3 +19,11 @@ export {
   type SavingsResult,
   type SavingsTarget,
 } from "./month/savings";
+export {
+  summarizeReport,
+  type Report,
+  type ReportCategory,
+  type ReportColumn,
+  type ReportInput,
+} from "./report/report";
+export { findReportPeriod, type ReportChoice } from "./report/report-period";

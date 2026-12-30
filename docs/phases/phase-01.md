@@ -6,8 +6,8 @@
 
 Last updated: 2026-12-30. Numbers refer to "What this phase delivers".
 
-- **Done:** amounts (1), budget months (2) with the time zone function, month summary (3), budget status (4) and savings target (5).
-- **Next step:** the report (6), then the private comparison with the sheet.
+- **Done:** amounts (1), budget months (2) with the time zone function, month summary (3), budget status (4), savings target (5) and report (6).
+- **Next step:** the private comparison with the sheet.
 
 **Goal:** every money calculation is correct and tested before any screen or table uses it.
 
@@ -77,9 +77,12 @@ Tables, API, screens, translations, currency conversion, and editing fixed costs
 - The rules for periods are in "Report periods" in `docs/plan.md`.
 - The current month and partly included months count in the total, but not in the average, the highest or the lowest month.
 - The average counts only months that have expenses.
-- "Left over" is given only when the period has whole months.
+- "Left" is given only when the period has whole months.
 - A month without entries is empty, not zero, so it is never the lowest month.
 - If two months tie, the earlier one is shown.
+- A period that touches more than 12 budget months is shown by year.
+- A share is the part of all categories together. A category that refunds bring below zero has no share and is left out of that sum, so no share passes 100%.
+- An average is rounded to the nearest minor unit. It is the only rounded amount.
 
 ## Example to match
 
@@ -121,8 +124,8 @@ Savings, using the same entries and a usual target of 500.00:
 ## Done when
 
 - [x] Both examples above give exactly these results.
-- [ ] Tests cover an empty month, a month with only refunds, a negative "left", and a year with a missing month.
-- [ ] Report tests cover six months ending with a running month, six months that cross into a new year, a period of three years, a period with partly included years, and a custom period that starts and ends in the middle of a month.
+- [x] Tests cover an empty month, a month with only refunds, a negative "left", and a year with a missing month.
+- [x] Report tests cover six months ending with a running month, six months that cross into a new year, a period of three years, a period with partly included years, and a custom period that starts and ends in the middle of a month.
 - [x] Tests cover the exact limits: just under and exactly 15 points ahead of the days passed, days 7 and 8 of the budget month, and just under, exactly and just over 100%.
 - [x] The budget month rules hold for every start day over a normal and a leap year.
 - [x] Time zone tests cover 31 January 23:30 UTC, which is 1 February in Berlin, a day when the clocks change, and a time zone behind UTC.

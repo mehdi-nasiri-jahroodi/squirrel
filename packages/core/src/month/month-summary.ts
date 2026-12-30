@@ -30,7 +30,7 @@ type MonthEntries = {
   expenses: ExpenseEntry[];
 };
 
-function sumSpending(currency: Currency, expenses: ExpenseEntry[]): Spending {
+export function sumSpending(currency: Currency, expenses: ExpenseEntry[]): Spending {
   const fixedCostsMinor = sumAmounts(
     currency,
     expenses.filter((expense) => expense.isFixedCost),

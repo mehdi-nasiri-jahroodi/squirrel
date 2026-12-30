@@ -465,11 +465,12 @@ The list shows a scheduled change under the current amount, such as “950 from 
 - **Ready-made periods use whole budget months** and end with the current one. “Last 6 months” in December means July to December; in February 2028 it means September 2027 to February 2028.
 - **A period may cross into another year** at any point, such as two months of 2027 and four of 2028. The headings then include the year, and nothing else changes.
 - **The current month is marked “so far”.** It counts in the total, but not in the average, the highest or the lowest month.
-- **A custom period can start and end on any day.** Up to 12 months, the report has one column a month. A longer period has one column a calendar year. Months that are only partly included are marked and treated like the current month.
+- **A custom period can start and end on any day.** If it touches up to 12 budget months, the report has one column a month. A longer period has one column a calendar year. Months that are only partly included are marked and treated like the current month.
 - **In a longer period, a year that is only partly included is marked** with its months, such as “2027, Nov to Dec”. It counts in the total, but not in the average a year, or the highest or lowest year. Without at least one whole year, the average is shown a month.
-- **“Left over” needs whole months**, because income belongs to a month and not to a day. A custom period that cuts through a month does not show it.
+- **“Left” needs whole months**, because income belongs to a month and not to a day. A custom period that cuts through a month does not show it.
 - **One month or less** shows amounts and shares only, without month columns.
 - **The report counts fixed and everyday costs together**, unlike budgets.
+- **Shares add up to 100%.** A category that refunds bring below zero has no share and is left out of the sum.
 
 ### Report charts
 
