@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import type { Money } from "@squirrel/schemas";
 import type { MonthSummary } from "./month-summary";
 import { findSavingsTarget, type SavingsTarget, summarizeSavings } from "./savings";
 
@@ -56,4 +57,35 @@ test("without a target or without income there is no savings result", () => {
 
   expect(summarizeSavings({ summary: withIncome, target: null, dueFixedCosts: [] })).toBeNull();
   expect(summarizeSavings({ summary: buildSummary(0, 0), target, dueFixedCosts: [] })).toBeNull();
+});
+
+test("the latest usual target applies, in whatever order they are listed", () => {
+  const oldestFirst = [
+    buildTarget("usual", "2027-01", 50000),
+    buildTarget("usual", "2027-06", 60000),
+  ];
+
+  expect(findSavingsTarget(oldestFirst, "2027-07")?.amountMinor).toBe(60000);
+  expect(findSavingsTarget(oldestFirst.toReversed(), "2027-07")?.amountMinor).toBe(60000);
+});
+
+test("all fixed costs still due count as used savings before they are paid", () => {
+  const dueFixedCosts: Money[] = [
+    { amountMinor: 50000, currency: "EUR" },
+    { amountMinor: 30000, currency: "EUR" },
+  ];
+
+  expect(summarizeSavings({ summary: buildSummary(100000, 0), target, dueFixedCosts })).toEqual({
+    safeToSpendMinor: 0,
+    savingsUsedMinor: 30000,
+    savingsKeptMinor: 20000,
+  });
+});
+
+test("a target or a cost still due in another currency is refused", () => {
+  const summary = buildSummary(100000, 0);
+  const dollars: Money = { amountMinor: 1000, currency: "USD" };
+
+  expect(() => summarizeSavings({ summary, target: dollars, dueFixedCosts: [] })).toThrow();
+  expect(() => summarizeSavings({ summary, target, dueFixedCosts: [dollars] })).toThrow();
 });

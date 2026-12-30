@@ -43,7 +43,7 @@ The examples here and under "Budget and savings" belong together: a household ea
 | **Budget**         | `budget`           | The most a household wants to spend in one category in a month. Optional, one for each category | €400 for groceries    | `40000`, with its currency |
 | **Savings target** | `SavingsTarget`    | What the whole household wants to keep of a month's money. Optional, one for each month         | €500                  | `50000`, with its currency |
 | **Safe to spend**  | `safeToSpendMinor` | What can still be spent without using savings. Fixed costs still to come are already taken off  | €1,400                | `140000`                   |
-| **Savings used**   | `savingsUsedMinor` | The part of the savings target that is already spent                                            | €0                    | `0`                        |
+| **Savings used**   | `savingsUsedMinor` | The part of the savings target that is already spent, or needed for fixed costs still to come   | €0                    | `0`                        |
 | **Savings kept**   | `savingsKeptMinor` | The part of the savings target that is still there                                              | €500                  | `50000`                    |
 
 A budget has one of three statuses:
@@ -54,15 +54,15 @@ A budget has one of three statuses:
 | **Spending too fast** | `spending_fast` | Some budget is left, but spending is well ahead of the calendar |
 | **Used up**           | `used_up`       | The whole budget is spent, or more                              |
 
-**First warning day** (`firstWarningDay`): the day of the budget month from which "spending too fast" can appear. "Used up" never waits.
+**First warning day** (`firstWarningDay`): the day of the budget month from which "spending too fast" can appear. A household chooses the start of the month, or after one, two or three weeks: day 1, 8, 15 or 22. "Used up" never waits.
 
 ## Entries and time
 
-| Word             | In code           | Meaning                                                                                   | Example                                              |
-| ---------------- | ----------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| **Refund**       | A negative amount | Own money that comes back. It lowers the spending of its category in the month it arrives | Returned shoes for €60: `-6000`                      |
-| **Budget month** | `BudgetMonth`     | The month an entry counts for. It can start on any day, such as payday                    | Starting on the 25th, 25 January counts for February |
-| **Start day**    | `startDay`        | The day a budget month begins                                                             | 25                                                   |
+| Word             | In code           | Meaning                                                                                                                                                     | Example                                              |
+| ---------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| **Refund**       | A negative amount | Own money that comes back. It lowers the spending of its category in the month it arrives, and is the same kind of cost, fixed or everyday, as the original | Returned shoes for €60: `-6000`                      |
+| **Budget month** | `BudgetMonth`     | The month an entry counts for. It can start on any day, such as payday                                                                                      | Starting on the 25th, 25 January counts for February |
+| **Start day**    | `startDay`        | The day a budget month begins                                                                                                                               | 25                                                   |
 
 ## Words to avoid
 

@@ -68,3 +68,9 @@ test("an expense in another currency is refused", () => {
 
   expect(() => summarizeMonth({ ...FEBRUARY, incomes: [], expenses })).toThrow();
 });
+
+test("an income in another currency is refused", () => {
+  const incomes = [{ month: "2027-02", amountMinor: 1000, currency: "USD" as const }];
+
+  expect(() => summarizeMonth({ ...FEBRUARY, incomes, expenses: [] })).toThrow();
+});

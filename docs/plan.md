@@ -132,6 +132,7 @@ Phases 0 to 11 are the MVP. Phases 12 to 18 come later, in an order that can cha
 - Show the four most used categories and “More”, which opens all of them without scrolling.
 - Add a refund switch, which saves the amount as negative. Nobody types a minus.
 - Add “Refund” to an existing expense. It opens the form for a new entry with the same amount and category and today’s date; for a part refund the person lowers the amount. The original stays unchanged, so earlier months keep their totals.
+- A refund is the same kind of cost as the original: money back from a car loan lowers the fixed costs and leaves the Car budget as it is. The app takes the kind from the original, so nobody has to choose it.
 - The amount field shows 0.00 as a placeholder and takes only digits and one decimal separator, with no more decimals than the currency has.
 - When a typed amount such as 1,250 is refused, the message also says that thousands separators are not used.
 - Accept expense dates only in a sensible range of years, to catch typos such as 0207-01-10.
@@ -585,7 +586,7 @@ Better Auth also creates **session** (one row per signed-in device), **account**
 | display_currency | text | Currency used for totals and as the default for new entries, such as EUR |
 | time_zone | text | Decides when a day and month begin for the household, such as Europe/Berlin; set once at setup |
 | month_start_day | number, 1 to 31 | Day the budget month starts; default 1. Uses the last day in shorter months |
-| first_warning_day | number, 1 to 31 | Day of the budget month from which amber can appear; default 8, and 1 means no waiting time. Added in Phase 9 |
+| first_warning_day | 1, 8, 15 or 22 | Day of the budget month from which amber can appear; default 8. Added in Phase 9 |
 
 By default a budget month is a normal calendar month. A household paid on the 25th can set `month_start_day` to 25, so January 25 to February 24 becomes one budget month.
 
@@ -708,8 +709,8 @@ It posts once at the start of each budget month. One-off income, such as a bonus
 | Field | Type | Meaning |
 | --- | --- | --- |
 | household_id | → household | Owner of the budget |
-| category_id | → category | Category being limited, everyday costs only |
-| amount_minor, currency | whole number, text | Monthly limit |
+| category_id | → category | Category the budget is for, everyday costs only |
+| amount_minor, currency | whole number, text | Budget for one month |
 | effective_from | month | Applies from this month until a newer row replaces it |
 
 **savings_target**
@@ -786,9 +787,9 @@ Alert rules:
 - **On track is indigo, the normal color of the app.** There is no green: only amber and red ask for attention.
 - **Amber and red mean money status only.** They are never used for branding. Amber also marks savings that have been used.
 - **Red appears when a category’s budget is used up or passed.** The text says “Used up” or gives the amount over.
-- **Amber appears when spending runs well ahead of the calendar**, while some budget is left. Example: 70% of groceries used by mid-month shows “Spending faster than planned”. 85% used near the end of the month is on pace, so it stays indigo. Amber starts on day 8 of the budget month, which each household can change in Settings, so one large early purchase does not trigger it; red always appears at once.
+- **Amber appears when spending runs well ahead of the calendar**, while some budget is left. Example: 70% of groceries used by mid-month shows “Spending too fast”. 85% used near the end of the month is on pace, so it stays indigo. Amber starts on day 8 of the budget month, which each household can change in Settings: from the start of the month, or after one, two or three weeks. Later days are not offered, because amber can no longer appear near the end of a month. So one large early purchase does not trigger it; red always appears at once.
 - **Every budget bar has a small “today” mark.** It shows how much of the month has passed, so a bar that is past the mark is ahead of the calendar. The spending chart shows the same idea as a dotted line up to the total budget. Both need a budget, so they are absent without one.
-- **A category without a budget has no status color.** There is no limit to compare with, so its bar is also indigo, has no “today” mark, and only compares categories.
+- **A category without a budget has no status color.** There is no budget to compare with, so its bar is also indigo, has no “today” mark, and only compares categories.
 - **Left and spent are shown side by side**, so neither is hidden.
 - **Every status also has words**, so it does not depend on color alone.
 
@@ -811,8 +812,8 @@ Example, with a target of 500:
 
 | Income | Fixed costs | Everyday | Left | Shown |
 | --- | --- | --- | --- | --- |
-| 3,000 | 1,250, all paid | 708 | 1,042 | 542 until savings |
-| 3,000 | 1,150 paid, 100 still due | 0 | 1,850 | 1,250 until savings |
+| 3,000 | 1,250, all paid | 708 | 1,042 | 542 safe to spend |
+| 3,000 | 1,150 paid, 100 still due | 0 | 1,850 | 1,250 safe to spend |
 | 3,000 | 1,250, all paid | 1,400 | 350 | 150 of savings used, 350 still kept |
 
 ### Month screen without data

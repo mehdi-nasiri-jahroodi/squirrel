@@ -140,7 +140,7 @@ You start each phase without remembering the earlier ones, so look before you wr
 - "This month", the "today" mark and posting days use the household's time zone. Code in `core` receives today's date and never reads the clock.
 - Fixed costs and income are posted by one shared function, called on opening the app and by the hourly job. Running it twice must change nothing.
 - Budgets and alerts count everyday costs only, never costs posted by a fixed-cost rule.
-- A savings target is never an expense and never changes income, spent or left.
+- A savings target is never an expense and never changes income, total spent or left.
 - Never convert or overwrite a stored amount because a display setting changed.
 
 ## Data safety

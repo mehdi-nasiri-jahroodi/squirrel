@@ -5,7 +5,7 @@ import type { MonthSummary } from "./month-summary";
 // Usual applies from its month on, single_month to that month only.
 export type SavingsTarget = Money & { kind: "usual" | "single_month"; month: BudgetMonth };
 
-// Used and kept always add up to the target.
+// Used and kept always add up to the target. Fixed costs still due count as used before they are paid.
 export type SavingsResult = {
   // What can still be spent without using savings, after the fixed costs still due.
   safeToSpendMinor: number;

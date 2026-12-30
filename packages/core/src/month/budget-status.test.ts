@@ -72,3 +72,22 @@ test("with a budget of 0, any spending is used up", () => {
 test("a category without a budget has no status", () => {
   expect(getBudgetStatus({ ...JUNE, budget: null, everydayCosts: euros(5000) })).toBeNull();
 });
+
+test.each([
+  { month: "2027-02", today: "2027-02-14", spent: 6499, status: "on_track" as const },
+  { month: "2027-02", today: "2027-02-14", spent: 6500, status: "spending_fast" as const },
+  { month: "2027-01", today: "2027-01-08", spent: 4080, status: "on_track" as const },
+  { month: "2027-01", today: "2027-01-08", spent: 4081, status: "spending_fast" as const },
+])("the length of $month counts: $spent of 10000 cents is $status", (expected) => {
+  const { spent, status, ...days } = expected;
+
+  expect(getBudgetStatus({ ...JUNE, ...days, budget: BUDGET, everydayCosts: euros(spent) })).toBe(
+    status,
+  );
+});
+
+test("a budget in another currency is refused", () => {
+  const budget: Money = { amountMinor: 10000, currency: "USD" };
+
+  expect(() => getBudgetStatus({ ...JUNE, budget, everydayCosts: euros(5000) })).toThrow();
+});

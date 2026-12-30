@@ -19,7 +19,7 @@ type BudgetCheck = {
   firstWarningDay: number;
 };
 
-function isAheadOfCalendar(budgetMinor: number, spentMinor: number, check: BudgetCheck) {
+function isAheadOfCalendar(budgetMinor: number, everydayCostsMinor: number, check: BudgetCheck) {
   const period = budgetMonthPeriod(check.month, check.startDay);
   const isRunning = period.start <= check.today && check.today <= period.end;
   if (!isRunning) return false;
@@ -28,10 +28,10 @@ function isAheadOfCalendar(budgetMinor: number, spentMinor: number, check: Budge
   const daysPassed = countDays({ start: period.start, end: check.today });
   if (daysPassed < check.firstWarningDay) return false;
 
-  // spent / budget >= daysPassed / daysInMonth + 15%, multiplied out to stay in whole numbers.
+  // everydayCosts / budget >= daysPassed / daysInMonth + 15%, multiplied out to stay in whole numbers.
   const daysInMonth = countDays(period);
   return (
-    spentMinor * 100 * daysInMonth >=
+    everydayCostsMinor * 100 * daysInMonth >=
     budgetMinor * (100 * daysPassed + WARNING_POINTS * daysInMonth)
   );
 }
@@ -40,9 +40,9 @@ export function getBudgetStatus(check: BudgetCheck): BudgetStatus | null {
   if (!check.budget) return null;
 
   const budgetMinor = check.budget.amountMinor;
-  const spentMinor = amountIn(check.budget.currency, check.everydayCosts);
+  const everydayCostsMinor = amountIn(check.budget.currency, check.everydayCosts);
   // Without spending, a budget of 0 is not used up.
-  if (spentMinor <= 0) return "on_track";
-  if (spentMinor >= budgetMinor) return "used_up";
-  return isAheadOfCalendar(budgetMinor, spentMinor, check) ? "spending_fast" : "on_track";
+  if (everydayCostsMinor <= 0) return "on_track";
+  if (everydayCostsMinor >= budgetMinor) return "used_up";
+  return isAheadOfCalendar(budgetMinor, everydayCostsMinor, check) ? "spending_fast" : "on_track";
 }
