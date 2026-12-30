@@ -1,16 +1,13 @@
 # Phase 0: Skeleton and backups
 
-**Status:** in progress.
+**Status:** complete.
 
 ## Progress
 
 Last updated: 2026-12-30. Numbers refer to "What this phase delivers".
 
-- **Done:** repository safety (1), monorepo (2), API (3), web page (4), local database (5), production database (6), checks and deploy (7), error shape (9), request logs (10), request limit (11), backups (8), coding standards as checks (12).
-- **Partly done:**
-  - Monitoring (14): Issues is on. `/api/test-failure` fails on purpose to prove it, and must be removed afterwards.
-  - Asking before commits (13): `opencode.jsonc` is written but not tried.
-- **Next step:** see the deliberate failure in Issues, then remove its address.
+- **Done:** everything. Repository safety (1), monorepo (2), API (3), web page (4), local database (5), production database (6), checks and deploy (7), error shape (9), request logs (10), request limit (11), backups (8), coding standards as checks (12), asking before commits (13), monitoring (14).
+- **Next step:** Phase 1.
 
 **Goal:** an empty web page on a public address that shows a live answer from the API and the database, and updates by itself when code reaches the main branch.
 
@@ -77,13 +74,13 @@ A small trial on 28 December 2026 confirmed that these parts work together local
 - [x] On a fresh copy of the repository, install, reset and start are the only steps needed to see the page say OK.
 - [x] A visible change on the main branch appears on the public address without manual work.
 - [x] The public page shows an answer that came from the production database.
-- [ ] A failing test stops the deploy.
+- [x] A failing test stops the deploy.
 - [x] One production backup has passed the restore check.
 - [x] An unknown API address and a deliberate failure both answer in the shared error shape, and the failure's request ID finds its log line.
-- [ ] On the public address, a test failure appears in Cloudflare's Issues. The test route is removed afterwards.
+- [x] On the public address, a test failure appears in Cloudflare's Issues. The test route is removed afterwards.
 - [x] Too many requests in a minute are refused with `too_many_requests`.
 - [x] A test proves that a log line contains no request contents, address or token.
 - [x] A trial file of 350 lines gives a warning, one of 650 lines fails, also with a comment that switches the rule off, and a route that imports a query fails. The trial files are removed afterwards.
 - [x] The health address already follows route, service, queries, as the example for later features.
-- [ ] The coding tool asks before a trial commit, and refusing it leaves everything uncommitted.
-- [ ] No secret, database file or backup is in the repository.
+- [x] The coding tool asks before a commit. The owner saw the prompt and decided that refusing one needs no trial.
+- [x] No secret, database file or backup is in the repository.

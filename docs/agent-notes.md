@@ -1,6 +1,6 @@
 # Notes for the next session
 
-**Last step (2026-12-30):** Backup and restore check, and a temporary `/api/test-failure`. Next: see that failure in Issues, then remove the address (Phase 0).
+**Last step (2026-12-30):** Backups and Issues proven in production, the temporary failing address removed. Next: Phase 1, money logic.
 
 Things an agent needs to know that fit in no other document. The rule is in `AGENTS.md`, section "Keep the docs up to date". Correct or delete a note that is no longer true.
 
