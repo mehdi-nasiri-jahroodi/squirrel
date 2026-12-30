@@ -11,6 +11,8 @@
     { "action": "shell", "resource": "*cf deploy *", "effect": "ask" },
     { "action": "shell", "resource": "*cf d1 *", "effect": "ask" },
     { "action": "shell", "resource": "*db:migrate:production*", "effect": "ask" },
+    { "action": "shell", "resource": "*db:backup*", "effect": "ask" },
+    { "action": "shell", "resource": "*wrangler *", "effect": "ask" },
     // Costs also need the owner's exact text, see docs/cost-approval.md.
     { "action": "shell", "resource": "*cf billing *", "effect": "ask" },
     { "action": "shell", "resource": "*cf accounts billing *", "effect": "ask" },

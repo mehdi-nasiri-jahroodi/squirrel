@@ -23,5 +23,10 @@ export function createApp() {
 
   app.route("/api/health", healthRoutes);
 
+  // Temporary: proves that a failure appears in Cloudflare's Issues. Phase 0 removes it again.
+  app.get("/api/test-failure", () => {
+    throw new Error("Deliberate failure");
+  });
+
   return app;
 }
