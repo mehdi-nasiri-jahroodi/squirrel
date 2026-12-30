@@ -1,6 +1,6 @@
 # Notes for the next session
 
-**Last step (2026-12-30):** Backups and Issues proven in production, the temporary failing address removed. Next: Phase 1, money logic.
+**Last step (2026-12-30):** Reading and showing amounts, budget months and dates in a time zone. Next: month summary, budget status and savings target (Phase 1).
 
 Things an agent needs to know that fit in no other document. The rule is in `AGENTS.md`, section "Keep the docs up to date". Correct or delete a note that is no longer true.
 

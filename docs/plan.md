@@ -130,7 +130,11 @@ Phases 0 to 11 are the MVP. Phases 12 to 18 come later, in an order that can cha
 
 - Build the add-expense form: amount, category, save. Date, “Paid by” and “For whom” are filled in automatically and can be changed; the note is optional.
 - Show the four most used categories and “More”, which opens all of them without scrolling.
-- Add a refund switch, which saves the amount as negative.
+- Add a refund switch, which saves the amount as negative. Nobody types a minus.
+- Add “Refund” to an existing expense. It opens the form for a new entry with the same amount and category and today’s date; for a part refund the person lowers the amount. The original stays unchanged, so earlier months keep their totals.
+- The amount field shows 0.00 as a placeholder and takes only digits and one decimal separator, with no more decimals than the currency has.
+- When a typed amount such as 1,250 is refused, the message also says that thousands separators are not used.
+- Accept expense dates only in a sensible range of years, to catch typos such as 0207-01-10.
 - Build the month list with edit, delete, undo, and filters by category and member. On the web it is a table whose first row adds an expense.
 - Build the calendar that opens from the month name in Expenses, to jump to a month or see the expenses of one day.
 - Warn when someone else changed an expense in the meantime, as described in “Two people editing the same entry”. Every later edit form uses the same check.
@@ -494,6 +498,7 @@ Example: the display currency is EUR and the records contain USD and TRY. The ho
 - **Converted amounts are marked approximate**, because one rate covers all past dates.
 - **A missing rate never produces a wrong total.** Those amounts appear in their own currency, are left out of totals, and the screen says so.
 - **Correcting a rate** changes what is shown, not what is stored.
+- **Decimals come from our own list** in `packages/schemas`, not from the browser. Browsers and servers disagree for some currencies, which would change stored amounts. Supported at first: EUR, USD, GBP, CHF, TRY, CAD, AUD, SEK, NOK, DKK, PLN, CZK, AED, CNY, INR with two decimals, JPY and KRW with none. Never change the decimals of a currency once amounts are stored in it.
 
 The currency fields exist from the start; the settings and conversion arrive in Phase 12.
 

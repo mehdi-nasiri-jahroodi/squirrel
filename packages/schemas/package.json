@@ -2,11 +2,13 @@
   "name": "@squirrel/schemas",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "bun check"
+    "typecheck": "bun check",
+    "test": "bun test"
   },
   "dependencies": {
     "zod": "4.6.7"

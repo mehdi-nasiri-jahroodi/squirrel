@@ -38,10 +38,16 @@ apps/api/src/
 apps/web/src/
   features/expenses/        Form, list, hooks used only here
   shared/                   Used by more than one feature
+
+packages/core/src/
+  amounts/                  One folder per topic, tests beside the code
+  dates/
+  index.ts                  The only file other packages import from
 ```
 
 - File names are in lower case with hyphens: `expense-form.tsx`. Components are `ExpenseForm`, hooks `useExpenseForm`, functions start with a verb: `postDueRules`.
 - Names say what something is in the words of the plan: expense, fixed cost, savings target. No `data`, `item`, `manager`, `handleStuff`, and no short forms.
+- **One `index.ts` per package,** listing what others may use. None in the folders inside it, and none in a feature folder. A new package sets `"sideEffects": false` in its `package.json`, so the web build leaves out what a page does not use. A package with CSS lists its CSS files there instead.
 - No file called `utils` or `helpers`. Name it after what it does, such as `budget-month.ts`.
 - **Every fixed value has one place,** next to what it belongs to. Never write the same value twice; import it, also in tests.
   - Used in one file: a named constant at the top of that file, such as `WARNING_POINTS`.
