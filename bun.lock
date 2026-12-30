@@ -45,6 +45,18 @@
         "vite": "8.4.6",
       },
     },
+    "packages/core": {
+      "name": "@squirrel/core",
+      "dependencies": {
+        "@squirrel/schemas": "workspace:*",
+      },
+    },
+    "packages/i18n": {
+      "name": "@squirrel/i18n",
+      "dependencies": {
+        "@squirrel/schemas": "workspace:*",
+      },
+    },
     "packages/schemas": {
       "name": "@squirrel/schemas",
       "dependencies": {
@@ -250,6 +262,10 @@
     "@speed-highlight/core": ["@speed-highlight/core@1.2.24", "", {}, "sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw=="],
 
     "@squirrel/api": ["@squirrel/api@workspace:apps/api"],
+
+    "@squirrel/core": ["@squirrel/core@workspace:packages/core"],
+
+    "@squirrel/i18n": ["@squirrel/i18n@workspace:packages/i18n"],
 
     "@squirrel/schemas": ["@squirrel/schemas@workspace:packages/schemas"],
 

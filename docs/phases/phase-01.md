@@ -1,6 +1,13 @@
 # Phase 1: Money logic
 
-**Status:** ready to build after Phase 0.
+**Status:** in progress.
+
+## Progress
+
+Last updated: 2026-12-30. Numbers refer to "What this phase delivers".
+
+- **Done:** amounts (1) and budget months (2), with the time zone function.
+- **Next step:** month summary, budget status and savings target (3 to 5), then the report (6).
 
 **Goal:** every money calculation is correct and tested before any screen or table uses it.
 
@@ -25,7 +32,10 @@ Tables, API, screens, translations, currency conversion, and editing fixed costs
 
 **Amounts**
 
-- Unclear input such as "1,250" is refused, because it could mean two different amounts.
+- An amount is typed as digits with at most one "." or ",", which always starts the decimals. Everything else is refused, also a minus and thousands separators. So "1,250" is refused and never read as 1250 or 1.25.
+- More decimals than the currency has are refused, never rounded. The currency decides: two for EUR, none for JPY.
+- Thousands separators exist only on the screen. Stored is the whole number of minor units.
+- Large single numbers hide ".00", as in €3,000. Lists keep it, so amounts line up.
 - A total never mixes currencies. Conversion comes in Phase 12.
 
 **Budget months**
@@ -112,6 +122,6 @@ Savings, using the same entries and a usual target of 500.00:
 - [ ] Tests cover an empty month, a month with only refunds, a negative "left", and a year with a missing month.
 - [ ] Report tests cover six months ending with a running month, six months that cross into a new year, a period of three years, a period with partly included years, and a custom period that starts and ends in the middle of a month.
 - [ ] Tests cover the exact limits: just under and exactly 15 points ahead of the days passed, days 7 and 8 of the budget month, and just under, exactly and just over 100%.
-- [ ] The budget month rules hold for every start day over a normal and a leap year.
-- [ ] Time zone tests cover 31 January 23:30 UTC, which is 1 February in Berlin, a day when the clocks change, and a time zone behind UTC.
+- [x] The budget month rules hold for every start day over a normal and a leap year.
+- [x] Time zone tests cover 31 January 23:30 UTC, which is 1 February in Berlin, a day when the clocks change, and a time zone behind UTC.
 - [ ] The private comparison matches the sheet.

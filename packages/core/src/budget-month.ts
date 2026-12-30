@@ -1,0 +1,42 @@
+import type { BudgetMonth, CalendarDate } from "@squirrel/schemas";
+
+export type Period = { start: CalendarDate; end: CalendarDate };
+
+// A later start day names the period after the next month, where most of its days are.
+const LAST_START_DAY_OF_SAME_MONTH = 15;
+
+function shiftMonth(month: BudgetMonth, count: number): BudgetMonth {
+  const shifted = new Date(`${month}-01T00:00Z`);
+  shifted.setUTCMonth(shifted.getUTCMonth() + count);
+  return shifted.toISOString().slice(0, 7);
+}
+
+function dayBefore(date: CalendarDate): CalendarDate {
+  const before = new Date(`${date}T00:00Z`);
+  before.setUTCDate(before.getUTCDate() - 1);
+  return before.toISOString().slice(0, 10);
+}
+
+function startWithin(calendarMonth: string, startDay: number): CalendarDate {
+  const lastDay = Number(dayBefore(`${shiftMonth(calendarMonth, 1)}-01`).slice(8));
+  return `${calendarMonth}-${String(Math.min(startDay, lastDay)).padStart(2, "0")}`;
+}
+
+function monthsAhead(startDay: number) {
+  return startDay > LAST_START_DAY_OF_SAME_MONTH ? 1 : 0;
+}
+
+export function budgetMonthOf(date: CalendarDate, startDay: number): BudgetMonth {
+  const calendarMonth = date.slice(0, 7);
+  const hasStarted = date >= startWithin(calendarMonth, startDay);
+  return shiftMonth(calendarMonth, monthsAhead(startDay) - (hasStarted ? 0 : 1));
+}
+
+// Both days belong to the period.
+export function budgetMonthPeriod(month: BudgetMonth, startDay: number): Period {
+  const calendarMonth = shiftMonth(month, -monthsAhead(startDay));
+  return {
+    start: startWithin(calendarMonth, startDay),
+    end: dayBefore(startWithin(shiftMonth(calendarMonth, 1), startDay)),
+  };
+}

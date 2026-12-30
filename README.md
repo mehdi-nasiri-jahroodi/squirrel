@@ -21,6 +21,8 @@ bun run dev
 | `apps/web`         | React app and the Worker configuration |
 | `apps/api`         | Hono API                               |
 | `packages/schemas` | Zod schemas and types shared by both   |
+| `packages/core`    | Calculations with money and months     |
+| `packages/i18n`    | Showing amounts                        |
 | `docs/plan.md`     | The full plan                          |
 | `docs/phases`      | One file for each phase                |
 | `docs/design`      | Screen designs, with invented data     |

@@ -1,0 +1,15 @@
+{
+  "name": "@squirrel/core",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "bun check",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@squirrel/schemas": "workspace:*"
+  }
+}
