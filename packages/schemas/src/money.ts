@@ -22,26 +22,9 @@ export const CURRENCY_DECIMALS = {
   KRW: 0,
 } as const;
 
-export const currencySchema = z.enum([
-  "EUR",
-  "USD",
-  "GBP",
-  "CHF",
-  "TRY",
-  "CAD",
-  "AUD",
-  "SEK",
-  "NOK",
-  "DKK",
-  "PLN",
-  "CZK",
-  "AED",
-  "CNY",
-  "INR",
-  "JPY",
-  "KRW",
-]);
-export type Currency = z.infer<typeof currencySchema>;
+export type Currency = keyof typeof CURRENCY_DECIMALS;
+// Safe assertion: Object.keys returns exactly the keys of the fixed list above.
+export const currencySchema = z.enum(Object.keys(CURRENCY_DECIMALS) as Currency[]);
 
 export const MAX_AMOUNT_MINOR = 99_999_999_999;
 

@@ -1,0 +1,31 @@
+import { expect, test } from "bun:test";
+import { budgetMonthSchema, calendarDateSchema, monthStartDaySchema } from "./calendar";
+
+test.each([
+  { day: 0, accepted: false },
+  { day: 1, accepted: true },
+  { day: 31, accepted: true },
+  { day: 32, accepted: false },
+  { day: 1.5, accepted: false },
+])("start day $day is accepted: $accepted", ({ day, accepted }) => {
+  expect(monthStartDaySchema.safeParse(day).success).toBe(accepted);
+});
+
+test.each([
+  { month: "2027-00", accepted: false },
+  { month: "2027-01", accepted: true },
+  { month: "2027-12", accepted: true },
+  { month: "2027-13", accepted: false },
+  { month: "2027-1", accepted: false },
+  { month: "2027-01-01", accepted: false },
+])("budget month $month is accepted: $accepted", ({ month, accepted }) => {
+  expect(budgetMonthSchema.safeParse(month).success).toBe(accepted);
+});
+
+test.each([
+  { date: "2028-02-29", accepted: true },
+  { date: "2027-02-29", accepted: false },
+  { date: "2027-01-31T23:30Z", accepted: false },
+])("calendar date $date is accepted: $accepted", ({ date, accepted }) => {
+  expect(calendarDateSchema.safeParse(date).success).toBe(accepted);
+});

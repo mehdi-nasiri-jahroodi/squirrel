@@ -2,7 +2,7 @@ import type { BudgetMonth, CalendarDate } from "@squirrel/schemas";
 
 export type Period = { start: CalendarDate; end: CalendarDate };
 
-// A later start day names the period after the next month, where most of its days are.
+// A later start day names the period after the next month: pay from 25 January is for February.
 const LAST_START_DAY_OF_SAME_MONTH = 15;
 
 function shiftMonth(month: BudgetMonth, count: number): BudgetMonth {

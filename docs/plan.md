@@ -133,6 +133,8 @@ Phases 0 to 11 are the MVP. Phases 12 to 18 come later, in an order that can cha
 - Add a refund switch, which saves the amount as negative. Nobody types a minus.
 - Add “Refund” to an existing expense. It opens the form for a new entry with the same amount and category and today’s date; for a part refund the person lowers the amount. The original stays unchanged, so earlier months keep their totals.
 - The amount field shows 0.00 as a placeholder and takes only digits and one decimal separator, with no more decimals than the currency has.
+- When a typed amount such as 1,250 is refused, the message also says that thousands separators are not used.
+- Accept expense dates only in a sensible range of years, to catch typos such as 0207-01-10.
 - Build the month list with edit, delete, undo, and filters by category and member. On the web it is a table whose first row adds an expense.
 - Build the calendar that opens from the month name in Expenses, to jump to a month or see the expenses of one day.
 - Warn when someone else changed an expense in the meantime, as described in “Two people editing the same entry”. Every later edit form uses the same check.
