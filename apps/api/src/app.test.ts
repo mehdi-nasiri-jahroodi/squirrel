@@ -25,7 +25,7 @@ afterEach(() => {
 test("an unknown address answers in the shared error shape", async () => {
   const response = await createApp().request("/api/unknown", {}, buildEnv());
 
-  expect(response.status).toBe(200);
+  expect(response.status).toBe(404);
   expect(apiErrorSchema.parse(await response.json()).code).toBe("not_found");
 });
 
