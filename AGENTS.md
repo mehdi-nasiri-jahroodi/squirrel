@@ -27,6 +27,8 @@ When asked only to "implement phase N", open `docs/phases/phase-NN.md` and follo
 
 **Before writing code, read `docs/coding-standards.md`.** It covers file size, folders, names, the path of a request, comments and the phase report.
 
+**Before naming anything about money or time, read `GLOSSARY.md`.** Use its words in code, docs and on screens.
+
 The list of shared interface components is in `docs/phases/phase-02.md`, section "Component list".
 
 For any screen, also open `docs/design/README.md`. It lists the pictures and the matching HTML reference for each phase. For a screen under "Later drawings", or one that is not drawn, show the owner the first version before finishing it.
@@ -60,6 +62,7 @@ Do not update them after a question, a small fix or an idea that is not decided 
 | --- | --- |
 | A decision | The matching section of `docs/plan.md` |
 | A rule for writing code | `docs/coding-standards.md` |
+| A word for something in the product: new, renamed or with another meaning | `GLOSSARY.md`, in the same change as the code |
 | Progress in a phase | The phase file |
 | Anything useful that fits nowhere else | `docs/agent-notes.md` |
 

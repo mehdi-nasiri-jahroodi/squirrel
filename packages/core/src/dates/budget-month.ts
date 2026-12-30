@@ -4,6 +4,7 @@ export type Period = { start: CalendarDate; end: CalendarDate };
 
 // A later start day names the period after the next month: pay from 25 January is for February.
 const LAST_START_DAY_OF_SAME_MONTH = 15;
+const MILLISECONDS_PER_DAY = 86_400_000;
 
 function shiftMonth(month: BudgetMonth, count: number): BudgetMonth {
   const shifted = new Date(`${month}-01T00:00Z`);
@@ -39,4 +40,9 @@ export function budgetMonthPeriod(month: BudgetMonth, startDay: number): Period 
     start: startWithin(calendarMonth, startDay),
     end: dayBefore(startWithin(shiftMonth(calendarMonth, 1), startDay)),
   };
+}
+
+// Counts the first and the last day too.
+export function countDays({ start, end }: Period) {
+  return (Date.parse(end) - Date.parse(start)) / MILLISECONDS_PER_DAY + 1;
 }

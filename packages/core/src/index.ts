@@ -1,3 +1,21 @@
+export { readAmount, type AmountProblem, type ReadAmount } from "./amounts/read-amount";
 export { budgetMonthOf, budgetMonthPeriod, type Period } from "./dates/budget-month";
 export { calendarDateIn } from "./dates/calendar-date";
-export { readAmount, type AmountProblem, type ReadAmount } from "./amounts/read-amount";
+export {
+  DEFAULT_FIRST_WARNING_DAY,
+  getBudgetStatus,
+  type BudgetStatus,
+} from "./month/budget-status";
+export {
+  summarizeMonth,
+  type CategorySpending,
+  type ExpenseEntry,
+  type IncomeEntry,
+  type MonthSummary,
+} from "./month/month-summary";
+export {
+  findSavingsTarget,
+  summarizeSavings,
+  type SavingsResult,
+  type SavingsTarget,
+} from "./month/savings";

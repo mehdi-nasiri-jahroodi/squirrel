@@ -190,7 +190,7 @@ Phases 0 to 11 are the MVP. Phases 12 to 18 come later, in an order that can cha
 
 ### Phase 11: Settings and family trial (MVP complete)
 
-- Add household settings: name, month start day, usual savings target, members and categories.
+- Add household settings: name, month start day, first warning day, usual savings target, members and categories.
 - Build the categories editor: rename, change icon, reorder, hide, add from “Suggested categories” with one tap, or create an own category.
 - Add personal settings: language, date format and theme.
 - Add “Export data”, as described in “Export and account deletion”.
@@ -585,6 +585,7 @@ Better Auth also creates **session** (one row per signed-in device), **account**
 | display_currency | text | Currency used for totals and as the default for new entries, such as EUR |
 | time_zone | text | Decides when a day and month begin for the household, such as Europe/Berlin; set once at setup |
 | month_start_day | number, 1 to 31 | Day the budget month starts; default 1. Uses the last day in shorter months |
+| first_warning_day | number, 1 to 31 | Day of the budget month from which amber can appear; default 8, and 1 means no waiting time. Added in Phase 9 |
 
 By default a budget month is a normal calendar month. A household paid on the 25th can set `month_start_day` to 25, so January 25 to February 24 becomes one budget month.
 
@@ -785,7 +786,7 @@ Alert rules:
 - **On track is indigo, the normal color of the app.** There is no green: only amber and red ask for attention.
 - **Amber and red mean money status only.** They are never used for branding. Amber also marks savings that have been used.
 - **Red appears when a category’s budget is used up or passed.** The text says “Used up” or gives the amount over.
-- **Amber appears when spending runs well ahead of the calendar**, while some budget is left. Example: 70% of groceries used by mid-month shows “Spending faster than planned”. 85% used near the end of the month is on pace, so it stays indigo. Amber starts on day 8 of the budget month, so one large early purchase does not trigger it; red always appears at once.
+- **Amber appears when spending runs well ahead of the calendar**, while some budget is left. Example: 70% of groceries used by mid-month shows “Spending faster than planned”. 85% used near the end of the month is on pace, so it stays indigo. Amber starts on day 8 of the budget month, which each household can change in Settings, so one large early purchase does not trigger it; red always appears at once.
 - **Every budget bar has a small “today” mark.** It shows how much of the month has passed, so a bar that is past the mark is ahead of the calendar. The spending chart shows the same idea as a dotted line up to the total budget. Both need a budget, so they are absent without one.
 - **A category without a budget has no status color.** There is no limit to compare with, so its bar is also indigo, has no “today” mark, and only compares categories.
 - **Left and spent are shown side by side**, so neither is hidden.
@@ -799,9 +800,9 @@ The target is optional and belongs to the whole household. It has a usual monthl
 
 “Left” stays income minus everything spent. The target only marks where savings begin:
 
-- **Room before savings** = income − fixed costs of the month − savings target − everyday spending. Fixed costs include those still due this month, so the start of the month does not look better than it is.
-- **While there is room**, the end of the progress bar and the top band of the spending chart are turquoise. A short line says how much room is left.
-- **Once the room is used up**, the part beyond that point turns amber in both places. The text says how much of the savings was used and how much is still kept. It is not red, because income still covers the spending.
+- **Safe to spend** = income − fixed costs of the month − savings target − everyday spending. Fixed costs include those still due this month, so the start of the month does not look better than it is.
+- **While there is money safe to spend**, the end of the progress bar and the top band of the spending chart are turquoise. A short line says how much is still safe to spend.
+- **Once that is used up**, the part beyond that point turns amber in both places. The text says how much of the savings was used and how much is still kept. It is not red, because income still covers the spending.
 - **If spending passes income**, all savings are used and “left” is negative, shown in red.
 - **Without a target or without income for the month**, none of this appears.
 - **If budgets and target do not fit**, the app says so when either is saved. They do not fit when the category budgets add up to more than income minus fixed costs minus the target. It is a notice and does not block saving.
