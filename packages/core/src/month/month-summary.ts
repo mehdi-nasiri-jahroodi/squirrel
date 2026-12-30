@@ -2,7 +2,7 @@ import type { BudgetMonth, CalendarDate, Currency, Money } from "@squirrel/schem
 import { sumAmounts } from "../amounts/sum-amounts";
 import { budgetMonthOf } from "../dates/budget-month";
 
-// A refund is negative. Fixed means posted by a fixed-cost rule; everything else is everyday.
+// A refund is negative. Fixed means posted by a fixed-cost rule, or a refund of such a cost.
 export type ExpenseEntry = Money & { date: CalendarDate; categoryId: string; isFixedCost: boolean };
 export type IncomeEntry = Money & { month: BudgetMonth };
 

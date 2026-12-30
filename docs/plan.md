@@ -14,8 +14,8 @@ The MVP does everything the sheet does today, and starts empty: no historical im
 | Fixed costs re-entered above the “Fix cost” line | Recurring costs that post themselves each month |
 | Cost, category, description | Quick-add form: amount and category required, the rest optional |
 | “Spend by”, which mixes payer and beneficiary | Two fields: **Paid by** (defaults to the signed-in person, editable) and **For whom** (optional) |
-| Income, spent, left, fixed and everyday totals | Month dashboard |
-| Budget, spent, left per category, for everyday costs only | Category budgets |
+| Income, total spent, left, fixed and everyday costs | Month dashboard |
+| Budget, everyday costs and what is left of the budget, per category | Category budgets |
 | 2026 report tab | Report for a year or any other period: category by month, averages, shares, highest and lowest month |
 
 One addition the sheet does not have: an optional monthly **savings target**, shown on the month screen.
@@ -32,7 +32,7 @@ Not in the MVP: several currencies, receipt scanning, native apps, a second lang
 | Add expense | Records an expense or refund | 5 |
 | Expenses | Month list with filters, search, one-day view, edit and delete | 5 |
 | Recurring | Fixed costs and, from Phase 9, fixed income in one place: list, add, edit, history | 7, 8, 9 |
-| Month (home) | Income, spent, left, category budgets, savings target, alerts | 9 |
+| Month (home) | Income, total spent, left, category budgets, savings target, alerts | 9 |
 | Budgets | Sets the category budgets and the savings target | 9 |
 | Report | Category by month for a chosen period, with export | 10 |
 | Settings | Household, members, categories, personal display | 11 |
@@ -156,6 +156,7 @@ Phases 0 to 11 are the MVP. Phases 12 to 18 come later, in an order that can cha
 - Add monthly and yearly fixed costs, with start and end, on a page called “Recurring”.
 - Post them when the app is opened, with an hourly scheduled job as a backup, as described in “Posting fixed costs and income”. Both catch up on missed months.
 - Deleting one posted cost skips it for that month only.
+- Test a refund of a fixed cost in the same month: it is saved, counts as fixed, and the month’s posting still happens exactly once.
 
 **Done when:** a new month shows its fixed costs, opening the app and running the job at the same time creates no duplicates, a month missed by the job is filled in on opening, and a deleted rent does not come back.
 
@@ -170,8 +171,8 @@ Phases 0 to 11 are the MVP. Phases 12 to 18 come later, in an order that can cha
 
 - Add monthly income, for one member or the whole household, and category budgets that carry forward until changed.
 - Add fixed income to the Recurring page, with a choice between income and cost when adding. It posts itself each month, reusing the posting and editing logic from Phases 7 and 8.
-- Show income, spent, left, fixed and everyday totals.
-- Show budget, spent and left per category for everyday costs only, with the budget alerts and spending-pace notice.
+- Show income, total spent, left, fixed costs and everyday costs.
+- Show budget, everyday costs and what is left of the budget per category, with the budget alerts and spending-pace notice.
 - Add the optional savings target: a usual monthly amount, and a different amount for a single month.
 - Let the month panel switch to a grid of twelve months, each with the amount left, to change the month on this screen. It reuses the month grid from Phase 5, without days.
 - Give the month screen useful content before budgets or expenses exist, as described in “Month screen without data”.
@@ -337,8 +338,8 @@ Rules every phase follows:
 - **An expense date is a calendar date** (`YYYY-MM-DD`), not a timestamp, so time zones never move it to another month. The device fills in its own day; the server never decides it. See “Dates and time zones”.
 - **Every query is scoped by household**, taken from the session and never trusted from the request body.
 - **Every ID sent by the app is checked.** A category, member or rule must belong to the same household. Example: a request naming another family’s category is refused.
-- **Budgets and alerts count everyday costs only.** Everything posted by a fixed-cost rule is left out. Example: a 250 car loan does not use up a 100 Car budget.
-- **A savings target is never an expense.** It does not change income, spent or left; it only marks the part of “left” the household wants to keep.
+- **Budgets and alerts count everyday costs only.** Everything posted by a fixed-cost rule is left out, and so is a refund of such a cost. Example: a 250 car loan does not use up a 100 Car budget.
+- **A savings target is never an expense.** It does not change income, total spent or left; it only marks the part of “left” the household wants to keep.
 - **A recurring rule posts at most one expense a month**, enforced by a unique key on series and month. Example: if the hourly job runs twice, or two people open the app at the same moment, January still has one rent.
 - **Deleting an expense hides it and keeps the row.** This allows undo, and automatic posting sees that the month was handled, so a deleted rent does not come back.
 - **Editing a fixed cost creates a new version automatically**, so months before the change keep their amounts. Example: rent is 1,000 until June and 1,100 from July.
@@ -448,11 +449,12 @@ On saving, the app asks when the change applies from:
 - **A future month:** for a change known in advance. It waits as “scheduled”, can be edited or cancelled, and takes effect without a reminder.
 - **A past month:** for a change that was missed. The app adjusts the expenses already posted since that month.
 
-Changes to posted expenses follow three rules:
+Changes to posted expenses follow four rules:
 
 - Before saving, the app shows which months will change, with old and new amounts.
 - An expense edited by hand keeps its values, and the preview marks it as skipped.
 - A change applies until the next existing version, so a backdated edit does not overwrite a later one.
+- A refund of a fixed cost never changes with the rule. It is recognized by its empty `recurring_month`.
 
 The list shows a scheduled change under the current amount, such as “950 from May”. The fixed cost shows a simple history, such as “1,100 from July, 1,000 before”.
 
@@ -653,9 +655,9 @@ A household has each `default_key` at most once, enforced by a unique key.
 | paid_by | → member | Who paid; defaults to the signed-in person |
 | for_whom | → member, optional | Who it was for; empty means everyone |
 | created_by | → member, optional | Who entered it; empty when posted automatically |
-| recurring_rule_id | → recurring_rule, optional | Set for fixed costs |
-| recurring_series_id | text, optional | Copied from the rule; the same across its versions |
-| recurring_month | month, optional | With the series ID, prevents posting twice |
+| recurring_rule_id | → recurring_rule, optional | Set for fixed costs and for refunds of them; an expense with it counts as fixed |
+| recurring_series_id | text, optional | Copied from the rule; the same across its versions. Empty for a refund |
+| recurring_month | month, optional | With the series ID, prevents posting twice. Empty for a refund, so it neither blocks the month’s posting nor counts as it |
 | manually_edited | yes/no | Set when a posted fixed cost is changed by hand, so rule edits skip it |
 | deleted_at | time, optional | Hides the expense from lists and totals; the row stays |
 
@@ -790,7 +792,7 @@ Alert rules:
 - **Amber appears when spending runs well ahead of the calendar**, while some budget is left. Example: 70% of groceries used by mid-month shows “Spending too fast”. 85% used near the end of the month is on pace, so it stays indigo. Amber starts on day 8 of the budget month, which each household can change in Settings: from the start of the month, or after one, two or three weeks. Later days are not offered, because amber can no longer appear near the end of a month. So one large early purchase does not trigger it; red always appears at once.
 - **Every budget bar has a small “today” mark.** It shows how much of the month has passed, so a bar that is past the mark is ahead of the calendar. The spending chart shows the same idea as a dotted line up to the total budget. Both need a budget, so they are absent without one.
 - **A category without a budget has no status color.** There is no budget to compare with, so its bar is also indigo, has no “today” mark, and only compares categories.
-- **Left and spent are shown side by side**, so neither is hidden.
+- **Left and total spent are shown side by side**, so neither is hidden.
 - **Every status also has words**, so it does not depend on color alone.
 
 “Well ahead” means 15 percentage points, a starting value to adjust after a month of real use.
