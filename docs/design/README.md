@@ -1,6 +1,6 @@
 # Screen designs
 
-These pictures show the layout and look of the app. The owner approved everything up to "Later drawings". Names and amounts are invented. Rules and color tokens are in `docs/plan.md`, section "Brand and budget alerts"; if a picture and a rule differ, the rule is correct.
+These pictures show the layout and look of the app. The owner approved everything up to "Later drawings". Names and amounts are invented. Rules and color tokens are in `docs/plan.md`, section "Brand and budget alerts"; if a picture and a rule differ, the rule is correct. The words come from `GLOSSARY.md`: some pictures still say "until savings", which is now "safe to spend".
 
 The style follows Material 3 Expressive, in the project's own indigo colors. Phone and web are one responsive app. Every picture has a light and a dark theme; where only light is linked, dark uses the same layout with the dark tokens.
 

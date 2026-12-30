@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { budgetMonthOf, budgetMonthPeriod } from "./budget-month";
+import { budgetMonthOf, budgetMonthPeriod, countDays } from "./budget-month";
 
 test.each([
   [1, "2027-01-31", "2027-01", "2027-01-01", "2027-01-31"],
@@ -45,4 +45,13 @@ test("every day belongs to exactly one budget month, for every start day", () =>
       previousEnd = end;
     }
   }
+});
+
+test.each([
+  { start: "2027-01-01", end: "2027-01-01", days: 1 },
+  { start: "2027-01-25", end: "2027-02-24", days: 31 },
+  { start: "2028-02-01", end: "2028-02-29", days: 29 },
+  { start: "2027-03-01", end: "2027-03-31", days: 31 },
+])("$start to $end has $days days", ({ start, end, days }) => {
+  expect(countDays({ start, end })).toBe(days);
 });

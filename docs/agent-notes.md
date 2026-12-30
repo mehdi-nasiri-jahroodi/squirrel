@@ -1,6 +1,6 @@
 # Notes for the next session
 
-**Last step (2026-12-30):** Reading and showing amounts, budget months and dates in a time zone. Next: month summary, budget status and savings target (Phase 1).
+**Last step (2026-12-30):** Month summary, budget status and savings target in `packages/core/src/month`. Next: the report (Phase 1).
 
 Things an agent needs to know that fit in no other document. The rule is in `AGENTS.md`, section "Keep the docs up to date". Correct or delete a note that is no longer true.
 
@@ -10,3 +10,4 @@ Things an agent needs to know that fit in no other document. The rule is in `AGE
 - **Health hook (2026-12-29):** `useHealth` is in `apps/web` only because Phase 0 allows one shared package. Move it to `packages/api-client` when that package is created.
 - **drizzle-kit (2026-12-29):** it exits with 0 even after an error and cannot write to an absolute path. `check-migrations.ts` therefore reads its output.
 - **Public address (2026-12-30):** the repository is public, so never write the address of the app in it. The deploy job hides it in its log.
+- **ws override (2026-12-31):** `overrides` in `package.json` lifts `ws` to 8.23.2 because of two security warnings. Cloudflare's tools pin 8.23.1. Remove it once they use 8.23.2 or newer.

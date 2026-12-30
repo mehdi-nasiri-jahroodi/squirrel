@@ -27,6 +27,8 @@ When asked only to "implement phase N", open `docs/phases/phase-NN.md` and follo
 
 **Before writing code, read `docs/coding-standards.md`.** It covers file size, folders, names, the path of a request, comments and the phase report.
 
+**Before naming anything about money or time, read `GLOSSARY.md`.** Use its words in code, docs and on screens.
+
 The list of shared interface components is in `docs/phases/phase-02.md`, section "Component list".
 
 For any screen, also open `docs/design/README.md`. It lists the pictures and the matching HTML reference for each phase. For a screen under "Later drawings", or one that is not drawn, show the owner the first version before finishing it.
@@ -60,6 +62,7 @@ Do not update them after a question, a small fix or an idea that is not decided 
 | --- | --- |
 | A decision | The matching section of `docs/plan.md` |
 | A rule for writing code | `docs/coding-standards.md` |
+| A word for something in the product: new, renamed or with another meaning | `GLOSSARY.md`, in the same change as the code |
 | Progress in a phase | The phase file |
 | Anything useful that fits nowhere else | `docs/agent-notes.md` |
 
@@ -136,8 +139,8 @@ You start each phase without remembering the earlier ones, so look before you wr
 - An expense date is a calendar date, `YYYY-MM-DD`, never a timestamp. The device fills it in; never derive it from the server's clock.
 - "This month", the "today" mark and posting days use the household's time zone. Code in `core` receives today's date and never reads the clock.
 - Fixed costs and income are posted by one shared function, called on opening the app and by the hourly job. Running it twice must change nothing.
-- Budgets and alerts count everyday costs only, never costs posted by a fixed-cost rule.
-- A savings target is never an expense and never changes income, spent or left.
+- Budgets and alerts count everyday costs only, never costs posted by a fixed-cost rule or refunds of such costs.
+- A savings target is never an expense and never changes income, total spent or left.
 - Never convert or overwrite a stored amount because a display setting changed.
 
 ## Data safety
