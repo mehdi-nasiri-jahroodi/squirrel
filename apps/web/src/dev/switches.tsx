@@ -1,35 +1,39 @@
-const SWITCHES = [
-  { name: "theme", label: "Theme", choices: ["system", "light", "dark"] },
-  { name: "dir", label: "Direction", choices: ["ltr", "rtl"] },
-];
+import { SegmentedControl } from "@squirrel/ui";
+import { useState } from "react";
 
-function changePage(name: string, choice: string) {
-  const page = document.documentElement;
-  if (name === "dir") page.dir = choice;
-  else if (choice === "system") delete page.dataset.theme;
-  else page.dataset.theme = choice;
-}
+const THEMES = [
+  { value: "system", label: "System", icon: "contrast" },
+  { value: "light", label: "Light", icon: "light_mode" },
+  { value: "dark", label: "Dark", icon: "dark_mode" },
+] as const;
+const DIRECTIONS = [
+  { value: "ltr", label: "Left to right" },
+  { value: "rtl", label: "Right to left" },
+] as const;
 
-// Plain radio buttons until step 2 brings our own components.
-export function Switches() {
+type Theme = (typeof THEMES)[number]["value"];
+export type Direction = (typeof DIRECTIONS)[number]["value"];
+
+type SwitchesProps = { direction: Direction; onDirectionChange: (direction: Direction) => void };
+
+export function Switches({ direction, onDirectionChange }: SwitchesProps) {
+  const [theme, setTheme] = useState<Theme>("system");
+
+  function changeTheme(chosen: Theme) {
+    setTheme(chosen);
+    if (chosen === "system") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = chosen;
+  }
+
   return (
-    <div className="flex flex-wrap gap-6">
-      {SWITCHES.map(({ name, label, choices }) => (
-        <fieldset key={name} className="flex flex-wrap items-center gap-4">
-          <legend className="text-sm text-text-muted">{label}</legend>
-          {choices.map((choice, index) => (
-            <label key={choice} className="flex min-h-11 items-center gap-2">
-              <input
-                type="radio"
-                name={name}
-                defaultChecked={index === 0}
-                onChange={() => changePage(name, choice)}
-              />
-              {choice}
-            </label>
-          ))}
-        </fieldset>
-      ))}
+    <div className="grid gap-3 md:grid-cols-2">
+      <SegmentedControl label="Theme" value={theme} onChange={changeTheme} options={THEMES} />
+      <SegmentedControl
+        label="Direction"
+        value={direction}
+        onChange={onDirectionChange}
+        options={DIRECTIONS}
+      />
     </div>
   );
 }

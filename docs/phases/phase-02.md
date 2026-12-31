@@ -6,8 +6,8 @@
 
 Last updated: 2026-12-31.
 
-- **Done:** step 1, foundation.
-- **Next step:** step 2, actions and inputs.
+- **Done:** step 1, foundation. Step 2, actions and inputs.
+- **Next step:** step 3, overlays. It also gives `Select` its bottom sheet on a phone; until then it opens a menu everywhere.
 
 **Goal:** every base component exists once, in the look of the app, before any feature screen is built.
 
@@ -60,7 +60,7 @@ Step 1 comes first because it proves the parts that can fail: Tailwind with Bun 
 | Token | Values in px |
 | --- | --- |
 | Type | 10, 12, 14, 16, 18, 20, 24, 30, 36, 44, 72 |
-| Corners | 6, 14, 20, 28, 36, and fully round |
+| Corners | 6, 14, 20, 28, 36, and fully round; 24 for a chosen chip, which is half its height |
 | Spacing | 2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 32, 48, 64 |
 | Height of buttons, fields and rows | 44, 48, 56, 64; a row grows with its text |
 | Icons | 20, 24, 32, 48 |
@@ -72,7 +72,7 @@ Step 1 comes first because it proves the parts that can fail: Tailwind with Bun 
 
 **Colors that need care**
 
-All text colors were measured on all backgrounds in December 2026. The usual limit for normal text is a contrast of 4.5. Everything passes, except light `status-over` on `surface-high` (4.26) and on `brand-tint` (4.23). So red text is used only on `page` and `surface`. A test in `packages/tokens` checks the allowed pairs.
+The usual limit for normal text is a contrast of 4.5. In light, red text is used only on `page` and `surface`, and muted and amber text not on `brand-tint`. Everything else passes. A test in `packages/tokens` checks the allowed pairs.
 
 **Texts**
 
@@ -112,7 +112,8 @@ All are free and open source.
 - It takes its content and texts from outside and knows nothing about expenses, budgets or the API.
 - It uses tokens only, and works in light, dark and right to left.
 - It works with a keyboard and a screen reader, and has touch targets of at least 44 px.
-- The kitchen sink shows it in every state it has: normal, hover, focus, pressed, chosen, disabled, loading and error.
+- The kitchen sink shows it in every state it has: normal, chosen, disabled, loading and error. Hover, focus and pressed are seen by using it.
+- It takes no `className`. A new look is a new option of the component.
 
 ## Component list
 
@@ -123,7 +124,7 @@ Taken from a review of all screens in `docs/design/`. "Seen in" names one or two
 | Component | Variants | Seen in |
 | --- | --- | --- |
 | `Button` | Filled, tonal, outlined, text, on brand; with icon; full width; loading | Save, Add expense, Continue with Google |
-| `IconButton` | Plain, tonal, filled | Close, month arrows, profile, copy link |
+| `IconButton` | Plain, neutral, tonal, filled | Close, month arrows, profile, copy link |
 | `Chip` | Choice, filter, opens a menu, removable, add with one tap | Categories, expense filters, "Show all of January", suggested categories |
 | `SegmentedControl` | Two or more options, with or without icons | Income or Cost, theme, report charts |
 

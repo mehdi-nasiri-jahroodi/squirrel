@@ -1,4 +1,5 @@
 import { setUpTranslations } from "@squirrel/i18n";
+import { DirectionProvider } from "@squirrel/ui";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -23,8 +24,10 @@ document.documentElement.dir = direction;
 const Page = await choosePage();
 createRoot(root).render(
   <StrictMode>
-    <QueryClientProvider client={new QueryClient()}>
-      <Page />
-    </QueryClientProvider>
+    <DirectionProvider direction={direction}>
+      <QueryClientProvider client={new QueryClient()}>
+        <Page />
+      </QueryClientProvider>
+    </DirectionProvider>
   </StrictMode>,
 );

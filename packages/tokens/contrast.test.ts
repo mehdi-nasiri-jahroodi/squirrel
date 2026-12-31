@@ -26,14 +26,16 @@ function measureContrast(one: string, other: string) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-const EVERYWHERE = ["page", "surface", "surface-high", "brand-tint"];
+const NEUTRAL = ["page", "surface", "surface-high"];
+const EVERYWHERE = [...NEUTRAL, "brand-tint"];
 const ALLOWED = [
   { text: "text", backgrounds: EVERYWHERE },
-  { text: "text-muted", backgrounds: EVERYWHERE },
+  // Too weak on brand-tint in light. Use on-brand-tint there.
+  { text: "text-muted", backgrounds: NEUTRAL },
   { text: "brand-text", backgrounds: EVERYWHERE },
-  { text: "status-warning", backgrounds: EVERYWHERE },
+  { text: "status-warning", backgrounds: NEUTRAL },
   { text: "savings", backgrounds: EVERYWHERE },
-  // Too weak on the other two in light.
+  // Too weak on surface-high too.
   { text: "status-over", backgrounds: ["page", "surface"] },
   { text: "on-brand-tint", backgrounds: ["brand-tint"] },
   { text: "on-brand", backgrounds: ["brand"] },

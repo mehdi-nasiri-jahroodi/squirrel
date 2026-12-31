@@ -741,17 +741,17 @@ A household has at most one row per kind and month. For any month, the app uses 
 
 ## Brand and budget alerts
 
-The brand color is indigo (nili, the Persian indigo dye) on a warm off-white page. The app should feel calm to open, but never hide overspending.
+The brand color is indigo (nili, the Persian indigo dye) on a very light indigo page. The app should feel calm to open, but never hide overspending.
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
 | brand | #3F3D9E | #5B58C9 | Month panel, main buttons, chosen category; text on it is white |
 | brand-text | #3F3D9E | #B9B7F5 | Links, spending line and budget bars that are on track |
-| brand-tint | #E2E0FA | #312F5C | Selected navigation item, notices, setup steps, new-expense row |
-| on-brand-tint | #26247A | #DEDCFF | Text and icons on brand-tint |
-| page | #FAF8F4 | #15141C | Page and dialog background |
-| surface | #EEEAE3 | #23212D | Grouped rows, chips, quiet buttons and thin divider lines |
-| surface-high | #E7E3DB | #2D2A38 | Phone navigation bar and the borders of floating panels |
+| brand-tint | #D2CFF9 | #312F5C | Selected navigation item, notices, setup steps, new-expense row |
+| on-brand-tint | #26247A | #DEDCFF | Text and icons on brand-tint; muted, amber and red text are too weak there |
+| page | #F7F6FD | #15141C | Page and dialog background |
+| surface | #EAE8F6 | #23212D | Grouped rows, chips, quiet buttons and thin divider lines |
+| surface-high | #E2DFF1 | #2D2A38 | Phone navigation bar and the borders of floating panels |
 | track | #D9D5E6 | #413E55 | Unfilled part of a bar |
 | text | #23222E | #F0EEF6 | Main text and ordinary expenses |
 | text-muted | #5F5C6B | #B3AFC2 | Secondary text |
@@ -770,8 +770,9 @@ The style follows [Material 3 Expressive](https://m3.material.io/), in the proje
 - **Built with Tailwind as our own design system, not a ready-styled component library.** The parts live in `packages/ui`. No official, stable web library for this style was found in December 2026. The wavy bar and the shapes are drawn by us. A second check at the start of Phase 2 found only unofficial ones.
 - **Type:** Roboto Flex, with large, slightly wide bold numbers. Amounts use digits of equal width.
 - **Icons:** Material Symbols Rounded, as SVG files from one package for web and Android. Only the icons in use are shipped.
-- **Shape:** 32–36 px corners on the month panel and dialogs, and 20 px on groups. Rows inside a group have 6 px corners and a 3 px gap. A chosen item becomes rounder.
+- **Shape:** 32–36 px corners on the month panel and dialogs, and 20 px on groups. Rows inside a group have 6 px corners and a 3 px gap. A chosen item becomes rounder, except in a segmented control: there, only the two ends of the group are round and the inner edges stay straight.
 - **Touch targets** are at least 44 px high.
+- **Motion:** colors and shapes change smoothly in 200 ms. With reduced motion, they change at once.
 - **Few boxes.** On the web, only the month panel is a large colored area. Lists sit directly on the page with thin lines; on a phone they sit in grouped rows.
 - **The wavy bar** is used only for the month’s spending, and only its spent part is wavy: a thin line, 6–7 px, with a very low wave, 2 px up and down. The rest, including the savings part, is straight. Parts have square inner ends and a 3 px gap. Budget bars are straight.
 - **Small amounts stay visible.** Any part above zero is at least 6 px wide, so 10 euros of savings used still shows. The exact amount is always written below the bar.

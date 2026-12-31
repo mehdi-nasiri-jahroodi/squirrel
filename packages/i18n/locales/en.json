@@ -3,5 +3,8 @@
     "pending": "Checking the API…",
     "error": "The API does not answer.",
     "success": "The API says OK."
+  },
+  "ui": {
+    "clear": "Clear"
   }
 }

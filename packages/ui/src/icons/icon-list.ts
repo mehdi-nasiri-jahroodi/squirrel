@@ -1,31 +1,61 @@
 import Add from "@material-symbols/svg-500/rounded/add.svg?react";
 import ArrowBack from "@material-symbols/svg-500/rounded/arrow_back.svg?react";
+import ArrowDropDown from "@material-symbols/svg-500/rounded/arrow_drop_down.svg?react";
+import CalendarToday from "@material-symbols/svg-500/rounded/calendar_today.svg?react";
 import Check from "@material-symbols/svg-500/rounded/check.svg?react";
 import ChevronRight from "@material-symbols/svg-500/rounded/chevron_right.svg?react";
 import Close from "@material-symbols/svg-500/rounded/close.svg?react";
+import Contrast from "@material-symbols/svg-500/rounded/contrast.svg?react";
+import DarkMode from "@material-symbols/svg-500/rounded/dark_mode.svg?react";
+import DirectionsCar from "@material-symbols/svg-500/rounded/directions_car.svg?react";
 import DonutSmallFilled from "@material-symbols/svg-500/rounded/donut_small-fill.svg?react";
 import DonutSmall from "@material-symbols/svg-500/rounded/donut_small.svg?react";
+import EditNote from "@material-symbols/svg-500/rounded/edit_note.svg?react";
+import Error from "@material-symbols/svg-500/rounded/error.svg?react";
 import HomeFilled from "@material-symbols/svg-500/rounded/home-fill.svg?react";
 import Home from "@material-symbols/svg-500/rounded/home.svg?react";
+import LightMode from "@material-symbols/svg-500/rounded/light_mode.svg?react";
 import MoreHorizFilled from "@material-symbols/svg-500/rounded/more_horiz-fill.svg?react";
 import MoreHoriz from "@material-symbols/svg-500/rounded/more_horiz.svg?react";
+import NorthEast from "@material-symbols/svg-500/rounded/north_east.svg?react";
+import ProgressActivity from "@material-symbols/svg-500/rounded/progress_activity.svg?react";
 import ReceiptLongFilled from "@material-symbols/svg-500/rounded/receipt_long-fill.svg?react";
 import ReceiptLong from "@material-symbols/svg-500/rounded/receipt_long.svg?react";
+import Restaurant from "@material-symbols/svg-500/rounded/restaurant.svg?react";
 import Search from "@material-symbols/svg-500/rounded/search.svg?react";
+import ShoppingBag from "@material-symbols/svg-500/rounded/shopping_bag.svg?react";
+import ShoppingCart from "@material-symbols/svg-500/rounded/shopping_cart.svg?react";
+import SouthWest from "@material-symbols/svg-500/rounded/south_west.svg?react";
+import Undo from "@material-symbols/svg-500/rounded/undo.svg?react";
 
 // Every icon in use. Only these reach the app. A new icon is one import and one line here, and a
 // line in MIRRORED_ICONS if it points along the text.
 export const ICONS = {
   add: Add,
   arrow_back: ArrowBack,
+  arrow_drop_down: ArrowDropDown,
+  calendar_today: CalendarToday,
   check: Check,
   chevron_right: ChevronRight,
   close: Close,
+  contrast: Contrast,
+  dark_mode: DarkMode,
+  directions_car: DirectionsCar,
   donut_small: DonutSmall,
+  edit_note: EditNote,
+  error: Error,
   home: Home,
+  light_mode: LightMode,
   more_horiz: MoreHoriz,
+  north_east: NorthEast,
+  progress_activity: ProgressActivity,
   receipt_long: ReceiptLong,
+  restaurant: Restaurant,
   search: Search,
+  shopping_bag: ShoppingBag,
+  shopping_cart: ShoppingCart,
+  south_west: SouthWest,
+  undo: Undo,
 };
 
 export type IconName = keyof typeof ICONS;
