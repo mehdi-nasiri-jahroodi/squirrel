@@ -1,5 +1,3 @@
-import { Section } from "./section";
-
 const SIZES = [
   { pixels: 72, className: "text-6xl font-bold font-stretch-112%", use: "€1,570" },
   { pixels: 44, className: "text-5xl font-bold font-stretch-112%", use: "€1,570" },
@@ -14,17 +12,15 @@ const SIZES = [
   { pixels: 10, className: "text-2xs", use: "Short extra labels only" },
 ];
 
-export function TypeSection() {
+export function Type() {
   return (
-    <Section title="Type" note="Roboto Flex. Titles and large numbers are a little wider.">
-      <ul className="grid gap-4">
-        {SIZES.map(({ pixels, className, use }) => (
-          <li key={pixels} className="flex flex-wrap items-baseline gap-4">
-            <span className="w-16 text-sm text-text-muted">{pixels} px</span>
-            <span className={className}>{use}</span>
-          </li>
-        ))}
-      </ul>
-    </Section>
+    <ul className="grid gap-4">
+      {SIZES.map(({ pixels, className, use }) => (
+        <li key={pixels} className="flex flex-wrap items-baseline gap-4">
+          <span className="w-16 text-sm text-text-muted">{pixels} px</span>
+          <span className={className}>{use}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

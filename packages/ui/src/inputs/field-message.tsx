@@ -18,7 +18,7 @@ export function FieldMessage({ id, help, error }: FieldMessageProps) {
   }
   if (!help) return null;
   return (
-    <p id={id} className="px-1 text-sm text-text-muted">
+    <p id={id} className="px-1 text-sm muted">
       {help}
     </p>
   );

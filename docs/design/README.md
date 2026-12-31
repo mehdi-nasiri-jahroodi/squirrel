@@ -55,7 +55,7 @@ The HTML uses short names from an earlier draft for some tokens: `--primary` is 
 
 ## Expenses, Phase 5
 
-Web: [light](images/expenses-web-light.png), [dark](images/expenses-web-dark.png). A table with date, expense, category, paid by, for whom and amount. The tinted first row adds an expense. The phone version is under "Later drawings".
+Web: [light](images/expenses-web-light.png), [dark](images/expenses-web-dark.png). A table with date, expense, category, paid by, for whom and amount. The tinted row adds an expense; it stands below the column titles, not above them as in the pictures. The phone version is under "Later drawings".
 
 ## Add expense, Phase 5
 

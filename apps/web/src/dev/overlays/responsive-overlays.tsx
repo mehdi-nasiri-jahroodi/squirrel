@@ -2,6 +2,7 @@ import {
   AmountInput,
   Button,
   Chip,
+  ListGroup,
   OptionGrid,
   ResponsiveOverlay,
   Select,
@@ -9,8 +10,7 @@ import {
   TextField,
 } from "@squirrel/ui";
 import { useState } from "react";
-import { Example } from "./example";
-import { CATEGORIES, type Category, MEMBERS, type Member } from "./examples";
+import { CATEGORIES, type Category, MEMBERS, type Member } from "../sample-data";
 
 function CategoryChips() {
   const [category, setCategory] = useState<Category | "">("groceries");
@@ -28,7 +28,7 @@ function CategoryChips() {
           {label}
         </Chip>
       ))}
-      <Chip trailingIcon="arrow_drop_down" onClick={() => setIsChoosing(true)}>
+      <Chip trailingIcon="arrow_drop_down" isWideOnPhone onClick={() => setIsChoosing(true)}>
         More
       </Chip>
       <ResponsiveOverlay
@@ -68,21 +68,21 @@ function ExpenseFields() {
         autoFocus
       />
       <CategoryChips />
-      <div className="grid gap-2">
+      <ListGroup kind="fields">
         <Select label="Paid by" value={payer} onChange={setPayer} options={MEMBERS} />
         <TextField label="Shop or note" icon="edit_note" value={note} onChange={setNote} />
         <Switch label="Refund" icon="undo" isOn={isRefund} onChange={setIsRefund} />
-      </div>
+      </ListGroup>
     </div>
   );
 }
 
-export function AddExpenseExample() {
+export function ResponsiveOverlays() {
   const [isOpen, setIsOpen] = useState(false);
   const close = () => setIsOpen(false);
 
   return (
-    <Example name="ResponsiveOverlay">
+    <div className="grid gap-4">
       <div>
         <Button icon="add" onClick={() => setIsOpen(true)}>
           Open the form
@@ -100,6 +100,6 @@ export function AddExpenseExample() {
       >
         <ExpenseFields />
       </ResponsiveOverlay>
-    </Example>
+    </div>
   );
 }

@@ -1,5 +1,3 @@
-import { Section } from "./section";
-
 const CORNERS = [
   { name: "6 px", className: "rounded-sm" },
   { name: "14 px", className: "rounded-md" },
@@ -32,9 +30,9 @@ const HEIGHTS = [
   { name: "64 px", className: "h-16" },
 ];
 
-export function ShapeSection() {
+export function Shapes() {
   return (
-    <Section title="Corners, spacing and heights">
+    <div className="grid gap-6">
       <ul className="grid grid-cols-3 gap-3 md:grid-cols-6">
         {CORNERS.map(({ name, className }) => (
           <li
@@ -60,6 +58,6 @@ export function ShapeSection() {
           </li>
         ))}
       </ul>
-    </Section>
+    </div>
   );
 }

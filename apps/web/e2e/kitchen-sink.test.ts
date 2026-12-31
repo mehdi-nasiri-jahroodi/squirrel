@@ -85,3 +85,17 @@ test("the page is not wider than a small phone", async () => {
   await page.setViewportSize({ width: 360, height: 800 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 }, 30_000);
+
+test("the menu shows one group, and a link to a component scrolls to it", async () => {
+  const page = getPage();
+  await page.getByRole("link", { name: "Inputs" }).click();
+  await page.waitForFunction(() => document.querySelectorAll("h2").length === 1);
+  expect(await page.getByRole("heading", { level: 2 }).textContent()).toBe("Inputs");
+
+  await page.getByRole("link", { name: "RadioGroup" }).click();
+  await page.waitForFunction(() => window.scrollY > 200);
+  // The same place after a reload.
+  await page.reload();
+  await page.waitForFunction(() => window.scrollY > 200);
+  expect(await page.getByRole("heading", { level: 2 }).textContent()).toBe("Inputs");
+}, 30_000);

@@ -16,3 +16,7 @@ export const MEMBERS = [
 ] as const;
 
 export type Member = (typeof MEMBERS)[number]["value"];
+
+export function euros(amountMinor: number) {
+  return { amountMinor, currency: "EUR" } as const;
+}

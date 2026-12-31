@@ -12,8 +12,10 @@ import DonutSmallFilled from "@material-symbols/svg-500/rounded/donut_small-fill
 import DonutSmall from "@material-symbols/svg-500/rounded/donut_small.svg?react";
 import EditNote from "@material-symbols/svg-500/rounded/edit_note.svg?react";
 import Error from "@material-symbols/svg-500/rounded/error.svg?react";
+import Group from "@material-symbols/svg-500/rounded/group.svg?react";
 import HomeFilled from "@material-symbols/svg-500/rounded/home-fill.svg?react";
 import Home from "@material-symbols/svg-500/rounded/home.svg?react";
+import Key from "@material-symbols/svg-500/rounded/key.svg?react";
 import LightMode from "@material-symbols/svg-500/rounded/light_mode.svg?react";
 import Logout from "@material-symbols/svg-500/rounded/logout.svg?react";
 import MoreHorizFilled from "@material-symbols/svg-500/rounded/more_horiz-fill.svg?react";
@@ -24,6 +26,7 @@ import ProgressActivity from "@material-symbols/svg-500/rounded/progress_activit
 import ReceiptLongFilled from "@material-symbols/svg-500/rounded/receipt_long-fill.svg?react";
 import ReceiptLong from "@material-symbols/svg-500/rounded/receipt_long.svg?react";
 import Restaurant from "@material-symbols/svg-500/rounded/restaurant.svg?react";
+import Savings from "@material-symbols/svg-500/rounded/savings.svg?react";
 import Search from "@material-symbols/svg-500/rounded/search.svg?react";
 import Settings from "@material-symbols/svg-500/rounded/settings.svg?react";
 import ShoppingBag from "@material-symbols/svg-500/rounded/shopping_bag.svg?react";
@@ -47,7 +50,9 @@ export const ICONS = {
   donut_small: DonutSmall,
   edit_note: EditNote,
   error: Error,
+  group: Group,
   home: Home,
+  key: Key,
   light_mode: LightMode,
   logout: Logout,
   more_horiz: MoreHoriz,
@@ -56,6 +61,7 @@ export const ICONS = {
   progress_activity: ProgressActivity,
   receipt_long: ReceiptLong,
   restaurant: Restaurant,
+  savings: Savings,
   search: Search,
   settings: Settings,
   shopping_bag: ShoppingBag,

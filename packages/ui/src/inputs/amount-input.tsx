@@ -38,13 +38,16 @@ export function AmountInput({
   const look = isLarge
     ? `justify-center font-bold tracking-tight font-stretch-112% ${chooseTextSize(value.length)}`
     : "min-h-11 justify-end rounded-md border-2 border-transparent bg-surface px-3 font-bold focus-within:border-brand-text has-aria-invalid:border-status-over";
+  // The large one stands directly on the page or a card, the small one has its own surface.
+  const emptyColor = isLarge ? "muted" : "text-text-muted";
+  const filledColor = isLarge ? "" : "text-text";
 
   return (
     <div className={`grid gap-1.5 ${isLarge ? "justify-items-center" : ""}`}>
       {/* An amount reads from left to right in every language. */}
       <label
         dir="ltr"
-        className={`flex max-w-full cursor-text items-center tabular-nums ${look} ${value ? "" : "text-text-muted"}`}
+        className={`flex max-w-full cursor-text items-center tabular-nums ${look} ${value ? filledColor : emptyColor}`}
       >
         <span className="sr-only">{label}</span>
         <span aria-hidden>{currencySymbol}</span>
@@ -61,7 +64,7 @@ export function AmountInput({
           aria-invalid={error ? true : undefined}
           // The width follows the text. size does the same, less exactly, in older browsers.
           size={Math.max(value.length, 1)}
-          className="field-sizing-content max-w-full min-w-0 caret-brand-text outline-none placeholder:text-text-muted"
+          className="field-sizing-content max-w-full min-w-0 caret-brand-text outline-none placeholder:text-inherit"
         />
       </label>
       <FieldMessage id={messageId} help={help} error={error} />

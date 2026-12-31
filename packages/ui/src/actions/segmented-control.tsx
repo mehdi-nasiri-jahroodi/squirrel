@@ -25,7 +25,7 @@ export function SegmentedControl<Value extends string>({
           <RadioGroup.Item
             key={option.value}
             value={option.value}
-            className={`pressable focus-ring flex min-h-12 items-center justify-center gap-2 bg-surface px-3 font-bold data-[state=checked]:bg-brand data-[state=checked]:text-on-brand ${start} ${end}`}
+            className={`pressable focus-ring flex min-h-12 items-center justify-center gap-2 bg-surface text-text px-3 font-bold data-[state=checked]:bg-brand data-[state=checked]:text-on-brand ${start} ${end}`}
           >
             {option.icon && <Icon name={option.icon} size={20} />}
             {option.label}
