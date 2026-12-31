@@ -21,7 +21,7 @@ The app gets its look: the indigo palette in light and dark, type, spacing and t
 
 ## What this phase delivers
 
-1. **Tokens.** Colors for light and dark, type, spacing and corners in one CSS file, and Roboto Flex.
+1. **Tokens.** Colors for light and dark, type and corners in one CSS file, and Roboto Flex.
 2. **Texts and direction.** English texts in `en.json`, type-checked keys, and the direction set once.
 3. **The kitchen sink.** One page for development with every component in every state.
 4. **The base components** in "Component list" below: 44 of them.
@@ -53,7 +53,7 @@ Step 1 comes first because it proves the parts that can fail: Tailwind with Bun 
 **Tokens**
 
 - `packages/tokens/theme.css` is the only place with color codes. It uses Tailwind's [`@theme`](https://tailwindcss.com/docs/theme), so `--color-brand` gives `bg-brand` and `text-brand`.
-- Tailwind's own colors, type sizes and corners are switched off. `bg-red-500` then does nothing, so a wrong color is noticed.
+- Tailwind's own colors, type sizes and corners are switched off, so `bg-red-500` does nothing. Its spacing and screen widths stay, because they already fit; blocking other sizes would also block widths such as `w-72`.
 - Each color is written once as `light-dark(light, dark)`. Dark follows the device. `data-theme="light"` or `"dark"` on the page overrides it; the setting for it comes in Phase 11.
 - The drawings show the look, not exact sizes. They use many close ones, such as 15, 16 and 17 px. The app uses only these:
 
@@ -65,9 +65,9 @@ Step 1 comes first because it proves the parts that can fail: Tailwind with Bun 
 | Height of buttons, fields and rows | 44, 48, 56, 64; a row grows with its text |
 | Icons | 20, 24, 32, 48 |
 
-- **Classes are numbered like Tailwind's own,** so `p-4` is 16 px. A size outside the list, such as `p-7`, creates no style.
+- **Spacing and height are a guide,** not blocked by a tool. Use the listed sizes for padding, gaps and controls. Other sizes are fine for the width of a panel or a picture.
 - **10 px text** is only for very short extra labels, such as a badge. Never for amounts, errors or anything a person must read to continue.
-- **Widths:** phone below 768 px, one column with the top bar from 768 px, two columns from 1024 px.
+- **Screen widths:** phone below 768 px, one column with the top bar from 768 px (`md`), two columns from 1024 px (`lg`).
 - **Font:** the file of `@fontsource-variable/roboto-flex` with weight and width, about 62 KB for English. It is served from our own address, not from Google.
 
 **Colors that need care**

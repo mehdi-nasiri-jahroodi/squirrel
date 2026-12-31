@@ -8,7 +8,7 @@ import { TypeSection } from "./type-section";
 // For development only, so its texts are not translated.
 export function KitchenSink() {
   return (
-    <main className="mx-auto grid max-w-5xl gap-12 p-4 tablet:p-8">
+    <main className="mx-auto grid max-w-5xl gap-12 p-4 md:p-8">
       <header className="grid gap-4">
         <h1 className="text-4xl font-bold font-stretch-112%">Kitchen sink</h1>
         <Switches />

@@ -15,7 +15,7 @@ export function IconSection() {
           </li>
         ))}
       </ul>
-      <ul className="grid grid-cols-2 gap-3 tablet:grid-cols-5">
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-5">
         {ICON_NAMES.map((name) => (
           <li key={name} className="flex items-center gap-2.5 rounded-lg bg-surface p-3 text-sm">
             <Icon name={name} />

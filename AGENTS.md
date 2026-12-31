@@ -95,7 +95,7 @@ packages/schemas/      Zod schemas and inferred types
 packages/core/         Money, budget, recurring and report logic
 packages/api-client/   Typed Hono client and query hooks
 packages/i18n/         Translations and display formatting
-packages/tokens/       Colors, spacing, type scale
+packages/tokens/       Colors, type scale, corners
 packages/ui/           Design system: the web app's base components (from Phase 2)
 ```
 

@@ -100,7 +100,7 @@ Phases 0 to 11 are the MVP. Phases 12 to 18 come later, in an order that can cha
 
 ### Phase 2: Design system
 
-- Add the light and dark colors, type, shapes and spacing from “Look and layout”, all stored in `packages/tokens`.
+- Add the light and dark colors, type and shapes from “Look and layout”, all stored in `packages/tokens`. Spacing and screen widths are Tailwind’s own.
 - Set up i18next with `en.json` and layouts that also work right to left. Add a check to `bun run verify` that refuses left and right classes.
 - Create `packages/ui`, the design system of the web app, with every base component in the “Component list” of [phase-02.md](phases/phase-02.md). No feature screen is built before it.
 - Set up one shared way to build forms with TanStack Form, which connects the fields to the form state and the Zod schemas.
@@ -318,7 +318,7 @@ packages/
   core/         Money, budget, recurring and report logic; no I/O
   api-client/   Typed Hono client and TanStack Query hooks
   i18n/         locales/en.json and other languages, date and currency formatting
-  tokens/       Colors, spacing and type scale for Tailwind and NativeWind
+  tokens/       Colors, type scale and corners for Tailwind and NativeWind
   ui/           Design system: base components of the web app (from Phase 2)
   config/       Shared TypeScript and lint settings
 ```

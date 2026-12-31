@@ -1,4 +1,5 @@
-/* The only place with color codes and sizes. The rules are in docs/phases/phase-02.md. */
+/* Colors, type and corners. Spacing and screen widths are Tailwind's own.
+   The rules are in docs/phases/phase-02.md. */
 @import "@fontsource-variable/roboto-flex/wdth.css";
 
 /* light-dark() picks the first color in light and the second in dark. */
@@ -70,28 +71,4 @@
   --radius-lg: 20px;
   --radius-xl: 28px;
   --radius-2xl: 36px;
-
-  /* Numbered like Tailwind's own: 4 is 16px. Heights of 44px and 56px are 11 and 14. */
-  --spacing-*: initial;
-  --spacing-0: 0px;
-  --spacing-px: 1px;
-  --spacing-0_5: 2px;
-  --spacing-0_75: 3px;
-  --spacing-1: 4px;
-  --spacing-1_5: 6px;
-  --spacing-2: 8px;
-  --spacing-2_5: 10px;
-  --spacing-3: 12px;
-  --spacing-4: 16px;
-  --spacing-5: 20px;
-  --spacing-6: 24px;
-  --spacing-8: 32px;
-  --spacing-11: 44px;
-  --spacing-12: 48px;
-  --spacing-14: 56px;
-  --spacing-16: 64px;
-
-  --breakpoint-*: initial;
-  --breakpoint-tablet: 48rem;
-  --breakpoint-laptop: 64rem;
 }

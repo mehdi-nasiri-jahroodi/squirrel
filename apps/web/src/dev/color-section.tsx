@@ -21,14 +21,14 @@ const TEXTS = [
 export function ColorSection() {
   return (
     <Section title="Colors" note="Red text is used only on page and surface.">
-      <ul className="grid grid-cols-2 gap-3 tablet:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {BACKGROUNDS.map(({ name, className }) => (
           <li key={name} className={`rounded-lg p-4 pb-8 font-medium ${className}`}>
             {name}
           </li>
         ))}
       </ul>
-      <ul className="grid gap-3 tablet:grid-cols-2">
+      <ul className="grid gap-3 md:grid-cols-2">
         {["bg-page border border-surface", "bg-surface"].map((background) => (
           <li key={background} className={`grid gap-2 rounded-lg p-4 ${background}`}>
             {TEXTS.map(({ name, className, use }) => (

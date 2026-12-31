@@ -35,7 +35,7 @@ const HEIGHTS = [
 export function ShapeSection() {
   return (
     <Section title="Corners, spacing and heights">
-      <ul className="grid grid-cols-3 gap-3 tablet:grid-cols-6">
+      <ul className="grid grid-cols-3 gap-3 md:grid-cols-6">
         {CORNERS.map(({ name, className }) => (
           <li
             key={name}
