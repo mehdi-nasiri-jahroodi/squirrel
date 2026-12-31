@@ -7,6 +7,8 @@ const VARIANT_CLASSES = {
   tonal: "bg-brand-tint text-on-brand-tint",
   outlined: "border border-text-muted text-brand-text",
   text: "text-brand-text",
+  // Only for the last yes before something is deleted or ended.
+  destructive: "bg-status-over text-page",
   // For the colored panels, where the other variants cannot be seen.
   on_brand: "bg-on-brand text-brand [--focus-color:var(--color-on-brand)]",
 };

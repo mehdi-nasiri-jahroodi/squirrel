@@ -27,6 +27,8 @@
   --color-track: light-dark(#d9d5e6, #413e55);
   --color-text: light-dark(#23222e, #f0eef6);
   --color-text-muted: light-dark(#5f5c6b, #b3afc2);
+  /* Over the page, behind a dialog or sheet. */
+  --color-scrim: rgb(18 16 40 / 0.5);
   --color-status-warning: light-dark(#8f5300, #e5a13c);
   --color-status-over: light-dark(#c62f2f, #ff7b72);
   --color-savings: light-dark(#075f58, #78dccb);

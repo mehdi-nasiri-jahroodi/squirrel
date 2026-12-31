@@ -64,7 +64,8 @@ Phone: [light](images/add-expense-phone-light.png), [dark](images/add-expense-ph
 Speed is the goal: type an amount, choose a category, save. Nothing else is required.
 
 - **Opens ready to type,** with the phone's own number keyboard. The drawn keyboard is only a stand-in.
-- **Categories** take two rows at most: the four used most, then "More". "More" opens all of them at once, in two columns on a phone and three on the web, so the 14 starting categories fit without scrolling. About 20 fit on a phone; a household that adds more can scroll, with the most used first. A category chosen there replaces the word "More". Pictures: phone [light](images/add-expense-category-phone-light.png), [dark](images/add-expense-category-phone-dark.png); web [light](images/add-expense-category-web-light.png), [dark](images/add-expense-category-web-dark.png).
+- **Categories** show the four used most, then "More". "More" opens all of them at once, in two columns on a phone and three on the web, so the 14 starting categories fit without scrolling. About 20 fit on a phone; a household that adds more can scroll, with the most used first. A category chosen there replaces the word "More". Pictures: phone [light](images/add-expense-category-phone-light.png), [dark](images/add-expense-category-phone-dark.png); web [light](images/add-expense-category-web-light.png), [dark](images/add-expense-category-web-dark.png).
+- **"More" on a phone** is as wide as the form, in its own row below the four categories. The owner decided this after the pictures, which show it beside "Car". On the web it stays beside the others.
 - **Filled in automatically:** date is today, paid by is the signed-in person, for whom is everyone. They stay visible and can be changed before saving.
 - **Optional:** shop or note, and refund.
 - **Save** is available once there is an amount and a category.

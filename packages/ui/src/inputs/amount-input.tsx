@@ -12,6 +12,8 @@ export type AmountInputProps = {
   error?: string | undefined;
   size?: "large" | "small";
   isDisabled?: boolean;
+  // For a form that opens ready to type.
+  autoFocus?: boolean;
 };
 
 // Long amounts get smaller, so they still fit on a phone.

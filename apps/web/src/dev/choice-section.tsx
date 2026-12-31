@@ -1,15 +1,8 @@
 import { OptionGrid, RadioGroup, Switch } from "@squirrel/ui";
 import { useState } from "react";
 import { Example } from "./example";
+import { CATEGORIES, type Category } from "./examples";
 import { Section } from "./section";
-
-const CATEGORIES = [
-  { value: "groceries", label: "Groceries", icon: "shopping_cart" },
-  { value: "dining", label: "Dining out", icon: "restaurant" },
-  { value: "shopping", label: "Shopping", icon: "shopping_bag" },
-  { value: "car", label: "Car", icon: "directions_car" },
-  { value: "other", label: "Other", icon: "more_horiz" },
-] as const;
 
 const CHANGES = [
   { value: "next", label: "Next month", detail: "May 2027" },
@@ -18,7 +11,7 @@ const CHANGES = [
 ] as const;
 
 export function ChoiceSection() {
-  const [category, setCategory] = useState<(typeof CATEGORIES)[number]["value"] | "">("");
+  const [category, setCategory] = useState<Category | "">("");
   const [change, setChange] = useState<(typeof CHANGES)[number]["value"]>("next");
   const [isRefund, setIsRefund] = useState(false);
 

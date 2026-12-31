@@ -1,6 +1,6 @@
 # Notes for the next session
 
-**Last step (2026-12-31):** Phase 2, step 2: actions and inputs in `packages/ui`. Next: step 3, overlays.
+**Last step (2026-12-31):** Phase 2, step 3: `Card` and overlays in `packages/ui`. Next: step 4, lists and data.
 
 Things an agent needs to know that fit in no other document. The rule is in `AGENTS.md`, section "Keep the docs up to date". Correct or delete a note that is no longer true.
 

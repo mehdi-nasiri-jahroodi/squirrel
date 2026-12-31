@@ -6,8 +6,8 @@
 
 Last updated: 2026-12-31.
 
-- **Done:** step 1, foundation. Step 2, actions and inputs.
-- **Next step:** step 3, overlays. It also gives `Select` its bottom sheet on a phone; until then it opens a menu everywhere.
+- **Done:** step 1, foundation. Step 2, actions and inputs. Step 3, overlays.
+- **Next step:** step 4, lists and data. `ListGroup` also joins the corners of grouped fields.
 
 **Goal:** every base component exists once, in the look of the app, before any feature screen is built.
 
@@ -86,6 +86,14 @@ The usual limit for normal text is a contrast of 4.5. In light, red text is used
 - It has one part for each group of components, and switches for theme and direction. Amounts are shown in three languages side by side.
 - No router is added for this one address. It is chosen in Phase 3, with the first real pages. Links in `AppFrame` are passed in from outside, so any router fits.
 
+**Overlays**
+
+- Dialog, sheet and full screen share one frame, `OverlayFrame`, and differ only in its classes. So a form keeps what was typed when a phone is turned and the shape changes.
+- The app opens and closes them with `isOpen` and `onClose`. The focus goes back to where it was.
+- Each open one has its own entry in the browser history, so the back button closes only the newest. The router of Phase 3 must keep `history.state.overlayDepth`; `apps/web/e2e/overlays.test.ts` tests this.
+- `actions` stay in view while the content scrolls. A save button there belongs to its form through the `form` attribute.
+- `Popover` and `Menu` close with a tap outside or Escape, not with the back button.
+
 **Tests**
 
 - Components are tested in a real browser with Playwright, which the project already has, on the kitchen sink. A click or a key press is tested where it can break: focus, Escape, arrow keys, disabled and loading.
@@ -123,7 +131,7 @@ Taken from a review of all screens in `docs/design/`. "Seen in" names one or two
 
 | Component | Variants | Seen in |
 | --- | --- | --- |
-| `Button` | Filled, tonal, outlined, text, on brand; with icon; full width; loading | Save, Add expense, Continue with Google |
+| `Button` | Filled, tonal, outlined, text, on brand, destructive; with icon; full width; loading | Save, Add expense, Continue with Google |
 | `IconButton` | Plain, neutral, tonal, filled | Close, month arrows, profile, copy link |
 | `Chip` | Choice, filter, opens a menu, removable, add with one tap | Categories, expense filters, "Show all of January", suggested categories |
 | `SegmentedControl` | Two or more options, with or without icons | Income or Cost, theme, report charts |

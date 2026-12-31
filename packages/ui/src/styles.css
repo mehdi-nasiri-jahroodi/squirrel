@@ -40,3 +40,30 @@
     outline-color: var(--focus-color, var(--color-brand-text));
   }
 }
+
+@keyframes overlay-enter {
+  from {
+    opacity: var(--start-opacity, 0);
+    translate: 0 var(--start-y, 0);
+  }
+}
+@keyframes overlay-leave {
+  to {
+    opacity: var(--start-opacity, 0);
+    translate: 0 var(--start-y, 0);
+  }
+}
+
+/* Everything that opens over the page. Radix removes it only after the second animation. */
+@utility overlay-motion {
+  animation: overlay-enter var(--default-transition-duration)
+    var(--default-transition-timing-function);
+
+  &[data-state="closed"] {
+    animation-name: overlay-leave;
+    animation-fill-mode: forwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

@@ -1,15 +1,8 @@
 import { AmountInput, PickerField, SearchField, Select, TextField } from "@squirrel/ui";
 import { useState } from "react";
 import { Example } from "./example";
+import { MEMBERS, type Member } from "./examples";
 import { Section } from "./section";
-
-const MEMBERS = [
-  { value: "alex", label: "Alex" },
-  { value: "sam", label: "Sam" },
-  { value: "mia", label: "Mia" },
-] as const;
-
-type Member = (typeof MEMBERS)[number]["value"];
 
 function TextFields() {
   const [name, setName] = useState("Our home");
