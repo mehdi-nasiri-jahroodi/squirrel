@@ -2,15 +2,20 @@
   "name": "@squirrel/ui",
   "private": true,
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/styles.css"
+  ],
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
   },
   "scripts": {
     "typecheck": "bun check"
   },
   "dependencies": {
     "@material-symbols/svg-500": "0.51.0",
+    "@squirrel/i18n": "workspace:*",
+    "radix-ui": "1.10.1",
     "react": "19.3.1"
   },
   "devDependencies": {

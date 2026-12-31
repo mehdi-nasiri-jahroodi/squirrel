@@ -1,0 +1,42 @@
+/* How strong the layer over a control is. A browser can only change it smoothly if it knows that
+   this is a percentage. */
+@property --layer {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+/* What every control shares. A layer in the text color fits every background. */
+@utility pressable {
+  cursor: pointer;
+  background-image: linear-gradient(
+    color-mix(in srgb, currentColor var(--layer), transparent),
+    color-mix(in srgb, currentColor var(--layer), transparent)
+  );
+  transition-property: --layer, background-color, border-color, border-radius, color;
+  transition-duration: var(--default-transition-duration);
+  transition-timing-function: var(--default-transition-timing-function);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      --layer: 8%;
+    }
+  }
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    --layer: 16%;
+  }
+  &:disabled,
+  &[aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+/* Shown for the keyboard. On a colored panel, set --focus-color to a color that is visible there. */
+@utility focus-ring {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+
+  &:focus-visible {
+    outline-color: var(--focus-color, var(--color-brand-text));
+  }
+}

@@ -19,11 +19,11 @@
   --color-brand: light-dark(#3f3d9e, #5b58c9);
   --color-on-brand: #ffffff;
   --color-brand-text: light-dark(#3f3d9e, #b9b7f5);
-  --color-brand-tint: light-dark(#e2e0fa, #312f5c);
+  --color-brand-tint: light-dark(#d2cff9, #312f5c);
   --color-on-brand-tint: light-dark(#26247a, #dedcff);
-  --color-page: light-dark(#faf8f4, #15141c);
-  --color-surface: light-dark(#eeeae3, #23212d);
-  --color-surface-high: light-dark(#e7e3db, #2d2a38);
+  --color-page: light-dark(#f7f6fd, #15141c);
+  --color-surface: light-dark(#eae8f6, #23212d);
+  --color-surface-high: light-dark(#e2dff1, #2d2a38);
   --color-track: light-dark(#d9d5e6, #413e55);
   --color-text: light-dark(#23222e, #f0eef6);
   --color-text-muted: light-dark(#5f5c6b, #b3afc2);
@@ -71,4 +71,16 @@
   --radius-lg: 20px;
   --radius-xl: 28px;
   --radius-2xl: 36px;
+  /* Exactly half of a 48px control. rounded-full looks the same but cannot change smoothly. */
+  --radius-pill: 24px;
+
+  /* Every change of color or shape takes this long. */
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --default-transition-duration: 0ms;
+  }
 }

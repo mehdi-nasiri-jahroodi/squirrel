@@ -24,7 +24,7 @@ test("text sizes and corners are the ones in the plan", async () => {
     ...["2xs", "xs", "sm", "base", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl"].map(
       (size) => `text-${size}`,
     ),
-    ...["sm", "md", "lg", "xl", "2xl"].map((corner) => `rounded-${corner}`),
+    ...["sm", "md", "lg", "pill", "xl", "2xl"].map((corner) => `rounded-${corner}`),
   ]);
   const readValues = (pattern: RegExp) =>
     [...css.matchAll(pattern)].map((match) => Number(match[1])).toSorted((one, two) => one - two);
@@ -32,5 +32,5 @@ test("text sizes and corners are the ones in the plan", async () => {
   expect(readValues(/--text-\w+: ([\d.]+)rem/g).map((rem) => rem * 16)).toEqual([
     10, 12, 14, 16, 18, 20, 24, 30, 36, 44, 72,
   ]);
-  expect(readValues(/--radius-\w+: (\d+)px/g)).toEqual([6, 14, 20, 28, 36]);
+  expect(readValues(/--radius-\w+: (\d+)px/g)).toEqual([6, 14, 20, 24, 28, 36]);
 });
