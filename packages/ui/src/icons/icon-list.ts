@@ -15,6 +15,7 @@ import Error from "@material-symbols/svg-500/rounded/error.svg?react";
 import Group from "@material-symbols/svg-500/rounded/group.svg?react";
 import HomeFilled from "@material-symbols/svg-500/rounded/home-fill.svg?react";
 import Home from "@material-symbols/svg-500/rounded/home.svg?react";
+import Inbox from "@material-symbols/svg-500/rounded/inbox.svg?react";
 import Key from "@material-symbols/svg-500/rounded/key.svg?react";
 import LightMode from "@material-symbols/svg-500/rounded/light_mode.svg?react";
 import Logout from "@material-symbols/svg-500/rounded/logout.svg?react";
@@ -25,6 +26,7 @@ import Person from "@material-symbols/svg-500/rounded/person.svg?react";
 import ProgressActivity from "@material-symbols/svg-500/rounded/progress_activity.svg?react";
 import ReceiptLongFilled from "@material-symbols/svg-500/rounded/receipt_long-fill.svg?react";
 import ReceiptLong from "@material-symbols/svg-500/rounded/receipt_long.svg?react";
+import Refresh from "@material-symbols/svg-500/rounded/refresh.svg?react";
 import Restaurant from "@material-symbols/svg-500/rounded/restaurant.svg?react";
 import Savings from "@material-symbols/svg-500/rounded/savings.svg?react";
 import Search from "@material-symbols/svg-500/rounded/search.svg?react";
@@ -32,6 +34,7 @@ import Settings from "@material-symbols/svg-500/rounded/settings.svg?react";
 import ShoppingBag from "@material-symbols/svg-500/rounded/shopping_bag.svg?react";
 import ShoppingCart from "@material-symbols/svg-500/rounded/shopping_cart.svg?react";
 import SouthWest from "@material-symbols/svg-500/rounded/south_west.svg?react";
+import Speed from "@material-symbols/svg-500/rounded/speed.svg?react";
 import Undo from "@material-symbols/svg-500/rounded/undo.svg?react";
 
 // Every icon in use. Only these reach the app. A new icon is one import and one line here, and a
@@ -52,6 +55,7 @@ export const ICONS = {
   error: Error,
   group: Group,
   home: Home,
+  inbox: Inbox,
   key: Key,
   light_mode: LightMode,
   logout: Logout,
@@ -60,6 +64,7 @@ export const ICONS = {
   person: Person,
   progress_activity: ProgressActivity,
   receipt_long: ReceiptLong,
+  refresh: Refresh,
   restaurant: Restaurant,
   savings: Savings,
   search: Search,
@@ -67,6 +72,7 @@ export const ICONS = {
   shopping_bag: ShoppingBag,
   shopping_cart: ShoppingCart,
   south_west: SouthWest,
+  speed: Speed,
   undo: Undo,
 };
 

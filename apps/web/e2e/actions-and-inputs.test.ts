@@ -6,7 +6,7 @@ const getPage = openKitchenSink();
 
 test("a loading button ignores clicks but keeps the focus", async () => {
   const page = getPage();
-  const saving = page.getByRole("button", { name: "Saving" });
+  const saving = page.getByRole("button", { name: "Saving", exact: true });
   const clicks = page.getByText(/^Clicks:/);
 
   await saving.focus();

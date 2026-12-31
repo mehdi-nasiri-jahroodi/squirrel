@@ -6,8 +6,8 @@
 
 Last updated: 2026-12-31.
 
-- **Done:** step 1, foundation. Step 2, actions and inputs. Step 3, overlays. Step 4, lists and data.
-- **Next step:** step 5, progress and feedback.
+- **Done:** step 1, foundation. Step 2, actions and inputs. Step 3, overlays. Step 4, lists and data. Step 5, progress and feedback.
+- **Next step:** step 6, frame and forms.
 
 **Goal:** every base component exists once, in the look of the app, before any feature screen is built.
 
@@ -102,6 +102,13 @@ The usual limit for normal text is a contrast of 4.5. In light, red text is used
 - `ListRow` is a button when it has `onClick`. A row that leads to another page becomes a link in Phase 3, with the router.
 - `Table` does not sort: it shows the order and asks for another one. It is for the web; on a phone, lists are used.
 - Secondary text directly on a colored `Card` uses the class `muted`, which takes the color of the other text there. A component with its own surface sets its own text color, so it can stand on any card.
+
+**Progress and feedback**
+
+- `WavyBar` knows only values and colors. Which part is savings is decided by the month panel in Phase 9. It is made for the indigo card.
+- `ToastProvider` stands once around the app, and `useToast` shows a message. A new message replaces the one before. It stays 8 seconds, and longer while the pointer or the focus is on it. F8 moves the focus to it, also from an open dialog, and closing it brings the focus back.
+- The first loading of a page shows `Skeleton`, a failed one `ErrorState`, a list without entries `EmptyState`.
+- **Decide with the first loading hook:** TanStack Query sets a failed query without data back to pending on a retry. A screen that then shows `Skeleton` would remove the "Try again" button and its focus.
 
 **Tests**
 

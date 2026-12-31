@@ -7,6 +7,11 @@
   "ui": {
     "cancel": "Cancel",
     "clear": "Clear",
-    "close": "Close"
+    "close": "Close",
+    "hide": "Hide {{title}}",
+    "loading": "Loading",
+    "message": "Message",
+    "messages": "Messages, {hotkey}",
+    "try_again": "Try again"
   }
 }

@@ -774,7 +774,7 @@ The style follows [Material 3 Expressive](https://m3.material.io/), in the proje
 - **Touch targets** are at least 44 px high.
 - **Motion:** colors and shapes change smoothly in 200 ms. With reduced motion, they change at once.
 - **Few boxes.** On the web, only the month panel is a large colored area. Lists sit in grouped rows, on a phone and on the web. Tables sit directly on the page with thin lines.
-- **The wavy bar** is used only for the month’s spending, and only its spent part is wavy: a thin line, 6–7 px, with a very low wave, 2 px up and down. The rest, including the savings part, is straight. Parts have square inner ends and a 3 px gap. Budget bars are straight.
+- **The wavy bar** is used only for the month’s spending, and only its spent part is wavy: a thin line, 6–7 px, with a very low wave, 2 px up and down. The rest, including the savings part, is straight. Parts have square inner ends and a 1 px gap. The wave levels out before its end, so the next part continues at the same height. Budget bars are straight.
 - **Small amounts stay visible.** Any part above zero is at least 6 px wide, so 10 euros of savings used still shows. The exact amount is always written below the bar.
 
 | Part | Phone | Web |

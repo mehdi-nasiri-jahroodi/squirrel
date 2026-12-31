@@ -4,6 +4,8 @@ import { ExpenseTable } from "./data/expense-table";
 import { Avatars, Badges, IconBadges, Lists, SectionHeaders } from "./data/lists";
 import { Amounts, Cards, Stats, SummaryLists } from "./data/numbers";
 import { ReportTable } from "./data/report-table";
+import { Banners, EmptyStates, ErrorStates, Skeletons, Toasts } from "./feedback/messages";
+import { ProgressBars, WavyBars } from "./feedback/progress";
 import { AmountsByLanguage } from "./foundation/amounts-by-language";
 import { Colors } from "./foundation/colors";
 import { Icons } from "./foundation/icons";
@@ -120,6 +122,32 @@ export const GROUPS: Group[] = [
       { name: "Avatar", Example: Avatars },
       { name: "IconBadge", Example: IconBadges },
       { name: "Badge", Example: Badges },
+    ],
+  },
+  {
+    id: "feedback",
+    title: "Progress and feedback",
+    note: "How far something is, and what just happened.",
+    parts: [
+      {
+        name: "ProgressBar",
+        note: "The small line marks today. A bar past it is ahead of the calendar.",
+        Example: ProgressBars,
+      },
+      {
+        name: "WavyBar",
+        note: "Only for the spending of the month. The spent part is wavy.",
+        Example: WavyBars,
+      },
+      { name: "Toast", note: "Disappears after 8 seconds.", Example: Toasts },
+      { name: "Banner", Example: Banners },
+      { name: "EmptyState", Example: EmptyStates },
+      {
+        name: "ErrorState",
+        note: "Try again loads for 2 seconds and fails again.",
+        Example: ErrorStates,
+      },
+      { name: "Skeleton", note: "Shown while something loads.", Example: Skeletons },
     ],
   },
 ];
