@@ -25,3 +25,11 @@ test("the page says OK when the API and the database answer", async () => {
   await page.getByText("The API says OK.").waitFor();
   expect(await page.title()).toBe("Squirrel");
 }, 30_000);
+
+test("the live build shows the normal page at the address of the kitchen sink", async () => {
+  const page = await browser.newPage();
+  await page.goto(new URL("/dev/kitchen-sink", address).href);
+
+  await page.getByRole("heading", { name: "Squirrel" }).waitFor();
+  expect(await page.getByText("Kitchen sink").count()).toBe(0);
+}, 30_000);

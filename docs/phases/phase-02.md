@@ -1,6 +1,13 @@
 # Phase 2: Design system
 
-**Status:** not started. The plan waits for the owner's approval.
+**Status:** in progress.
+
+## Progress
+
+Last updated: 2026-12-31.
+
+- **Done:** step 1, foundation.
+- **Next step:** step 2, actions and inputs.
 
 **Goal:** every base component exists once, in the look of the app, before any feature screen is built.
 
@@ -14,7 +21,7 @@ The app gets its look: the indigo palette in light and dark, type, spacing and t
 
 ## What this phase delivers
 
-1. **Tokens.** Colors for light and dark, type, spacing and corners in one CSS file, and Roboto Flex.
+1. **Tokens.** Colors for light and dark, type and corners in one CSS file, and Roboto Flex.
 2. **Texts and direction.** English texts in `en.json`, type-checked keys, and the direction set once.
 3. **The kitchen sink.** One page for development with every component in every state.
 4. **The base components** in "Component list" below: 44 of them.
@@ -46,9 +53,9 @@ Step 1 comes first because it proves the parts that can fail: Tailwind with Bun 
 **Tokens**
 
 - `packages/tokens/theme.css` is the only place with color codes. It uses Tailwind's [`@theme`](https://tailwindcss.com/docs/theme), so `--color-brand` gives `bg-brand` and `text-brand`.
-- Tailwind's own colors, type sizes and corners are switched off. `bg-red-500` then does nothing, so a wrong color is noticed.
-- Dark follows the device. `data-theme="light"` or `"dark"` on the page overrides it; the setting for it comes in Phase 11.
-- The drawings show the look, not exact sizes. They use many close ones, such as 15, 16 and 17 px. The app uses only these:
+- Tailwind's own colors, type sizes and corners are switched off, so `bg-red-500` does nothing. Its spacing and screen widths stay, because they already fit; blocking other sizes would also block widths such as `w-72`.
+- Each color is written once as `light-dark(light, dark)`. Dark follows the device. `data-theme="light"` or `"dark"` on the page overrides it; the setting for it comes in Phase 11.
+- The drawings show the look, not exact sizes. They use many close ones, such as 15, 16 and 17 px. Text sizes and corners are only these. Spacing and heights are a guide:
 
 | Token | Values in px |
 | --- | --- |
@@ -58,8 +65,9 @@ Step 1 comes first because it proves the parts that can fail: Tailwind with Bun 
 | Height of buttons, fields and rows | 44, 48, 56, 64; a row grows with its text |
 | Icons | 20, 24, 32, 48 |
 
+- **Spacing and heights** are not blocked by a tool. Use the listed sizes for padding, gaps and controls. Other sizes are fine for the width of a panel or a picture.
 - **10 px text** is only for very short extra labels, such as a badge. Never for amounts, errors or anything a person must read to continue.
-- **Widths:** phone below 768 px, one column with the top bar from 768 px, two columns from 1024 px.
+- **Screen widths:** phone below 768 px, one column with the top bar from 768 px (`md`), two columns from 1024 px (`lg`). Use only `md` and `lg`.
 - **Font:** the file of `@fontsource-variable/roboto-flex` with weight and width, about 62 KB for English. It is served from our own address, not from Google.
 
 **Colors that need care**
@@ -75,7 +83,7 @@ All text colors were measured on all backgrounds in December 2026. The usual lim
 **The kitchen sink**
 
 - It is in `apps/web/src/dev/` and is loaded only in development, so its code is not in the live build. On the live site, the address shows the normal page.
-- It has one part for each group of components, and switches for theme, direction and language of amounts.
+- It has one part for each group of components, and switches for theme and direction. Amounts are shown in three languages side by side.
 - No router is added for this one address. It is chosen in Phase 3, with the first real pages. Links in `AppFrame` are passed in from outside, so any router fits.
 
 **Tests**
@@ -286,7 +294,7 @@ The MVP is in English, but a right-to-left language such as Persian must be poss
 - [ ] The kitchen sink shows all 44 components in every state they have.
 - [ ] Every component works in light, dark and right to left, with a keyboard, and without a mistake found by axe.
 - [ ] The sample form shows errors, saves with Enter, and opens in a dialog on the web and full screen on a phone. It uses only our components.
-- [ ] A wrong text key fails the type check, and a left or right class fails `bun run verify`. Both were tried on purpose.
-- [ ] The code of the kitchen sink is not in the live build, and its address shows the normal page there.
+- [x] A wrong text key fails the type check, and a left or right class fails `bun run verify`. Both were tried on purpose.
+- [x] The code of the kitchen sink is not in the live build, and its address shows the normal page there.
 - [ ] No color code outside `packages/tokens`, and no Radix or icon import outside `packages/ui`.
 - [ ] The compressed size of the live page is measured and written here.

@@ -1,18 +1,16 @@
+import { useTranslation } from "@squirrel/i18n";
 import { useHealth } from "./use-health";
 
-const STATUS_TEXT = {
-  pending: "Checking the API…",
-  error: "The API does not answer.",
-  success: "The API says OK.",
-};
-
 export function HealthPage() {
+  const { t } = useTranslation();
   const { status } = useHealth();
 
   return (
-    <main>
-      <h1>Squirrel</h1>
-      <p role="status">{STATUS_TEXT[status]}</p>
+    <main className="grid gap-2 p-6">
+      <h1 className="text-3xl font-bold font-stretch-112%">Squirrel</h1>
+      <p role="status" className="text-text-muted">
+        {t(`health.${status}`)}
+      </p>
     </main>
   );
 }

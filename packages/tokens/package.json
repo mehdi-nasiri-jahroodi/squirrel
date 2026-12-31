@@ -1,0 +1,21 @@
+{
+  "name": "@squirrel/tokens",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "./theme.css"
+  ],
+  "exports": {
+    "./theme.css": "./theme.css"
+  },
+  "scripts": {
+    "typecheck": "bun check",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@fontsource-variable/roboto-flex": "6.0.2"
+  },
+  "devDependencies": {
+    "tailwindcss": "4.3.5"
+  }
+}

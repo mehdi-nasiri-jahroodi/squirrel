@@ -1,6 +1,6 @@
 # Notes for the next session
 
-**Last step (2026-12-31):** Phase 1 complete; one real month matches the sheet. Next: Phase 2, design system.
+**Last step (2026-12-31):** Phase 2, step 1: tokens, texts, icons and kitchen sink. Next: step 2, actions and inputs.
 
 Things an agent needs to know that fit in no other document. The rule is in `AGENTS.md`, section "Keep the docs up to date". Correct or delete a note that is no longer true.
 
@@ -11,3 +11,5 @@ Things an agent needs to know that fit in no other document. The rule is in `AGE
 - **drizzle-kit (2026-12-29):** it exits with 0 even after an error and cannot write to an absolute path. `check-migrations.ts` therefore reads its output.
 - **Public address (2026-12-30):** the repository is public, so never write the address of the app in it. The deploy job hides it in its log.
 - **ws override (2026-12-31):** `overrides` in `package.json` lifts `ws` to 8.23.2 because of two security warnings. Cloudflare's tools pin 8.23.1. Remove it once they use 8.23.2 or newer.
+- **Bun Glob (2026-12-31):** a brace group with a slash, such as `{apps/web,packages/ui}/src`, finds nothing and gives no error. Search each folder separately.
+- **Kitchen sink test (2026-12-31):** it starts Vite without Cloudflare through `vite-plugins.ts`, so a new page plugin belongs there and not in `vite.config.ts`.

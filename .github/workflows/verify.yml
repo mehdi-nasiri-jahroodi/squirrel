@@ -26,6 +26,7 @@ jobs:
       - run: bun run verify:lint
       - run: bun run verify:format
       - run: bun run verify:size
+      - run: bun run verify:styles
       - run: bun run verify:types
       - name: Check packages for known security problems
         run: bun run verify:packages

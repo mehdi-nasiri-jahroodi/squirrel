@@ -137,6 +137,7 @@ Tried with Bun 1.5.0 in December 2026: the linter has all these rules built in a
 | `import/no-cycle`, `import/no-default-export`, `unicorn/filename-case`, `typescript/no-explicit-any`, `typescript/ban-ts-comment`, `no-nested-ternary` | Error |
 | `no-restricted-imports` by file: routes cannot import queries or Drizzle; only `packages/ui` imports Radix, React DayPicker and icon files | Error |
 
+- `scripts/check-styles.ts` refuses left and right, colors outside the tokens, and text sizes, corners and screen widths outside the list, in `apps/web` and `packages/ui`. It runs in `bun run verify`.
 - One rule can have only one level, so `bun run verify` checks the 600 lines in a second run. That run uses `--no-inline-config`, so a comment in the code cannot switch it off, and leaves out only the files listed in `docs/large-files.md`.
 - Another rule may be switched off for one line only, with the reason in the same comment. List each case in the phase report.
 - Changing a limit or a rule needs the owner's yes.

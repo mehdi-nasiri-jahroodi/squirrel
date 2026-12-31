@@ -1,0 +1,11 @@
+/* Tailwind reads only these folders, so words in documents or tests create no styles. */
+@import "tailwindcss" source(none);
+@import "@squirrel/tokens/theme.css";
+@source "./";
+@source "../../../packages/ui/src";
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-base text-text;
+  }
+}

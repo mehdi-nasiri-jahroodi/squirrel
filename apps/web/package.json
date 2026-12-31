@@ -9,21 +9,28 @@
     "test:e2e": "bun test e2e"
   },
   "dependencies": {
+    "@squirrel/i18n": "workspace:*",
     "@squirrel/schemas": "workspace:*",
+    "@squirrel/tokens": "workspace:*",
+    "@squirrel/ui": "workspace:*",
     "@tanstack/react-query": "5.109.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@cloudflare/test-server": "0.3.2",
     "@cloudflare/vite-plugin": "2.2.3",
     "@squirrel/api": "workspace:*",
+    "@tailwindcss/vite": "4.3.5",
     "@types/bun": "1.5.0",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.4.0",
     "cf": "1.4.0",
     "playwright": "1.66.1",
-    "vite": "8.4.6"
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.6",
+    "vite-plugin-svgr": "5.2.0"
   }
 }
