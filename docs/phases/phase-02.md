@@ -1,16 +1,102 @@
 # Phase 2: Design system
 
-**Status:** outline only. Do not build from this file yet. The component list below is already prepared; the steps are not.
+**Status:** not started. The plan waits for the owner's approval.
 
 **Goal:** every base component exists once, in the look of the app, before any feature screen is built.
 
 The app gets its look: the indigo palette in light and dark, type, spacing and the base components. English texts move into a translation file, and layouts also work right to left. A developer-only kitchen sink page shows every color and component in one place.
 
-**Overview:** the section "Phase 2: Design system" in `docs/plan.md`.
+**Read first:** `AGENTS.md`, `docs/coding-standards.md`, and in `docs/plan.md` the sections "Phase 2: Design system" and "Brand and budget alerts".
+
+**Needs:** Phase 1 complete.
 
 **Design:** Tokens, type, shapes, navigation and components are decided in "Look and layout" in `docs/plan.md`, with pictures in `docs/design/README.md`. Material 3 Expressive is the reference for anything not decided there.
 
-**Details:** to be written after Phase 1 is complete, based on the code that exists then and what was learned. Follow the format of `phase-01.md`, and let the owner approve it before building starts.
+## What this phase delivers
+
+1. **Tokens.** Colors for light and dark, type, spacing and corners in one CSS file, and Roboto Flex.
+2. **Texts and direction.** English texts in `en.json`, type-checked keys, and the direction set once.
+3. **The kitchen sink.** One page for development with every component in every state.
+4. **The base components** in "Component list" below: 44 of them.
+5. **One form setup** in `apps/web`, with a sample form in the kitchen sink.
+6. **The app frame:** bottom bar on a phone, top bar on the web.
+7. **New checks:** no left or right classes, and browser tests of the kitchen sink.
+
+## Not in this phase
+
+Real screens, sign-in, the API client package, calendars and charts, saving the theme choice, a second language, the logo, and offline use. The public page keeps its short status text, in the new look.
+
+## Steps
+
+Each step is one pull request and ends with something to look at in the kitchen sink.
+
+| Step | Contains | The owner checks |
+| --- | --- | --- |
+| 1. Foundation | Tokens, font, texts, `Icon`, kitchen sink with its switches, new checks | Colors and type in light and dark |
+| 2. Actions and inputs | 4 actions, 9 inputs | Typing, choosing, errors, keyboard |
+| 3. Overlays | `Card` and 7 overlays | Dialog on the web, sheet and full screen on a phone |
+| 4. Lists and data | The other 10 of "Lists and data" | Rows, table, amounts |
+| 5. Progress and feedback | 7 components | The wavy bar beside the drawing |
+| 6. Frame and forms | 5 layout components, form setup, sample form in a dialog | The sample form on phone and web |
+
+Step 1 comes first because it proves the parts that can fail: Tailwind with Bun and Cloudflare's Vite plugin, icons from SVG files, and browser tests of a page that is not in the live build. If one fails, stop and tell the owner before building components.
+
+## How it is built
+
+**Tokens**
+
+- `packages/tokens/theme.css` is the only place with color codes. It uses Tailwind's [`@theme`](https://tailwindcss.com/docs/theme), so `--color-brand` gives `bg-brand` and `text-brand`.
+- Tailwind's own colors, type sizes and corners are switched off. `bg-red-500` then does nothing, so a wrong color is noticed.
+- Dark follows the device. `data-theme="light"` or `"dark"` on the page overrides it; the setting for it comes in Phase 11.
+- The drawings show the look, not exact sizes. They use many close ones, such as 15, 16 and 17 px. The app uses only these:
+
+| Token | Values in px |
+| --- | --- |
+| Type | 10, 12, 14, 16, 18, 20, 24, 30, 36, 44, 72 |
+| Corners | 6, 14, 20, 28, 36, and fully round |
+| Spacing | 2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 32, 48, 64 |
+| Height of buttons, fields and rows | 44, 48, 56, 64; a row grows with its text |
+| Icons | 20, 24, 32, 48 |
+
+- **10 px text** is only for very short extra labels, such as a badge. Never for amounts, errors or anything a person must read to continue.
+- **Widths:** phone below 768 px, one column with the top bar from 768 px, two columns from 1024 px.
+- **Font:** the file of `@fontsource-variable/roboto-flex` with weight and width, about 62 KB for English. It is served from our own address, not from Google.
+
+**Colors that need care**
+
+All text colors were measured on all backgrounds in December 2026. The usual limit for normal text is a contrast of 4.5. Everything passes, except light `status-over` on `surface-high` (4.26) and on `brand-tint` (4.23). So red text is used only on `page` and `surface`. A test in `packages/tokens` checks the allowed pairs.
+
+**Texts**
+
+- `packages/i18n` holds i18next and `locales/en.json`. A wrong key fails the type check.
+- Components receive their texts from outside. Only words that are always the same, such as "Close", come from `en.json` inside `packages/ui`.
+- Amounts are shown with `formatMoney`. `AmountInput` handles only text; the form reads it with `readAmount`.
+
+**The kitchen sink**
+
+- It is in `apps/web/src/dev/` and is loaded only in development, so its code is not in the live build. On the live site, the address shows the normal page.
+- It has one part for each group of components, and switches for theme, direction and language of amounts.
+- No router is added for this one address. It is chosen in Phase 3, with the first real pages. Links in `AppFrame` are passed in from outside, so any router fits.
+
+**Tests**
+
+- Components are tested in a real browser with Playwright, which the project already has, on the kitchen sink. A click or a key press is tested where it can break: focus, Escape, arrow keys, disabled and loading.
+- [`@axe-core/playwright`](https://www.npmjs.com/package/@axe-core/playwright) looks for accessibility mistakes in light, dark and right to left.
+- No comparison of pictures: small differences between computers make such tests fail without a reason. The owner compares with the drawings.
+
+## New packages
+
+All are free and open source.
+
+| Package | Used in | For |
+| --- | --- | --- |
+| `tailwindcss`, `@tailwindcss/vite` | `apps/web` | Styles |
+| `radix-ui` | `packages/ui` | Behavior of overlays and inputs |
+| `@material-symbols/svg-500`, `vite-plugin-svgr` | `packages/ui`, `apps/web` | Icons |
+| `@fontsource-variable/roboto-flex` | `packages/tokens` | Font |
+| `i18next`, `react-i18next` | `packages/i18n` | Texts |
+| `@tanstack/react-form` | `apps/web` | Forms |
+| `@axe-core/playwright` | `apps/web`, tests only | Accessibility check |
 
 ## Rules for every component
 
@@ -74,7 +160,7 @@ Taken from a review of all screens in `docs/design/`. "Seen in" names one or two
 | `Avatar` | Letter | Members |
 | `IconBadge` | Tint, neutral | Setup steps |
 | `Badge` | Short word | Waiting |
-| `Icon` | Takes a name; plain or filled; two sizes | Everywhere |
+| `Icon` | Takes a name; plain or filled; four sizes | Everywhere |
 
 ### Progress and feedback
 
@@ -189,3 +275,18 @@ The MVP is in English, but a right-to-left language such as Persian must be poss
 - **Dates and numbers** are formatted in `packages/i18n` for the language, never by joining text.
 - **`bun run verify` fails** when a left or right class from the table is used.
 - **The kitchen sink has a right-to-left switch,** and every component is checked with it before it is finished.
+
+## The owner's part
+
+- [ ] Look at each step in the kitchen sink, in light and dark, before its pull request is merged.
+- [ ] Open the kitchen sink once on a real phone.
+
+## Done when
+
+- [ ] The kitchen sink shows all 44 components in every state they have.
+- [ ] Every component works in light, dark and right to left, with a keyboard, and without a mistake found by axe.
+- [ ] The sample form shows errors, saves with Enter, and opens in a dialog on the web and full screen on a phone. It uses only our components.
+- [ ] A wrong text key fails the type check, and a left or right class fails `bun run verify`. Both were tried on purpose.
+- [ ] The code of the kitchen sink is not in the live build, and its address shows the normal page there.
+- [ ] No color code outside `packages/tokens`, and no Radix or icon import outside `packages/ui`.
+- [ ] The compressed size of the live page is measured and written here.
