@@ -64,6 +64,19 @@ A budget has one of three statuses:
 | **Budget month** | `BudgetMonth`     | The month an entry counts for. It can start on any day, such as payday                                                                                      | Starting on the 25th, 25 January counts for February |
 | **Start day**    | `startDay`        | The day a budget month begins                                                                                                                               | 25                                                   |
 
+## Report
+
+| Word                | In code           | Meaning                                                                                                           |
+| ------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Period**          | `Period`          | The first and last day of what is shown                                                                           |
+| **Column**          | `ReportColumn`    | One month of the period, or one year when the period is long                                                      |
+| **Complete**        | `complete`        | A month or year that is fully in the period and over. Only these count in the average, the highest and the lowest |
+| **Not finished**    | `not_finished`    | A month or year that is still running or has not started. For the running one, the screen says "so far"           |
+| **Partly included** | `partly_included` | A month or year that the period cuts through                                                                      |
+| **Empty**           | `isEmpty`         | Without a single expense. A total of 0 after a refund is not empty                                                |
+| **Average**         | `averageMinor`    | What a complete month or year costs on average. Empty ones are left out                                           |
+| **Share**           | `share`           | The part one category has of all categories that are not below zero, from 0 to 1. The screen shows a percentage   |
+
 ## Words to avoid
 
 | Not this                    | Use instead                                | Why                              |
@@ -72,3 +85,4 @@ A budget has one of three statuses:
 | Room, room before savings   | Safe to spend                              | Unclear for money                |
 | Spent, for one kind of cost | Everyday costs, fixed costs or total spent | It could mean any of the three   |
 | Limit, for a category       | Budget                                     | One word for one thing           |
+| Left over                   | Left                                       | One word for one thing           |

@@ -135,7 +135,7 @@ Phases 0 to 11 are the MVP. Phases 12 to 18 come later, in an order that can cha
 - A refund is the same kind of cost as the original: money back from a car loan lowers the fixed costs and leaves the Car budget as it is. The app takes the kind from the original, so nobody has to choose it.
 - The amount field shows 0.00 as a placeholder and takes only digits and one decimal separator, with no more decimals than the currency has.
 - When a typed amount such as 1,250 is refused, the message also says that thousands separators are not used.
-- Accept expense dates only in a sensible range of years, to catch typos such as 0207-01-10.
+- Check dates with the shared schema, which accepts only the years 2000 to 2099. It catches typos such as 0207-01-10.
 - Build the month list with edit, delete, undo, and filters by category and member. On the web it is a table whose first row adds an expense.
 - Build the calendar that opens from the month name in Expenses, to jump to a month or see the expenses of one day.
 - Warn when someone else changed an expense in the meantime, as described in “Two people editing the same entry”. Every later edit form uses the same check.
@@ -187,6 +187,9 @@ Phases 0 to 11 are the MVP. Phases 12 to 18 come later, in an order that can cha
 - Add a breakdown by “For whom”, and filters by category and by who paid.
 - Add CSV export of the shown period.
 - As the last step, add periods longer than 12 months, with one column a year.
+- Check the dates of a custom period with the shared schema, and refuse a start after the end.
+- Decide how months that have not started are named; “so far” fits only the running one.
+- Measure the computing time on Cloudflare. If it is too slow, look up the budget month of each different date only once, or do sums in SQL first.
 
 **Done when:** “This year” covers every figure in the 2026 report tab, a custom period gives the same total as the expense list for those dates, and missing months are handled.
 
@@ -465,11 +468,12 @@ The list shows a scheduled change under the current amount, such as “950 from 
 - **Ready-made periods use whole budget months** and end with the current one. “Last 6 months” in December means July to December; in February 2028 it means September 2027 to February 2028.
 - **A period may cross into another year** at any point, such as two months of 2027 and four of 2028. The headings then include the year, and nothing else changes.
 - **The current month is marked “so far”.** It counts in the total, but not in the average, the highest or the lowest month.
-- **A custom period can start and end on any day.** Up to 12 months, the report has one column a month. A longer period has one column a calendar year. Months that are only partly included are marked and treated like the current month.
+- **A custom period can start and end on any day.** If it touches up to 12 budget months, the report has one column a month. A longer period has one column for each year of budget months: with start day 25, the year 2027 runs from 25 December 2026 to 24 December 2027. Months that are only partly included are marked and treated like the current month.
 - **In a longer period, a year that is only partly included is marked** with its months, such as “2027, Nov to Dec”. It counts in the total, but not in the average a year, or the highest or lowest year. Without at least one whole year, the average is shown a month.
-- **“Left over” needs whole months**, because income belongs to a month and not to a day. A custom period that cuts through a month does not show it.
+- **“Left” needs whole months**, because income belongs to a month and not to a day. A custom period that cuts through a month does not show it.
 - **One month or less** shows amounts and shares only, without month columns.
 - **The report counts fixed and everyday costs together**, unlike budgets.
+- **Shares add up to 100%.** A category that refunds bring below zero has no share and is left out of the sum.
 
 ### Report charts
 

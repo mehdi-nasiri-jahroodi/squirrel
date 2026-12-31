@@ -16,6 +16,9 @@ test.each([
   { month: "2027-01", accepted: true },
   { month: "2027-12", accepted: true },
   { month: "2027-13", accepted: false },
+  { month: "1999-12", accepted: false },
+  { month: "2099-12", accepted: true },
+  { month: "2100-01", accepted: false },
   { month: "2027-1", accepted: false },
   { month: "2027-01-01", accepted: false },
 ])("budget month $month is accepted: $accepted", ({ month, accepted }) => {
@@ -25,6 +28,11 @@ test.each([
 test.each([
   { date: "2028-02-29", accepted: true },
   { date: "2027-02-29", accepted: false },
+  { date: "0207-01-10", accepted: false },
+  { date: "1999-12-31", accepted: false },
+  { date: "2000-01-01", accepted: true },
+  { date: "2099-12-31", accepted: true },
+  { date: "2100-01-01", accepted: false },
   { date: "2027-01-31T23:30Z", accepted: false },
 ])("calendar date $date is accepted: $accepted", ({ date, accepted }) => {
   expect(calendarDateSchema.safeParse(date).success).toBe(accepted);

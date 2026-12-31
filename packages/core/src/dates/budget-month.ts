@@ -6,7 +6,7 @@ export type Period = { start: CalendarDate; end: CalendarDate };
 const LAST_START_DAY_OF_SAME_MONTH = 15;
 const MILLISECONDS_PER_DAY = 86_400_000;
 
-function shiftMonth(month: BudgetMonth, count: number): BudgetMonth {
+export function shiftMonth(month: BudgetMonth, count: number): BudgetMonth {
   const shifted = new Date(`${month}-01T00:00Z`);
   shifted.setUTCMonth(shifted.getUTCMonth() + count);
   return shifted.toISOString().slice(0, 7);
