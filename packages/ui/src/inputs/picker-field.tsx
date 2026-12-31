@@ -27,6 +27,8 @@ export function PickerField({
           {...rest}
           id={id}
           aria-describedby={description["aria-describedby"]}
+          // A button cannot be aria-invalid. A form finds it with this.
+          data-invalid={error ? true : undefined}
           // A label alone would hide the value from screen readers.
           aria-labelledby={`${labelId} ${id}`}
           disabled={isDisabled}

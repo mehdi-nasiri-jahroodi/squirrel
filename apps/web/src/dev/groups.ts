@@ -11,8 +11,9 @@ import { Colors } from "./foundation/colors";
 import { Icons } from "./foundation/icons";
 import { Shapes } from "./foundation/shapes";
 import { Type } from "./foundation/type";
-import { OptionGrids, RadioGroups, Switches } from "./inputs/choices";
+import { FieldGroups, OptionGrids, RadioGroups, Switches } from "./inputs/choices";
 import { AmountInputs, PickerFields, SearchFields, Selects, TextFields } from "./inputs/fields";
+import { AppFrames, Forms, PageHeaders, SplitLayouts } from "./layout/layouts";
 import { Menus, Popovers } from "./overlays/floating";
 import { BottomSheets, ConfirmDialogs, Dialogs, FullScreenPanels } from "./overlays/panels";
 import { ResponsiveOverlays } from "./overlays/responsive-overlays";
@@ -69,6 +70,7 @@ export const GROUPS: Group[] = [
       { name: "PickerField", note: "Opens a calendar from Phase 5.", Example: PickerFields },
       { name: "OptionGrid", Example: OptionGrids },
       { name: "RadioGroup", Example: RadioGroups },
+      { name: "FieldGroup", note: "Gives a row of chips an error text.", Example: FieldGroups },
       { name: "Switch", note: "Tap anywhere on the row.", Example: Switches },
     ],
   },
@@ -80,7 +82,7 @@ export const GROUPS: Group[] = [
       { name: "Card", Example: Cards },
       {
         name: "ResponsiveOverlay",
-        note: "A dialog in a wide window, full screen on a phone. The form is only a sample.",
+        note: "A dialog in a wide window, full screen on a phone. A form in one is under “Frame and forms”.",
         Example: ResponsiveOverlays,
       },
       { name: "Dialog", Example: Dialogs },
@@ -148,6 +150,30 @@ export const GROUPS: Group[] = [
         Example: ErrorStates,
       },
       { name: "Skeleton", note: "Shown while something loads.", Example: Skeletons },
+    ],
+  },
+  {
+    id: "layout",
+    title: "Frame and forms",
+    note: "What stands around every page, and how a form is built.",
+    parts: [
+      {
+        name: "AppFrame, TopBar and BottomBar",
+        note: "The links and “Add expense” work.",
+        Example: AppFrames,
+      },
+      {
+        name: "SplitLayout",
+        note: "The month page above uses it too, inside the frame.",
+        Example: SplitLayouts,
+      },
+      {
+        name: "Form",
+        note: "Save it empty for errors, as a refund without a note, or with the note “offline” for a failed save.",
+        Example: Forms,
+      },
+      // Last, because its page titles would mix up the order of the headings after it.
+      { name: "PageHeader", Example: PageHeaders },
     ],
   },
 ];

@@ -780,7 +780,7 @@ The style follows [Material 3 Expressive](https://m3.material.io/), in the proje
 | Part | Phone | Web |
 | --- | --- | --- |
 | Navigation | Floating bar at the bottom: Month, Expenses, Budgets, More and an add button inside the bar | Top bar: Month, Expenses, Budgets, Recurring, Report; “Add expense” on the right |
-| Members, categories, settings | Under More, with Recurring and Report | Under the profile icon |
+| Members, categories, settings | Under More, with Recurring and Report. More opens a panel from the bottom, not a page | Under the profile icon |
 | Month panel | Card at the top; tapping it opens the calculation and chart | Panel on the left, always showing the chart |
 | Changing month | Month name switches the month panel to twelve months; in Expenses it opens a calendar with days | Same, plus arrows for one month back or forward |
 | Adding and editing | Full screen | Dialog over the page |

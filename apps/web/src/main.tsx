@@ -11,6 +11,9 @@ async function choosePage() {
   if (import.meta.env.DEV && window.location.pathname === "/dev/kitchen-sink") {
     return (await import("./dev/kitchen-sink")).KitchenSink;
   }
+  if (import.meta.env.DEV && window.location.pathname === "/dev/kitchen-sink/page") {
+    return (await import("./dev/layout/sample-page")).SamplePage;
+  }
   return HealthPage;
 }
 

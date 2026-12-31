@@ -6,8 +6,8 @@
 
 Last updated: 2026-12-31.
 
-- **Done:** step 1, foundation. Step 2, actions and inputs. Step 3, overlays. Step 4, lists and data. Step 5, progress and feedback.
-- **Next step:** step 6, frame and forms.
+- **Done:** step 1, foundation. Step 2, actions and inputs. Step 3, overlays. Step 4, lists and data. Step 5, progress and feedback. Step 6, frame and forms.
+- **Next step:** the owner opens the kitchen sink on a real phone.
 
 **Goal:** every base component exists once, in the look of the app, before any feature screen is built.
 
@@ -24,7 +24,7 @@ The app gets its look: the indigo palette in light and dark, type, spacing and t
 1. **Tokens.** Colors for light and dark, type and corners in one CSS file, and Roboto Flex.
 2. **Texts and direction.** English texts in `en.json`, type-checked keys, and the direction set once.
 3. **The kitchen sink.** One page for development with every component in every state.
-4. **The base components** in "Component list" below: 44 of them.
+4. **The base components** in "Component list" below: 45 of them.
 5. **One form setup** in `apps/web`, with a sample form in the kitchen sink.
 6. **The app frame:** bottom bar on a phone, top bar on the web.
 7. **New checks:** no left or right classes, and browser tests of the kitchen sink.
@@ -40,7 +40,7 @@ Each step is one pull request and ends with something to look at in the kitchen 
 | Step | Contains | The owner checks |
 | --- | --- | --- |
 | 1. Foundation | Tokens, font, texts, `Icon`, kitchen sink with its switches, new checks | Colors and type in light and dark |
-| 2. Actions and inputs | 4 actions, 9 inputs | Typing, choosing, errors, keyboard |
+| 2. Actions and inputs | 4 actions, 9 inputs (`FieldGroup` came with step 6) | Typing, choosing, errors, keyboard |
 | 3. Overlays | `Card` and 7 overlays | Dialog on the web, sheet and full screen on a phone |
 | 4. Lists and data | The other 10 of "Lists and data" | Rows, table, amounts |
 | 5. Progress and feedback | 7 components | The wavy bar beside the drawing |
@@ -110,6 +110,25 @@ The usual limit for normal text is a contrast of 4.5. In light, red text is used
 - The first loading of a page shows `Skeleton`, a failed one `ErrorState`, a list without entries `EmptyState`.
 - **Decide with the first loading hook:** TanStack Query sets a failed query without data back to pending on a retry. A screen that then shows `Skeleton` would remove the "Try again" button and its focus.
 
+**Frame and forms**
+
+- `AppFrame` takes a `TopBar` and a `BottomBar` from outside and shows the one that fits the window. Both take the link component of the router as `Link`.
+- An entry of `BottomBar` is a link, or a button that opens a panel, such as "More". It is marked while one of the pages in its panel is open.
+- Below 1024 px, the links of `TopBar` move into a row of their own.
+- `PageHeader` has the only `h1` of a page. Its title can be a button, such as the month name.
+- `SplitLayout` has two kinds: `page` for the month, `full_screen` for signing in.
+- The kitchen sink shows the frame in frames of its own, from `/dev/kitchen-sink/page`, because it needs a whole window. That address is for development only too.
+- The form setup is in `apps/web/src/shared/form/`. A form uses `useAppForm` with `validationLogic: checkOnSave` and its Zod schema in `validators.onDynamic`. The example is `apps/web/src/dev/layout/expense-form.tsx`.
+- A form shows no error before the first try to save. Then the first field with an error gets the focus, and an error leaves as soon as it is corrected.
+- The message of a Zod rule is a name such as `"too_long" satisfies FormError`, with its text under `form` in `en.json`. A new name is added in `form-error.ts`.
+- A choice without a field of its own, such as chips, stands in `field.Group`, which shows its error and takes the focus.
+- What belongs to no field stands above the fields: a rule about several fields, and a failed save. `onSubmit` throws when saving fails, and `Form` says so. Texts for expected answers of the API, such as `edit_conflict`, come with the first form that saves, in Phase 3.
+- `useOpening` gives each opening of a form its own key. So it starts empty, and a slow save closes only its own form. If a save fails after its form was closed, a message says so.
+- A wrong field name fails the type check. A wrong kind of field, such as a switch on a text, does not; it throws as soon as the form is shown. An option of a `Select` that the schema does not know is refused when saving.
+- TanStack Form checks the values but passes them on as typed, so `onSubmit` reads them with the schema: `schema.parse(value)`.
+
+- **For the router of Phase 3:** a panel that closes takes its own step back in the browser history. In a trial, choosing a page in "More" worked with TanStack Router. With React Router, a page that loads first stayed closed, because the step back came before the new address. Test this with a slow page.
+
 **Tests**
 
 - Components are tested in a real browser with Playwright, which the project already has, on the kitchen sink. A click or a key press is tested where it can break: focus, Escape, arrow keys, disabled and loading.
@@ -128,6 +147,7 @@ All are free and open source.
 | `@fontsource-variable/roboto-flex` | `packages/tokens` | Font |
 | `i18next`, `react-i18next` | `packages/i18n` | Texts |
 | `@tanstack/react-form` | `apps/web` | Forms |
+| `zod` | `apps/web`, already in `packages/schemas` | Rules of a form |
 | `@axe-core/playwright` | `apps/web`, tests only | Accessibility check |
 
 ## Rules for every component
@@ -163,6 +183,7 @@ Taken from a review of all screens in `docs/design/`. "Seen in" names one or two
 | `Select` | Menu on the web, bottom sheet on a phone | Paid by, currency, time zone |
 | `OptionGrid` | Two or three columns, with icons | All categories |
 | `RadioGroup` | Rows with title, help text and value | When does it change?, report period |
+| `FieldGroup` | Error text and focus for a choice made of chips | Add expense |
 | `Switch` | On, off | Refund |
 | `PickerField` | Shows a value and opens a picker | Date, starts, ends |
 
@@ -316,10 +337,10 @@ The MVP is in English, but a right-to-left language such as Persian must be poss
 
 ## Done when
 
-- [ ] The kitchen sink shows all 44 components in every state they have.
+- [ ] The kitchen sink shows all 45 components in every state they have.
 - [ ] Every component works in light, dark and right to left, with a keyboard, and without a mistake found by axe.
-- [ ] The sample form shows errors, saves with Enter, and opens in a dialog on the web and full screen on a phone. It uses only our components.
+- [x] The sample form shows errors, saves with Enter, and opens in a dialog on the web and full screen on a phone. It uses only our components.
 - [x] A wrong text key fails the type check, and a left or right class fails `bun run verify`. Both were tried on purpose.
 - [x] The code of the kitchen sink is not in the live build, and its address shows the normal page there.
-- [ ] No color code outside `packages/tokens`, and no Radix or icon import outside `packages/ui`.
-- [ ] The compressed size of the live page is measured and written here.
+- [x] No color code outside `packages/tokens`, and no Radix or icon import outside `packages/ui`.
+- [x] The compressed size of the live page is measured and written here: about 116 KB JavaScript and 9 KB CSS, without the font (2026-12-31).

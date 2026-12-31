@@ -6,16 +6,20 @@
     "dev": "cf dev",
     "build": "cf build",
     "typecheck": "bun check",
+    "test": "bun test src",
     "test:e2e": "bun test e2e"
   },
   "dependencies": {
+    "@squirrel/core": "workspace:*",
     "@squirrel/i18n": "workspace:*",
     "@squirrel/schemas": "workspace:*",
     "@squirrel/tokens": "workspace:*",
     "@squirrel/ui": "workspace:*",
+    "@tanstack/react-form": "1.33.6",
     "@tanstack/react-query": "5.109.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

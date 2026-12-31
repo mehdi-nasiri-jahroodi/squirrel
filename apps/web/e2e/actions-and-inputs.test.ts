@@ -145,6 +145,8 @@ test("everything that can be tapped is at least 44 px high and wide", async () =
 
   const tooSmall = await page.evaluate(() =>
     [...document.querySelectorAll("button, input, textarea")].flatMap((control) => {
+      // Some buttons are only for a wide window.
+      if (!control.checkVisibility()) return [];
       // Inside a label, the whole label can be tapped.
       const { width, height } = (control.closest("label") ?? control).getBoundingClientRect();
       return width < 44 || height < 44

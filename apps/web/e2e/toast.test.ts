@@ -19,7 +19,10 @@ test("a message offers undo and then leaves", async () => {
   await page.getByRole("button", { name: "Message with undo" }).click();
   await page.getByText("€34.20 saved", { exact: true }).first().waitFor();
   // With the page around it, because the message takes its place in it.
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await new AxeBuilder({ page })
+    // The sample pages in frames have a place for messages too. frame.test.ts checks them.
+    .exclude("iframe")
+    .analyze();
   expect(violations.map(({ id }) => id)).toEqual([]);
 
   const undo = findUndo(page);
