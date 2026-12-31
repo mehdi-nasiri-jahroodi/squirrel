@@ -1,7 +1,10 @@
 import { Select as RadixSelect } from "radix-ui";
 import { Icon } from "../icons/icon";
+import { FLOATING_OPTION, FLOATING_PANEL } from "../overlays/floating-classes";
+import { useIsPhone } from "../overlays/use-is-phone";
 import type { ChoiceProps } from "./choice";
 import { Field, type FieldBasics } from "./field";
+import { SelectSheet } from "./select-sheet";
 
 export type SelectProps<Value extends string> = FieldBasics &
   Omit<ChoiceProps<Value>, "value"> & {
@@ -11,7 +14,12 @@ export type SelectProps<Value extends string> = FieldBasics &
     onBlur?: () => void;
   };
 
-export function Select<Value extends string>({
+// A menu on the web, a bottom sheet on a phone.
+export function Select<Value extends string>(props: SelectProps<Value>) {
+  return useIsPhone() ? <SelectSheet {...props} /> : <SelectMenu {...props} />;
+}
+
+function SelectMenu<Value extends string>({
   label,
   help,
   error,
@@ -44,14 +52,14 @@ export function Select<Value extends string>({
             <RadixSelect.Content
               position="popper"
               sideOffset={6}
-              className="z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) overflow-hidden rounded-lg border border-surface-high bg-page text-text shadow-xl"
+              className={`${FLOATING_PANEL} max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) overflow-hidden rounded-lg`}
             >
               <RadixSelect.Viewport className="p-1.5">
                 {options.map((option) => (
                   <RadixSelect.Item
                     key={option.value}
                     value={option.value}
-                    className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md px-3 outline-none transition-colors data-highlighted:bg-surface data-[state=checked]:font-bold"
+                    className={FLOATING_OPTION}
                   >
                     {option.icon && <Icon name={option.icon} />}
                     <RadixSelect.ItemText>{option.label}</RadixSelect.ItemText>

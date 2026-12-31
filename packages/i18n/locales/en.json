@@ -5,6 +5,8 @@
     "success": "The API says OK."
   },
   "ui": {
-    "clear": "Clear"
+    "cancel": "Cancel",
+    "clear": "Clear",
+    "close": "Close"
   }
 }

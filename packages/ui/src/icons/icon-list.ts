@@ -15,14 +15,17 @@ import Error from "@material-symbols/svg-500/rounded/error.svg?react";
 import HomeFilled from "@material-symbols/svg-500/rounded/home-fill.svg?react";
 import Home from "@material-symbols/svg-500/rounded/home.svg?react";
 import LightMode from "@material-symbols/svg-500/rounded/light_mode.svg?react";
+import Logout from "@material-symbols/svg-500/rounded/logout.svg?react";
 import MoreHorizFilled from "@material-symbols/svg-500/rounded/more_horiz-fill.svg?react";
 import MoreHoriz from "@material-symbols/svg-500/rounded/more_horiz.svg?react";
 import NorthEast from "@material-symbols/svg-500/rounded/north_east.svg?react";
+import Person from "@material-symbols/svg-500/rounded/person.svg?react";
 import ProgressActivity from "@material-symbols/svg-500/rounded/progress_activity.svg?react";
 import ReceiptLongFilled from "@material-symbols/svg-500/rounded/receipt_long-fill.svg?react";
 import ReceiptLong from "@material-symbols/svg-500/rounded/receipt_long.svg?react";
 import Restaurant from "@material-symbols/svg-500/rounded/restaurant.svg?react";
 import Search from "@material-symbols/svg-500/rounded/search.svg?react";
+import Settings from "@material-symbols/svg-500/rounded/settings.svg?react";
 import ShoppingBag from "@material-symbols/svg-500/rounded/shopping_bag.svg?react";
 import ShoppingCart from "@material-symbols/svg-500/rounded/shopping_cart.svg?react";
 import SouthWest from "@material-symbols/svg-500/rounded/south_west.svg?react";
@@ -46,12 +49,15 @@ export const ICONS = {
   error: Error,
   home: Home,
   light_mode: LightMode,
+  logout: Logout,
   more_horiz: MoreHoriz,
   north_east: NorthEast,
+  person: Person,
   progress_activity: ProgressActivity,
   receipt_long: ReceiptLong,
   restaurant: Restaurant,
   search: Search,
+  settings: Settings,
   shopping_bag: ShoppingBag,
   shopping_cart: ShoppingCart,
   south_west: SouthWest,

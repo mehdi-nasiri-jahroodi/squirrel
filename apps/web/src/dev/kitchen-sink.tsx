@@ -6,6 +6,7 @@ import { ChoiceSection } from "./choice-section";
 import { ColorSection } from "./color-section";
 import { FieldSection } from "./field-section";
 import { IconSection } from "./icon-section";
+import { OverlaySection } from "./overlay-section";
 import { ShapeSection } from "./shape-section";
 import { type Direction, Switches } from "./switches";
 import { TypeSection } from "./type-section";
@@ -29,6 +30,7 @@ export function KitchenSink() {
         <ActionSection />
         <FieldSection />
         <ChoiceSection />
+        <OverlaySection />
         <ColorSection />
         <TypeSection />
         <AmountSection />

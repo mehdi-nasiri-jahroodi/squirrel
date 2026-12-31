@@ -3,8 +3,9 @@ import { Field, type FieldBasics } from "./field";
 
 export type PickerFieldProps = FieldBasics &
   Omit<ComponentProps<"button">, "className" | "children" | "disabled" | "value"> & {
-    // The chosen value as a person reads it, such as "Today".
+    // The chosen value as a person reads it, such as "Today". Empty until something is chosen.
     value: string;
+    placeholder?: string | undefined;
   };
 
 // Looks like a field and opens something, such as a calendar. What it opens comes from outside.
@@ -15,6 +16,7 @@ export function PickerField({
   icon,
   isDisabled = false,
   value,
+  placeholder,
   ...rest
 }: PickerFieldProps) {
   return (
@@ -28,9 +30,9 @@ export function PickerField({
           // A label alone would hide the value from screen readers.
           aria-labelledby={`${labelId} ${id}`}
           disabled={isDisabled}
-          className={`${className} pressable truncate ${error ? "border-status-over" : ""}`}
+          className={`${className} pressable truncate ${error ? "border-status-over" : ""} ${value ? "" : "font-normal text-text-muted"}`}
         >
-          {value}
+          {value || placeholder}
         </button>
       )}
     </Field>
