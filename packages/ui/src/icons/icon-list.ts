@@ -1,8 +1,11 @@
 import Add from "@material-symbols/svg-500/rounded/add.svg?react";
 import ArrowBack from "@material-symbols/svg-500/rounded/arrow_back.svg?react";
 import ArrowDropDown from "@material-symbols/svg-500/rounded/arrow_drop_down.svg?react";
+import BarChart from "@material-symbols/svg-500/rounded/bar_chart.svg?react";
 import CalendarToday from "@material-symbols/svg-500/rounded/calendar_today.svg?react";
+import Category from "@material-symbols/svg-500/rounded/category.svg?react";
 import Check from "@material-symbols/svg-500/rounded/check.svg?react";
+import ChevronLeft from "@material-symbols/svg-500/rounded/chevron_left.svg?react";
 import ChevronRight from "@material-symbols/svg-500/rounded/chevron_right.svg?react";
 import Close from "@material-symbols/svg-500/rounded/close.svg?react";
 import Contrast from "@material-symbols/svg-500/rounded/contrast.svg?react";
@@ -12,6 +15,7 @@ import DonutSmallFilled from "@material-symbols/svg-500/rounded/donut_small-fill
 import DonutSmall from "@material-symbols/svg-500/rounded/donut_small.svg?react";
 import EditNote from "@material-symbols/svg-500/rounded/edit_note.svg?react";
 import Error from "@material-symbols/svg-500/rounded/error.svg?react";
+import EventRepeat from "@material-symbols/svg-500/rounded/event_repeat.svg?react";
 import Group from "@material-symbols/svg-500/rounded/group.svg?react";
 import HomeFilled from "@material-symbols/svg-500/rounded/home-fill.svg?react";
 import Home from "@material-symbols/svg-500/rounded/home.svg?react";
@@ -43,8 +47,11 @@ export const ICONS = {
   add: Add,
   arrow_back: ArrowBack,
   arrow_drop_down: ArrowDropDown,
+  bar_chart: BarChart,
   calendar_today: CalendarToday,
+  category: Category,
   check: Check,
+  chevron_left: ChevronLeft,
   chevron_right: ChevronRight,
   close: Close,
   contrast: Contrast,
@@ -53,6 +60,7 @@ export const ICONS = {
   donut_small: DonutSmall,
   edit_note: EditNote,
   error: Error,
+  event_repeat: EventRepeat,
   group: Group,
   home: Home,
   inbox: Inbox,
@@ -89,6 +97,10 @@ export const FILLED_ICONS = {
 export type FilledIconName = keyof typeof FILLED_ICONS;
 
 // Icons that point along the text turn around in a right-to-left language.
-export const MIRRORED_ICONS: ReadonlySet<IconName> = new Set(["arrow_back", "chevron_right"]);
+export const MIRRORED_ICONS: ReadonlySet<IconName> = new Set([
+  "arrow_back",
+  "chevron_left",
+  "chevron_right",
+]);
 
 export const ICON_NAMES = Object.keys(ICONS) as IconName[]; // Safe: the keys of ICONS itself.

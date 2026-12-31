@@ -1,6 +1,6 @@
-import { OptionGrid, RadioGroup, Switch } from "@squirrel/ui";
+import { Chip, FieldGroup, OptionGrid, RadioGroup, Switch } from "@squirrel/ui";
 import { useState } from "react";
-import { CATEGORIES, type Category } from "../sample-data";
+import { CATEGORIES, type Category, MEMBERS } from "../sample-data";
 
 const CHANGES = [
   { value: "next", label: "Next month", detail: "May 2027" },
@@ -18,6 +18,22 @@ export function OptionGrids() {
       onChange={setCategory}
       options={CATEGORIES}
     />
+  );
+}
+
+export function FieldGroups() {
+  const [chosen, setChosen] = useState("");
+
+  return (
+    <FieldGroup label="Who took part?" error={chosen ? undefined : "This is needed."}>
+      <div className="flex gap-2">
+        {MEMBERS.map(({ value, label }) => (
+          <Chip key={value} isChosen={value === chosen} onClick={() => setChosen(value)}>
+            {label}
+          </Chip>
+        ))}
+      </div>
+    </FieldGroup>
   );
 }
 

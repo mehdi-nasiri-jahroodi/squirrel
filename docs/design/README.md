@@ -68,7 +68,7 @@ Speed is the goal: type an amount, choose a category, save. Nothing else is requ
 - **"More" on a phone** is as wide as the form, in its own row below the four categories. The owner decided this after the pictures, which show it beside "Car". On the web it stays beside the others.
 - **Filled in automatically:** date is today, paid by is the signed-in person, for whom is everyone. They stay visible and can be changed before saving.
 - **Optional:** shop or note, and refund.
-- **Save** is available once there is an amount and a category.
+- **Save** can always be pressed. If the amount or the category is missing, it says so and puts the focus there. The owner decided this after the pictures.
 - **After saving,** a short message confirms it and offers "Undo". From Phase 9 it also says how much is left in that category, if it has a budget.
 - **On the web** it opens as a window over the page. "Save and add another" keeps the window open for the next expense.
 
@@ -157,7 +157,7 @@ Web: [last 6 months](images/report-6-months-web-both.png), [a full year](images/
 
 ### More and Settings, Phase 11
 
-- **Phone:** ["More"](images/settings-phone-both.png) holds Recurring, Report, members, categories, household settings and personal settings, with "Sign out" at the end.
+- **Phone:** ["More"](images/settings-phone-both.png) holds Recurring, Report, members, categories, household settings and personal settings, with "Sign out" at the end. It opens as a panel from the bottom, not as a page as in the picture: Recurring and Report are two large buttons, the others are rows below. The owner decided this after the pictures. The sample is in `apps/web/src/dev/layout/sample-page.tsx`.
 - **Web:** [Settings](images/settings-web-both.png), opened from the profile icon.
 - "Only for you" changes nothing for other members.
 - "Export data" is not in the pictures. It is the last row under "Our home", on both.

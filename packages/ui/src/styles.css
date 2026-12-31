@@ -48,6 +48,13 @@
   }
 }
 
+/* The bar at the bottom of a phone floats over the page. A row that gets the focus stops above it. */
+@media (width < 48rem) {
+  html:has([data-floating-bar]) {
+    scroll-padding-bottom: 6rem;
+  }
+}
+
 /* Secondary text that can stand directly on a colored Card, which sets --muted-color. On a surface
    of its own, a component uses text-text-muted. */
 @utility muted {

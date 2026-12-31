@@ -36,6 +36,7 @@ test("only icons that point along the text turn around from right to left", asyn
   expect(await readScale("arrow_back")).toBe("none");
   await page.getByRole("radio", { name: "Right to left" }).click();
   expect(await readScale("arrow_back")).toBe("-1 1");
+  expect(await readScale("chevron_left")).toBe("-1 1");
   expect(await readScale("chevron_right")).toBe("-1 1");
   expect(await readScale("search")).toBe("none");
 }, 30_000);

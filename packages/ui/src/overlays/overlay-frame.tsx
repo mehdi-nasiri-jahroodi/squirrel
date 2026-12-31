@@ -1,5 +1,5 @@
 import { Dialog } from "radix-ui";
-import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { OverlayHeader } from "./overlay-header";
 import { useBackToClose } from "./use-back-to-close";
 
@@ -50,13 +50,15 @@ export function OverlayFrame({
   children,
 }: OverlayFrameProps) {
   const panel = useRef<HTMLDivElement>(null);
-  const opener = useRef<Element | null>(null);
+  // Read here for an overlay that is created open: its field takes the focus before any effect.
+  const [firstOpener] = useState(() => (isOpen ? document.activeElement : null));
+  const opener = useRef(firstOpener);
   const isDialog = shape === "small_dialog" || shape === "wide_dialog";
   useBackToClose(isOpen, onClose);
 
   // Radix gives the focus back only to a button of its own. This runs before the panel takes it.
   useLayoutEffect(() => {
-    if (isOpen) opener.current = document.activeElement;
+    if (isOpen) opener.current ??= document.activeElement;
   }, [isOpen]);
 
   return (
@@ -76,6 +78,7 @@ export function OverlayFrame({
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             if (opener.current instanceof HTMLElement) opener.current.focus();
+            opener.current = null;
           }}
           className={`overlay-motion fixed z-50 flex flex-col gap-4 bg-page text-text outline-none ${SHAPE_CLASSES[shape]}`}
         >
