@@ -1,6 +1,6 @@
 import type { BudgetMonth, CalendarDate, Currency } from "@squirrel/schemas";
 import { sumAmounts } from "../amounts/sum-amounts";
-import { budgetMonthPeriod, type Period } from "../dates/budget-month";
+import type { Period } from "../dates/budget-month";
 import {
   type ExpenseEntry,
   type IncomeEntry,
@@ -30,7 +30,7 @@ export type ReportCategory = {
   amountsMinor: (number | null)[];
   totalSpentMinor: number;
   averageMinor: number | null;
-  // From 0 to 1; null when refunds bring the category below zero.
+  // From 0 to 1; null when refunds bring the category below zero, or all of them to zero.
   share: number | null;
 };
 
@@ -120,12 +120,9 @@ function sumIncome(input: ReportInput, months: ColumnEntries[]) {
   );
 }
 
-function hasOnlyWholeMonths({ period, startDay }: ReportInput, months: ColumnEntries[]) {
-  const [first, last] = [months.at(0), months.at(-1)];
-  if (!first || !last) return false;
+function hasOnlyWholeMonths(months: ColumnEntries[]) {
   return (
-    budgetMonthPeriod(first.firstMonth, startDay).start === period.start &&
-    budgetMonthPeriod(last.lastMonth, startDay).end === period.end
+    months.length > 0 && months.every(({ completeness }) => completeness !== "partly_included")
   );
 }
 
@@ -164,7 +161,7 @@ export function summarizeReport(input: ReportInput): Report {
     averageMinor: averageOf(currency, averaged),
     highest,
     lowest,
-    leftMinor: hasOnlyWholeMonths(input, months)
+    leftMinor: hasOnlyWholeMonths(months)
       ? sumIncome(input, months) - spending.totalSpentMinor
       : null,
   };

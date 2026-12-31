@@ -25,3 +25,16 @@ test("a period lists every month it touches, across the turn of the year", () =>
   expect(listBudgetMonths(period, 1)).toEqual(["2027-11", "2027-12", "2028-01", "2028-02"]);
   expect(listBudgetMonths(period, 25)).toEqual(["2027-12", "2028-01", "2028-02"]);
 });
+
+test("the last month follows the start day too", () => {
+  const period = { start: "2027-01-05", end: "2027-01-28" };
+
+  expect(listBudgetMonths(period, 25)).toEqual(["2027-01", "2027-02"]);
+});
+
+test("the last month a date can have is listed", () => {
+  const period = { start: "2099-11-01", end: "2099-12-31" };
+
+  expect(listBudgetMonths(period, 1)).toEqual(["2099-11", "2099-12"]);
+  expect(listBudgetMonths(period, 25)).toEqual(["2099-11", "2099-12", "2100-01"]);
+});

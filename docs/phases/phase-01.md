@@ -4,7 +4,7 @@
 
 ## Progress
 
-Last updated: 2026-12-30. Numbers refer to "What this phase delivers".
+Last updated: 2026-12-31. Numbers refer to "What this phase delivers".
 
 - **Done:** amounts (1), budget months (2) with the time zone function, month summary (3), budget status (4), savings target (5) and report (6).
 - **Next step:** the private comparison with the sheet.

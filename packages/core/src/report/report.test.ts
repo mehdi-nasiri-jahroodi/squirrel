@@ -269,3 +269,66 @@ test("an expense in another currency is refused", () => {
 
   expect(() => report("2027-01-01", "2027-01-31", { expenses: [dollars] })).toThrow();
 });
+
+test("an income in another currency is refused", () => {
+  const incomes = [{ month: "2027-01", amountMinor: 1000, currency: "USD" as const }];
+
+  expect(() => report("2027-01-01", "2027-01-31", { incomes })).toThrow();
+});
+
+test("whole years follow the start day of the household", () => {
+  const result = report("2026-12-25", "2028-12-24", {
+    startDay: 25,
+    expenses: [buildExpense("2026-12-25", 1000), buildExpense("2028-12-24", 3000)],
+  });
+
+  expect(result.columns).toMatchObject([
+    { firstMonth: "2027-01", completeness: "complete", totalSpentMinor: 1000 },
+    { firstMonth: "2028-01", completeness: "complete", totalSpentMinor: 3000 },
+  ]);
+});
+
+test("only income of the included months counts in what is left", () => {
+  const months = ["2026-12", "2027-01", "2027-02", "2027-03"];
+  const result = report("2027-01-01", "2027-02-28", {
+    incomes: months.map((month) => buildIncome(month, 1000)),
+  });
+
+  expect(result.leftMinor).toBe(2000);
+});
+
+test("cut months do not count in the average a month of a long period", () => {
+  const result = report("2027-07-10", "2028-08-20", {
+    expenses: [
+      buildExpense("2027-07-15", 9000),
+      buildExpense("2027-08-15", 1000),
+      buildExpense("2028-07-15", 2000),
+      buildExpense("2028-08-15", 9000),
+    ],
+  });
+
+  expect(result.averageUnit).toBe("month");
+  expect(result.averageMinor).toBe(1500);
+});
+
+test("an average is rounded to the nearest minor unit", () => {
+  const averageOfThree = (last: number) =>
+    report("2027-01-01", "2027-03-31", {
+      expenses: [
+        buildExpense("2027-01-05", 1000),
+        buildExpense("2027-02-05", 1000),
+        buildExpense("2027-03-05", last),
+      ],
+    }).averageMinor;
+
+  expect(averageOfThree(1001)).toBe(1000);
+  expect(averageOfThree(1002)).toBe(1001);
+});
+
+test("when refunds cancel everything, no category has a share", () => {
+  const result = report("2027-01-01", "2027-01-31", {
+    expenses: [buildExpense("2027-01-05", 5000), buildExpense("2027-01-20", -5000)],
+  });
+
+  expect(result.categories).toMatchObject([{ totalSpentMinor: 0, share: null }]);
+});

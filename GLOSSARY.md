@@ -71,11 +71,11 @@ A budget has one of three statuses:
 | **Period**          | `Period`          | The first and last day of what is shown                                                                           |
 | **Column**          | `ReportColumn`    | One month of the period, or one year when the period is long                                                      |
 | **Complete**        | `complete`        | A month or year that is fully in the period and over. Only these count in the average, the highest and the lowest |
-| **Not finished**    | `not_finished`    | A month or year that is still running. The screen says "so far"                                                   |
+| **Not finished**    | `not_finished`    | A month or year that is still running or has not started. For the running one, the screen says "so far"           |
 | **Partly included** | `partly_included` | A month or year that the period cuts through                                                                      |
 | **Empty**           | `isEmpty`         | Without a single expense. A total of 0 after a refund is not empty                                                |
 | **Average**         | `averageMinor`    | What a complete month or year costs on average. Empty ones are left out                                           |
-| **Share**           | `share`           | The part of all spending that one category has, from 0 to 1. The screen shows a percentage                        |
+| **Share**           | `share`           | The part one category has of all categories that are not below zero, from 0 to 1. The screen shows a percentage   |
 
 ## Words to avoid
 
