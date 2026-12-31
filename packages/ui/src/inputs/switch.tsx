@@ -14,7 +14,7 @@ export type SwitchProps = {
 export function Switch({ label, isOn, onChange, icon, isDisabled = false }: SwitchProps) {
   return (
     <label
-      className={`flex min-h-14 items-center gap-3 rounded-lg bg-surface px-4 ${isDisabled ? "cursor-not-allowed text-text-muted" : "cursor-pointer"}`}
+      className={`flex min-h-14 items-center gap-3 joined-corners bg-surface px-4 ${isDisabled ? "cursor-not-allowed text-text-muted" : "cursor-pointer text-text"}`}
     >
       {icon && <Icon name={icon} />}
       {label}

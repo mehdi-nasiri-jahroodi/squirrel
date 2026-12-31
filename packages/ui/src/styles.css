@@ -31,14 +31,57 @@
   }
 }
 
+/* Where the focus ring stands. Not inherited: a button inside a row keeps its ring outside. */
+@property --focus-offset {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 2px;
+}
+
 /* Shown for the keyboard. On a colored panel, set --focus-color to a color that is visible there. */
 @utility focus-ring {
   outline: 2px solid transparent;
-  outline-offset: 2px;
+  outline-offset: var(--focus-offset);
 
   &:focus-visible {
     outline-color: var(--focus-color, var(--color-brand-text));
   }
+}
+
+/* Secondary text that can stand directly on a colored Card, which sets --muted-color. On a surface
+   of its own, a component uses text-text-muted. */
+@utility muted {
+  color: var(--muted-color, var(--color-text-muted));
+}
+
+/* Rows or fields that belong together: small corners inside, large ones at both ends. The group
+   sets the corners of its children, and each surface inside takes them with joined-corners.
+   A group inside a group starts again with large corners. */
+@utility joined-group {
+  display: grid;
+  gap: 3px;
+  /* Without this, one long word would make the whole group wider than a phone. */
+  grid-template-columns: minmax(0, 1fr);
+
+  & > * {
+    --corner-top: var(--radius-sm);
+    --corner-bottom: var(--radius-sm);
+    /* Inside, because the next surface would cover a ring around this one. */
+    --group-focus-offset: -2px;
+  }
+  & > :first-child {
+    --corner-top: var(--radius-lg);
+  }
+  & > :last-child {
+    --corner-bottom: var(--radius-lg);
+  }
+}
+@utility joined-corners {
+  --focus-offset: var(--group-focus-offset, 2px);
+  border-start-start-radius: var(--corner-top, var(--radius-lg));
+  border-start-end-radius: var(--corner-top, var(--radius-lg));
+  border-end-start-radius: var(--corner-bottom, var(--radius-lg));
+  border-end-end-radius: var(--corner-bottom, var(--radius-lg));
 }
 
 @keyframes overlay-enter {

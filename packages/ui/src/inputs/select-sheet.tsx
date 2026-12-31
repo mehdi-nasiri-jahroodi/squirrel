@@ -30,7 +30,7 @@ export function SelectSheet<Value extends string>({
         onClick={() => setIsOpen(true)}
       />
       <BottomSheet isOpen={isOpen} onClose={close} title={field.label}>
-        <div className="grid gap-0.75">
+        <div className="joined-group">
           {options.map((option) => (
             <button
               key={option.value}
@@ -40,7 +40,7 @@ export function SelectSheet<Value extends string>({
                 onChange(option.value);
                 close();
               }}
-              className="pressable focus-ring flex min-h-14 items-center gap-3 rounded-sm bg-surface px-4 text-start first:rounded-t-lg last:rounded-b-lg aria-pressed:bg-brand-tint aria-pressed:font-bold aria-pressed:text-on-brand-tint"
+              className="pressable focus-ring flex min-h-14 items-center gap-3 joined-corners bg-surface px-4 text-start aria-pressed:bg-brand-tint aria-pressed:font-bold aria-pressed:text-on-brand-tint"
             >
               {option.icon && <Icon name={option.icon} />}
               {option.label}

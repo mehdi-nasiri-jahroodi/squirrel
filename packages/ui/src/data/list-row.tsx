@@ -1,0 +1,81 @@
+import type { ReactNode } from "react";
+import { Icon } from "../icons/icon";
+import type { IconName } from "../icons/icon-list";
+
+type ListRowBasics = {
+  title: string;
+  help?: string;
+  icon?: IconName;
+  // Instead of an icon: an Avatar or an IconBadge.
+  leading?: ReactNode;
+  value?: ReactNode;
+  // For a setting, where the title matters more than the value.
+  isValueMuted?: boolean | undefined;
+  // Under the value, such as "Waiting".
+  badge?: ReactNode;
+};
+
+export type ListRowProps = ListRowBasics &
+  (
+    | { onClick?: never; hasArrow?: never; action?: ReactNode }
+    // The whole row is one button, so it cannot hold a second one. The types cannot check this
+    // for leading, value and badge.
+    | { onClick: () => void; hasArrow?: boolean; action?: never }
+  );
+
+function RowEnd({
+  value,
+  isValueMuted = false,
+  badge,
+}: Pick<ListRowBasics, "value" | "isValueMuted" | "badge">) {
+  if (value === undefined && badge === undefined) return null;
+  return (
+    <span className="grid max-w-1/2 justify-items-end gap-1 text-end wrap-anywhere tabular-nums">
+      {value !== undefined && (
+        <span className={isValueMuted ? "text-text-muted" : "font-bold"}>{value}</span>
+      )}
+      {badge}
+    </span>
+  );
+}
+
+// Inside a ListGroup.
+export function ListRow({
+  title,
+  help,
+  icon,
+  leading,
+  value,
+  isValueMuted,
+  badge,
+  action,
+  onClick,
+  hasArrow = false,
+}: ListRowProps) {
+  const look =
+    "joined-corners flex min-h-16 w-full items-center gap-3.5 bg-surface text-text px-4 py-2.5 text-start";
+  const content = (
+    <>
+      {leading ?? (icon && <Icon name={icon} />)}
+      <span className="grid min-w-0 flex-1">
+        <span className="font-bold wrap-anywhere">{title}</span>
+        {help && <span className="text-sm wrap-anywhere text-text-muted">{help}</span>}
+      </span>
+      <RowEnd value={value} isValueMuted={isValueMuted} badge={badge} />
+      {action && <span className="-me-3">{action}</span>}
+      {hasArrow && <Icon name="chevron_right" />}
+    </>
+  );
+
+  return (
+    <li>
+      {onClick ? (
+        <button type="button" onClick={onClick} className={`pressable focus-ring ${look}`}>
+          {content}
+        </button>
+      ) : (
+        <div className={look}>{content}</div>
+      )}
+    </li>
+  );
+}

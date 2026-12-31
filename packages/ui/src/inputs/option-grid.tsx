@@ -26,7 +26,7 @@ export function OptionGrid<Value extends string>({
         <RadioGroup.Item
           key={option.value}
           value={option.value}
-          className="pressable focus-ring flex min-h-12 min-w-0 items-center gap-3 rounded-md bg-surface px-4 py-2 text-start font-bold data-[state=checked]:bg-brand data-[state=checked]:text-on-brand"
+          className="pressable focus-ring flex min-h-12 min-w-0 items-center gap-3 rounded-md bg-surface text-text px-4 py-2 text-start font-bold data-[state=checked]:bg-brand data-[state=checked]:text-on-brand"
         >
           {option.icon && <Icon name={option.icon} />}
           <span className="min-w-0 wrap-break-word">{option.label}</span>

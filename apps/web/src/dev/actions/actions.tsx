@@ -1,7 +1,5 @@
 import { Button, Chip, IconButton, SegmentedControl } from "@squirrel/ui";
 import { useState } from "react";
-import { Example } from "./example";
-import { Section } from "./section";
 
 const CATEGORIES = [
   { name: "Groceries", icon: "shopping_cart" },
@@ -15,16 +13,17 @@ const KINDS = [
   { value: "cost", label: "Cost", icon: "north_east" },
 ] as const;
 
-function Buttons() {
+export function Buttons() {
   const [clicks, setClicks] = useState(0);
 
   return (
-    <Example name="Button">
+    <div className="grid gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <Button icon="add">Add expense</Button>
         <Button variant="tonal">Save and add another</Button>
         <Button variant="outlined">Continue with Google</Button>
         <Button variant="text">See all</Button>
+        <Button variant="destructive">Delete</Button>
         <Button disabled>Disabled</Button>
       </div>
       <div className="flex flex-wrap items-center gap-3">
@@ -44,17 +43,17 @@ function Buttons() {
           <Button variant="on_brand">Add income</Button>
         </div>
       </div>
-    </Example>
+    </div>
   );
 }
 
-function Chips() {
+export function Chips() {
   const [category, setCategory] = useState("Groceries");
   const [isAdded, setIsAdded] = useState(false);
   const [hasFilter, setHasFilter] = useState(true);
 
   return (
-    <Example name="Chip">
+    <div className="grid gap-4">
       <div role="group" aria-label="Category" className="flex flex-wrap gap-2">
         {CATEGORIES.map(({ name, icon }) => (
           <Chip
@@ -83,29 +82,24 @@ function Chips() {
         )}
         <Chip disabled>Disabled</Chip>
       </div>
-    </Example>
+    </div>
   );
 }
 
-export function ActionSection() {
+export function IconButtons() {
+  return (
+    <div className="flex flex-wrap gap-3">
+      <IconButton icon="close" label="Close" />
+      <IconButton icon="chevron_right" label="Next month" variant="neutral" />
+      <IconButton icon="add" label="Add recurring" variant="tonal" />
+      <IconButton icon="add" label="Add expense" variant="filled" />
+      <IconButton icon="add" label="Not available" disabled />
+    </div>
+  );
+}
+
+export function SegmentedControls() {
   const [kind, setKind] = useState<"income" | "cost">("income");
 
-  return (
-    <Section title="Actions" note="Use the mouse and the Tab key to see hover, pressed and focus.">
-      <Buttons />
-      <Example name="IconButton">
-        <div className="flex flex-wrap gap-3">
-          <IconButton icon="close" label="Close" />
-          <IconButton icon="chevron_right" label="Next month" variant="neutral" />
-          <IconButton icon="add" label="Add recurring" variant="tonal" />
-          <IconButton icon="add" label="Add expense" variant="filled" />
-          <IconButton icon="add" label="Not available" disabled />
-        </div>
-      </Example>
-      <Chips />
-      <Example name="SegmentedControl">
-        <SegmentedControl label="Kind" value={kind} onChange={setKind} options={KINDS} />
-      </Example>
-    </Section>
-  );
+  return <SegmentedControl label="Kind" value={kind} onChange={setKind} options={KINDS} />;
 }

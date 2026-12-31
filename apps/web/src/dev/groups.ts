@@ -1,0 +1,130 @@
+import type { ComponentType } from "react";
+import { Buttons, Chips, IconButtons, SegmentedControls } from "./actions/actions";
+import { ExpenseTable } from "./data/expense-table";
+import { Avatars, Badges, IconBadges, Lists, SectionHeaders } from "./data/lists";
+import { Amounts, Cards, Stats, SummaryLists } from "./data/numbers";
+import { ReportTable } from "./data/report-table";
+import { AmountsByLanguage } from "./foundation/amounts-by-language";
+import { Colors } from "./foundation/colors";
+import { Icons } from "./foundation/icons";
+import { Shapes } from "./foundation/shapes";
+import { Type } from "./foundation/type";
+import { OptionGrids, RadioGroups, Switches } from "./inputs/choices";
+import { AmountInputs, PickerFields, SearchFields, Selects, TextFields } from "./inputs/fields";
+import { Menus, Popovers } from "./overlays/floating";
+import { BottomSheets, ConfirmDialogs, Dialogs, FullScreenPanels } from "./overlays/panels";
+import { ResponsiveOverlays } from "./overlays/responsive-overlays";
+
+export type Part = { name: string; note?: string; Example: ComponentType };
+export type Group = { id: string; title: string; note: string; parts: Part[] };
+
+// The menu and the page both come from this list. A new component is one new line.
+export const GROUPS: Group[] = [
+  {
+    id: "foundation",
+    title: "Foundation",
+    note: "What every component is made of.",
+    parts: [
+      { name: "Colors", note: "Red text is used only on page and surface.", Example: Colors },
+      {
+        name: "Type",
+        note: "Roboto Flex. Titles and large numbers are a little wider.",
+        Example: Type,
+      },
+      { name: "Corners, spacing and heights", Example: Shapes },
+      {
+        name: "Icons",
+        note: "Back and next turn around from right to left. The others do not.",
+        Example: Icons,
+      },
+      {
+        name: "Amounts by language",
+        note: "Digits of equal width, in three languages.",
+        Example: AmountsByLanguage,
+      },
+    ],
+  },
+  {
+    id: "actions",
+    title: "Actions",
+    note: "Use the mouse and the Tab key to see hover, pressed and focus.",
+    parts: [
+      { name: "Button", note: "“Saving” ignores clicks.", Example: Buttons },
+      { name: "IconButton", Example: IconButtons },
+      { name: "Chip", Example: Chips },
+      { name: "SegmentedControl", Example: SegmentedControls },
+    ],
+  },
+  {
+    id: "inputs",
+    title: "Inputs",
+    note: "The arrow keys move inside a group of choices.",
+    parts: [
+      { name: "TextField", note: "Empty the home name for an error.", Example: TextFields },
+      { name: "AmountInput", note: "Type a minus for an error.", Example: AmountInputs },
+      { name: "SearchField", Example: SearchFields },
+      { name: "Select", note: "A menu in a wide window, a sheet on a phone.", Example: Selects },
+      { name: "PickerField", note: "Opens a calendar from Phase 5.", Example: PickerFields },
+      { name: "OptionGrid", Example: OptionGrids },
+      { name: "RadioGroup", Example: RadioGroups },
+      { name: "Switch", note: "Tap anywhere on the row.", Example: Switches },
+    ],
+  },
+  {
+    id: "overlays",
+    title: "Surfaces and overlays",
+    note: "Overlays close with their button, a tap outside or Escape.",
+    parts: [
+      { name: "Card", Example: Cards },
+      {
+        name: "ResponsiveOverlay",
+        note: "A dialog in a wide window, full screen on a phone. The form is only a sample.",
+        Example: ResponsiveOverlays,
+      },
+      { name: "Dialog", Example: Dialogs },
+      { name: "BottomSheet", Example: BottomSheets },
+      { name: "FullScreenPanel", Example: FullScreenPanels },
+      { name: "ConfirmDialog", note: "A tap outside does not close it.", Example: ConfirmDialogs },
+      { name: "Popover", Example: Popovers },
+      { name: "Menu", Example: Menus },
+    ],
+  },
+  {
+    id: "data",
+    title: "Lists and data",
+    note: "For showing expenses, people and amounts.",
+    parts: [
+      {
+        name: "ListGroup and ListRow",
+        note: "For showing things, not for choosing one. For choosing, use RadioGroup or Select.",
+        Example: Lists,
+      },
+      { name: "SectionHeader", Example: SectionHeaders },
+      {
+        name: "Table",
+        note: "Click Date or Amount to sort. The colored row is for adding an expense.",
+        Example: ExpenseTable,
+      },
+      {
+        name: "Table, wide",
+        note: "Scrolls sideways; the first column stays in view.",
+        Example: ReportTable,
+      },
+      { name: "Amount", note: "A long amount gets smaller.", Example: Amounts },
+      { name: "Stat", Example: Stats },
+      {
+        name: "SummaryList",
+        note: "The background comes from the Card around it.",
+        Example: SummaryLists,
+      },
+      { name: "Avatar", Example: Avatars },
+      { name: "IconBadge", Example: IconBadges },
+      { name: "Badge", Example: Badges },
+    ],
+  },
+];
+
+// The address of a part, such as #inputs/select. It is also the ID of the part on the page.
+export function buildPartId(group: Group, part: Part) {
+  return `${group.id}/${part.name.toLowerCase().replaceAll(/[^a-z]+/g, "-")}`;
+}

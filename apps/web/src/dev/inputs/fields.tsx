@@ -1,16 +1,14 @@
 import { AmountInput, PickerField, SearchField, Select, TextField } from "@squirrel/ui";
 import { useState } from "react";
-import { Example } from "./example";
-import { MEMBERS, type Member } from "./examples";
-import { Section } from "./section";
+import { MEMBERS, type Member } from "../sample-data";
 
-function TextFields() {
+export function TextFields() {
   const [name, setName] = useState("Our home");
   const [shop, setShop] = useState("");
   const [note, setNote] = useState("");
 
   return (
-    <Example name="TextField">
+    <div className="grid gap-4">
       <div className="grid gap-3 md:grid-cols-2">
         <TextField
           label="Home name"
@@ -29,16 +27,16 @@ function TextFields() {
         <TextField label="Note" isMultiline value={note} onChange={setNote} />
         <TextField label="Disabled" isDisabled value="Cannot be changed" onChange={() => {}} />
       </div>
-    </Example>
+    </div>
   );
 }
 
-function AmountInputs() {
+export function AmountInputs() {
   const [amount, setAmount] = useState("34.20");
   const [budget, setBudget] = useState("400");
 
   return (
-    <Example name="AmountInput">
+    <div className="grid gap-4">
       <AmountInput
         label="Amount"
         currencySymbol="€"
@@ -59,46 +57,42 @@ function AmountInputs() {
           />
         </div>
       </div>
-    </Example>
+    </div>
   );
 }
 
-export function FieldSection() {
+export function SearchFields() {
   const [search, setSearch] = useState("");
+
+  return <SearchField label="Search expenses" value={search} onChange={setSearch} />;
+}
+
+export function Selects() {
   const [member, setMember] = useState<Member>("alex");
   const [owner, setOwner] = useState<Member | "">("");
 
   return (
-    <Section
-      title="Fields"
-      note="Empty the home name, or type a minus in the amount, for an error."
-    >
-      <TextFields />
-      <AmountInputs />
-      <Example name="SearchField">
-        <SearchField label="Search expenses" value={search} onChange={setSearch} />
-      </Example>
-      <Example name="Select">
-        <div className="grid gap-3 md:grid-cols-3">
-          <Select label="Paid by" value={member} onChange={setMember} options={MEMBERS} />
-          <Select
-            label="For whom"
-            placeholder="Choose"
-            value={owner}
-            onChange={setOwner}
-            options={MEMBERS}
-            error={owner ? undefined : "Choose a person"}
-          />
-          <Select label="Not now" isDisabled value="sam" onChange={() => {}} options={MEMBERS} />
-        </div>
-      </Example>
-      <Example name="PickerField">
-        <div className="grid gap-3 md:grid-cols-3">
-          <PickerField label="Date" icon="calendar_today" value="Today" />
-          <PickerField label="Starts" value="January 2027" error="Choose a later month" />
-          <PickerField label="Ends" value="Never" isDisabled />
-        </div>
-      </Example>
-    </Section>
+    <div className="grid gap-3 md:grid-cols-3">
+      <Select label="Paid by" value={member} onChange={setMember} options={MEMBERS} />
+      <Select
+        label="For whom"
+        placeholder="Choose"
+        value={owner}
+        onChange={setOwner}
+        options={MEMBERS}
+        error={owner ? undefined : "Choose a person"}
+      />
+      <Select label="Not now" isDisabled value="sam" onChange={() => {}} options={MEMBERS} />
+    </div>
+  );
+}
+
+export function PickerFields() {
+  return (
+    <div className="grid gap-3 md:grid-cols-3">
+      <PickerField label="Date" icon="calendar_today" value="Today" />
+      <PickerField label="Starts" value="January 2027" error="Choose a later month" />
+      <PickerField label="Ends" value="Never" isDisabled />
+    </div>
   );
 }

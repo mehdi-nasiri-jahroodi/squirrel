@@ -8,9 +8,18 @@ export type ChipProps = Omit<ComponentProps<"button">, "className"> & {
   trailingIcon?: IconName;
   // Leave it out for a chip that only does something, such as "More".
   isChosen?: boolean;
+  // Its own row on a phone. In a wide window it is as wide as its words.
+  isWideOnPhone?: boolean;
 };
 
-export function Chip({ icon, trailingIcon, isChosen, children, ...rest }: ChipProps) {
+export function Chip({
+  icon,
+  trailingIcon,
+  isChosen,
+  isWideOnPhone = false,
+  children,
+  ...rest
+}: ChipProps) {
   const look = isChosen
     ? "rounded-pill bg-brand text-on-brand"
     : "rounded-md bg-surface text-text disabled:text-text-muted";
@@ -21,7 +30,7 @@ export function Chip({ icon, trailingIcon, isChosen, children, ...rest }: ChipPr
       type="button"
       {...rest}
       aria-pressed={isChosen}
-      className={`pressable focus-ring inline-flex min-h-12 items-center gap-2 px-4 text-sm font-bold ${look}`}
+      className={`pressable focus-ring inline-flex min-h-12 items-center gap-2 px-4 text-sm font-bold ${look} ${isWideOnPhone ? "w-full justify-center md:w-auto" : ""}`}
     >
       {shownIcon && <Icon name={shownIcon} size={20} />}
       {children}

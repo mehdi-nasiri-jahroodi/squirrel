@@ -23,7 +23,9 @@ test("a chosen chip says so to screen readers", async () => {
   await page.getByRole("button", { name: "Car", exact: true }).click();
 
   expect(await page.getByRole("button", { name: "Car", pressed: true }).count()).toBe(1);
-  expect(await page.getByRole("button", { name: "Groceries", pressed: false }).count()).toBe(1);
+  expect(
+    await page.getByRole("button", { name: "Groceries", exact: true, pressed: false }).count(),
+  ).toBe(1);
 }, 30_000);
 
 test.each([

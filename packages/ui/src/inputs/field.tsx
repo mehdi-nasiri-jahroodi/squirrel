@@ -27,7 +27,7 @@ type FieldProps = Omit<FieldBasics, "isDisabled"> & {
 
 // The control fills the whole surface and lies under the label, so a tap anywhere reaches it.
 const CONTROL_CLASSES =
-  "focus-ring block min-h-16 transition-colors w-full rounded-lg border-2 border-transparent bg-surface pt-7 pb-2 text-start font-medium text-text placeholder:font-normal placeholder:text-text-muted aria-invalid:border-status-over disabled:cursor-not-allowed disabled:text-text-muted";
+  "focus-ring block min-h-16 transition-colors w-full joined-corners border-2 border-transparent bg-surface pt-7 pb-2 text-start font-medium text-text placeholder:font-normal placeholder:text-text-muted aria-invalid:border-status-over disabled:cursor-not-allowed disabled:text-text-muted";
 
 export function Field({ label, help, error, icon, trailingIcon, children }: FieldProps) {
   const id = useId();
@@ -38,7 +38,7 @@ export function Field({ label, help, error, icon, trailingIcon, children }: Fiel
 
   return (
     <div className="grid content-start gap-1.5">
-      <div className="relative">
+      <div className="relative text-text">
         {children({
           id,
           labelId,

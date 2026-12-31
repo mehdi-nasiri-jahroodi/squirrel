@@ -6,8 +6,8 @@
 
 Last updated: 2026-12-31.
 
-- **Done:** step 1, foundation. Step 2, actions and inputs. Step 3, overlays.
-- **Next step:** step 4, lists and data. `ListGroup` also joins the corners of grouped fields.
+- **Done:** step 1, foundation. Step 2, actions and inputs. Step 3, overlays. Step 4, lists and data.
+- **Next step:** step 5, progress and feedback.
 
 **Goal:** every base component exists once, in the look of the app, before any feature screen is built.
 
@@ -83,7 +83,8 @@ The usual limit for normal text is a contrast of 4.5. In light, red text is used
 **The kitchen sink**
 
 - It is in `apps/web/src/dev/` and is loaded only in development, so its code is not in the live build. On the live site, the address shows the normal page.
-- It has one part for each group of components, and switches for theme and direction. Amounts are shown in three languages side by side.
+- A menu shows one group of components at a time, and `#all` shows everything, which the browser tests use. Every component has its own address, such as `#inputs/select`. The switches for theme and direction are at the top.
+- `apps/web/src/dev/groups.ts` lists all groups and components. A new component is one new line there.
 - No router is added for this one address. It is chosen in Phase 3, with the first real pages. Links in `AppFrame` are passed in from outside, so any router fits.
 
 **Overlays**
@@ -93,6 +94,14 @@ The usual limit for normal text is a contrast of 4.5. In light, red text is used
 - Each open one has its own entry in the browser history, so the back button closes only the newest. The router of Phase 3 must keep `history.state.overlayDepth`; `apps/web/e2e/overlays.test.ts` tests this.
 - `actions` stay in view while the content scrolls. A save button there belongs to its form through the `form` attribute.
 - `Popover` and `Menu` close with a tap outside or Escape, not with the back button.
+
+**Lists and data**
+
+- Rows are surfaces with shared corners on the web too. The owner chose this after the pictures, which show thin lines there.
+- `ListGroup` gives its rows or fields their corners: small inside, large at both ends. It does this with the classes `joined-group` and `joined-corners`, which `RadioGroup` and `Select` use too. Fields side by side, as in the web form of "Add expense", need an extension in Phase 5.
+- `ListRow` is a button when it has `onClick`. A row that leads to another page becomes a link in Phase 3, with the router.
+- `Table` does not sort: it shows the order and asks for another one. It is for the web; on a phone, lists are used.
+- Secondary text directly on a colored `Card` uses the class `muted`, which takes the color of the other text there. A component with its own surface sets its own text color, so it can stand on any card.
 
 **Tests**
 
@@ -167,7 +176,7 @@ Taken from a review of all screens in `docs/design/`. "Seen in" names one or two
 
 | Component | Variants | Seen in |
 | --- | --- | --- |
-| `ListGroup` | Grouped rows on a phone, thin lines on the web | Expenses, recurring, settings |
+| `ListGroup` | Grouped rows, grouped fields | Expenses, recurring, settings |
 | `ListRow` | Icon, title, help text, value, action or arrow | Same |
 | `Table` | Sort, sticky first column, total row, input row | Expenses, report |
 | `SummaryList` | Label and value, with a total | Calculation, "Does it fit?" |

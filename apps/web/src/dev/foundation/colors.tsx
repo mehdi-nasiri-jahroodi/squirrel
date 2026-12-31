@@ -1,5 +1,3 @@
-import { Section } from "./section";
-
 const BACKGROUNDS = [
   { name: "page", className: "bg-page text-text border border-surface" },
   { name: "surface", className: "bg-surface text-text" },
@@ -18,9 +16,9 @@ const TEXTS = [
   { name: "status-over", className: "text-status-over", use: "Used up" },
 ];
 
-export function ColorSection() {
+export function Colors() {
   return (
-    <Section title="Colors" note="Red text is used only on page and surface.">
+    <div className="grid gap-4">
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {BACKGROUNDS.map(({ name, className }) => (
           <li key={name} className={`rounded-lg p-4 pb-8 font-medium ${className}`}>
@@ -44,6 +42,6 @@ export function ColorSection() {
         <span className="text-savings-on-brand">savings-on-brand: Savings</span>
         <span className="text-warning-on-brand">warning-on-brand: Savings used</span>
       </div>
-    </Section>
+    </div>
   );
 }

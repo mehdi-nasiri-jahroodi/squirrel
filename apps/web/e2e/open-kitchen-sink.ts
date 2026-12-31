@@ -35,7 +35,7 @@ export function openKitchenSink() {
     // A test that waits for something missing fails fast and does not stop the next ones.
     context.setDefaultTimeout(5000);
     page = await context.newPage();
-    await page.goto(new URL("/dev/kitchen-sink", server.resolvedUrls?.local.at(0)).href);
+    await page.goto(new URL("/dev/kitchen-sink#all", server.resolvedUrls?.local.at(0)).href);
     await page.getByRole("heading", { name: "Kitchen sink" }).waitFor();
   }, 30_000);
 
