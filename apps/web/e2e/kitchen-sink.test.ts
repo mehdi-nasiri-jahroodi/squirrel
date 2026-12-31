@@ -63,13 +63,35 @@ test("only icons that point along the text turn around from right to left", asyn
   expect(await readScale("arrow_back")).toBe("none");
   await page.getByRole("radio", { name: "rtl" }).check();
   expect(await readScale("arrow_back")).toBe("-1 1");
+  expect(await readScale("chevron_right")).toBe("-1 1");
   expect(await readScale("search")).toBe("none");
+}, 30_000);
+
+test("an icon has a name for screen readers or is hidden from them", async () => {
+  expect(await page.getByRole("img", { name: "home, filled" }).count()).toBe(1);
+
+  const hidden = page
+    .getByRole("listitem")
+    .filter({ hasText: /^home$/ })
+    .locator("svg");
+  expect(await hidden.getAttribute("aria-hidden")).toBe("true");
+}, 30_000);
+
+test("a filled icon has another drawing", async () => {
+  const outlined = page
+    .getByRole("listitem")
+    .filter({ hasText: /^home$/ })
+    .locator("svg");
+  const filled = page.getByRole("img", { name: "home, filled" });
+
+  expect(await filled.innerHTML()).not.toBe(await outlined.innerHTML());
 }, 30_000);
 
 test.each([
   { theme: "light", direction: "ltr" },
   { theme: "dark", direction: "ltr" },
   { theme: "light", direction: "rtl" },
+  { theme: "dark", direction: "rtl" },
 ])(
   "axe finds no mistake in $theme, $direction",
   async ({ theme, direction }) => {

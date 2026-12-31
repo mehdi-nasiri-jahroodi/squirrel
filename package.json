@@ -22,7 +22,7 @@
     "verify:lint": "bun lint",
     "verify:format": "bun fmt --check",
     "verify:size": "bun scripts/check-file-size.ts",
-    "verify:styles": "bun scripts/check-styles.ts",
+    "verify:styles": "bun test scripts && bun scripts/check-styles.ts",
     "verify:types": "turbo run typecheck",
     "verify:tests": "turbo run test",
     "verify:migrations": "bun run --cwd apps/api db:check",

@@ -13,7 +13,8 @@ import ReceiptLongFilled from "@material-symbols/svg-500/rounded/receipt_long-fi
 import ReceiptLong from "@material-symbols/svg-500/rounded/receipt_long.svg?react";
 import Search from "@material-symbols/svg-500/rounded/search.svg?react";
 
-// Every icon in use. Only these reach the app, so a new icon is one import and one line here.
+// Every icon in use. Only these reach the app. A new icon is one import and one line here, and a
+// line in MIRRORED_ICONS if it points along the text.
 export const ICONS = {
   add: Add,
   arrow_back: ArrowBack,
@@ -30,12 +31,14 @@ export const ICONS = {
 export type IconName = keyof typeof ICONS;
 
 // The navigation shows the open page with these.
-export const FILLED_ICONS: Partial<typeof ICONS> = {
+export const FILLED_ICONS = {
   donut_small: DonutSmallFilled,
   home: HomeFilled,
   more_horiz: MoreHorizFilled,
   receipt_long: ReceiptLongFilled,
 };
+
+export type FilledIconName = keyof typeof FILLED_ICONS;
 
 // Icons that point along the text turn around in a right-to-left language.
 export const MIRRORED_ICONS: ReadonlySet<IconName> = new Set(["arrow_back", "chevron_right"]);

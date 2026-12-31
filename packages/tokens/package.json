@@ -14,5 +14,8 @@
   },
   "dependencies": {
     "@fontsource-variable/roboto-flex": "6.0.2"
+  },
+  "devDependencies": {
+    "tailwindcss": "4.3.5"
   }
 }

@@ -55,7 +55,7 @@ Step 1 comes first because it proves the parts that can fail: Tailwind with Bun 
 - `packages/tokens/theme.css` is the only place with color codes. It uses Tailwind's [`@theme`](https://tailwindcss.com/docs/theme), so `--color-brand` gives `bg-brand` and `text-brand`.
 - Tailwind's own colors, type sizes and corners are switched off, so `bg-red-500` does nothing. Its spacing and screen widths stay, because they already fit; blocking other sizes would also block widths such as `w-72`.
 - Each color is written once as `light-dark(light, dark)`. Dark follows the device. `data-theme="light"` or `"dark"` on the page overrides it; the setting for it comes in Phase 11.
-- The drawings show the look, not exact sizes. They use many close ones, such as 15, 16 and 17 px. The app uses only these:
+- The drawings show the look, not exact sizes. They use many close ones, such as 15, 16 and 17 px. Text sizes and corners are only these. Spacing and heights are a guide:
 
 | Token | Values in px |
 | --- | --- |
@@ -65,9 +65,9 @@ Step 1 comes first because it proves the parts that can fail: Tailwind with Bun 
 | Height of buttons, fields and rows | 44, 48, 56, 64; a row grows with its text |
 | Icons | 20, 24, 32, 48 |
 
-- **Spacing and height are a guide,** not blocked by a tool. Use the listed sizes for padding, gaps and controls. Other sizes are fine for the width of a panel or a picture.
+- **Spacing and heights** are not blocked by a tool. Use the listed sizes for padding, gaps and controls. Other sizes are fine for the width of a panel or a picture.
 - **10 px text** is only for very short extra labels, such as a badge. Never for amounts, errors or anything a person must read to continue.
-- **Screen widths:** phone below 768 px, one column with the top bar from 768 px (`md`), two columns from 1024 px (`lg`).
+- **Screen widths:** phone below 768 px, one column with the top bar from 768 px (`md`), two columns from 1024 px (`lg`). Use only `md` and `lg`.
 - **Font:** the file of `@fontsource-variable/roboto-flex` with weight and width, about 62 KB for English. It is served from our own address, not from Google.
 
 **Colors that need care**
