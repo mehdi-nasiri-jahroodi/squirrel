@@ -3,7 +3,7 @@ import { requestId } from "hono/request-id";
 import { createDb } from "./db/client";
 import { healthRoutes } from "./features/health/health.routes";
 import type { ApiEnv } from "./shared/api-env";
-import { answerNotFound, answerUnexpectedError } from "./shared/error-answers";
+import { answerError, answerNotFound } from "./shared/error-answers";
 import { limitRequests } from "./shared/request-limit";
 import { logRequest } from "./shared/request-log";
 
@@ -19,7 +19,7 @@ export function createApp() {
     await next();
   });
   app.notFound(answerNotFound);
-  app.onError(answerUnexpectedError);
+  app.onError(answerError);
 
   app.route("/api/health", healthRoutes);
 

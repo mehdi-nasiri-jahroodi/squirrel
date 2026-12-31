@@ -1,6 +1,15 @@
 # Glossary
 
-The words Squirrel uses for money and time. Code, docs and screens use the same word for the same thing. How something is calculated is in `docs/plan.md`.
+The words Squirrel uses for people, money and time. Code, docs and screens use the same word for the same thing. How something is calculated is in `docs/plan.md`.
+
+## People and categories
+
+| Word          | In code     | Meaning                                                                                                                |
+| ------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Household** | `household` | The people and pets who share one list of costs. The screen says "home"                                                |
+| **Member**    | `member`    | One adult, child or pet of a household. Not every member has a login                                                   |
+| **Owner**     | `owner`     | The role of the member who set up the household. Other members with a login are `editor`                               |
+| **Category**  | `category`  | What kind of cost something is, such as groceries. A new household starts with 14, named by a key such as `dining_out` |
 
 ## Minor and major: how amounts are written in code
 

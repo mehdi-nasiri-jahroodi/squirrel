@@ -1,6 +1,6 @@
 # Notes for the next session
 
-**Last step (2026-12-31):** Phase 2, step 6: page frame and form setup (PR 15). Next: the owner looks at the kitchen sink on a real phone, then Phase 3.
+**Last step (2026-12-31):** Phase 3, step 1: tables and household check. Next: step 2, sign-in in the API. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
 
 Things an agent needs to know that fit in no other document. The rule is in `AGENTS.md`, section "Keep the docs up to date". Correct or delete a note that is no longer true.
 
@@ -15,3 +15,6 @@ Things an agent needs to know that fit in no other document. The rule is in `AGE
 - **Kitchen sink test (2026-12-31):** it starts Vite without Cloudflare through `vite-plugins.ts`, so a new page plugin belongs there and not in `vite.config.ts`.
 - **Radix in browser tests (2026-12-31):** hold an arrow key with `{ delay: 50 }`, or a radio button is focused but not chosen. In an open select, wait for `[data-highlighted]` to move after each key.
 - **Dev server and new packages (2026-12-31):** restart `bun run dev` after installing packages. A server started before Tailwind was installed answered `app.css` with 500 after every CSS change; a fresh one did not.
+- **cf d1 raw (2026-12-31):** its `--batch` accepts only text as parameters and answers "Invalid input" for a number. `reset-local-database.ts` therefore sends numbers as text.
+- **Changing a column (2026-12-31):** SQLite cannot change most column rules, so drizzle-kit rebuilds the table with `PRAGMA foreign_keys=OFF`. D1 ignores that, and dropping the old table deletes or unlinks the rows that refer to it. `db:check` refuses such a migration. Add a new column instead, or ask the owner.
+- **Archived rows (2026-12-31):** `findOwnMember` and `findOwnCategory` also return archived rows, which old expenses need. Phase 5 decides whether a new expense may use them.
