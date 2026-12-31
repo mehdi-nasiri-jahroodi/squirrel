@@ -1,13 +1,14 @@
 # Phase 1: Money logic
 
-**Status:** in progress.
+**Status:** complete.
 
 ## Progress
 
 Last updated: 2026-12-31. Numbers refer to "What this phase delivers".
 
 - **Done:** amounts (1), budget months (2) with the time zone function, month summary (3), budget status (4), savings target (5) and report (6).
-- **Next step:** the private comparison with the sheet.
+- **Compared with the sheet:** one real month, total spent and three categories, all exactly equal. The tab holds no income, so "left" was not compared.
+- **Next step:** Phase 2.
 
 **Goal:** every money calculation is correct and tested before any screen or table uses it.
 
@@ -119,7 +120,7 @@ Savings, using the same entries and a usual target of 500.00:
 
 ## The owner's part
 
-- [ ] Compare one real month from the sheet on the laptop only. Real figures never enter the public repository.
+- [x] Compare one real month from the sheet on the laptop only. Real figures never enter the public repository.
 
 ## Done when
 
@@ -129,4 +130,4 @@ Savings, using the same entries and a usual target of 500.00:
 - [x] Tests cover the exact limits: just under and exactly 15 points ahead of the days passed, days 7 and 8 of the budget month, and just under, exactly and just over 100%.
 - [x] The budget month rules hold for every start day over a normal and a leap year.
 - [x] Time zone tests cover 31 January 23:30 UTC, which is 1 February in Berlin, a day when the clocks change, and a time zone behind UTC.
-- [ ] The private comparison matches the sheet.
+- [x] The private comparison matches the sheet.
