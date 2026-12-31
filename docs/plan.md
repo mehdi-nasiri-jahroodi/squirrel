@@ -767,7 +767,7 @@ Components use token names, never color codes, so both themes share the same com
 
 The style follows [Material 3 Expressive](https://m3.material.io/), in the project’s own colors. The pictures in [design/README.md](design/README.md) are the reference for every new screen; screens that are not drawn reuse the same parts.
 
-- **Built with Tailwind as our own design system, not a ready-styled component library.** The parts live in `packages/ui`. No official, stable web library for this style was found in December 2026. The wavy bar and the shapes are drawn by us. Check again before Phase 2.
+- **Built with Tailwind as our own design system, not a ready-styled component library.** The parts live in `packages/ui`. No official, stable web library for this style was found in December 2026. The wavy bar and the shapes are drawn by us. A second check at the start of Phase 2 found only unofficial ones.
 - **Type:** Roboto Flex, with large, slightly wide bold numbers. Amounts use digits of equal width.
 - **Icons:** Material Symbols Rounded, as SVG files from one package for web and Android. Only the icons in use are shipped.
 - **Shape:** 32–36 px corners on the month panel and dialogs, and 20 px on groups. Rows inside a group have 6 px corners and a 3 px gap. A chosen item becomes rounder.
@@ -785,7 +785,7 @@ The style follows [Material 3 Expressive](https://m3.material.io/), in the proje
 | Adding and editing | Full screen | Dialog over the page |
 | Choosing from a list | Panel from the bottom | Menu under the button |
 
-The top bar has room for about seven items. If more are needed later, the last ones move under “More”. Between phone and laptop width, the web layout becomes one column; the exact width is decided in Phase 2.
+The top bar has room for about seven items. If more are needed later, the last ones move under “More”. Between phone and laptop width, the web layout becomes one column. The phone layout is used below 768 px, and two columns from 1024 px.
 
 Alert rules:
 

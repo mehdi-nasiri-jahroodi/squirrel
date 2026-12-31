@@ -1,0 +1,97 @@
+/* The only place with color codes and sizes. The rules are in docs/phases/phase-02.md. */
+@import "@fontsource-variable/roboto-flex/wdth.css";
+
+/* light-dark() picks the first color in light and the second in dark. */
+:root {
+  color-scheme: light dark;
+}
+[data-theme="light"] {
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@theme {
+  /* "initial" removes Tailwind's own values, so only the ones below exist. */
+  --color-*: initial;
+  --color-brand: light-dark(#3f3d9e, #5b58c9);
+  --color-on-brand: #ffffff;
+  --color-brand-text: light-dark(#3f3d9e, #b9b7f5);
+  --color-brand-tint: light-dark(#e2e0fa, #312f5c);
+  --color-on-brand-tint: light-dark(#26247a, #dedcff);
+  --color-page: light-dark(#faf8f4, #15141c);
+  --color-surface: light-dark(#eeeae3, #23212d);
+  --color-surface-high: light-dark(#e7e3db, #2d2a38);
+  --color-track: light-dark(#d9d5e6, #413e55);
+  --color-text: light-dark(#23222e, #f0eef6);
+  --color-text-muted: light-dark(#5f5c6b, #b3afc2);
+  --color-status-warning: light-dark(#8f5300, #e5a13c);
+  --color-status-over: light-dark(#c62f2f, #ff7b72);
+  --color-savings: light-dark(#075f58, #78dccb);
+  --color-savings-on-brand: #b4f5e8;
+  --color-warning-on-brand: #ffe3b8;
+
+  /* Text sizes in rem grow with the browser's own setting. 1rem is 16px. */
+  --text-*: initial;
+  --text-2xs: 0.625rem; /* 10px, only for short extra labels */
+  --text-2xs--line-height: 1.4;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.35;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.35;
+  --text-base: 1rem;
+  --text-base--line-height: 1.35;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.3;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 1.15;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 1.15;
+  --text-5xl: 2.75rem;
+  --text-5xl--line-height: 1.1;
+  --text-6xl: 4.5rem;
+  --text-6xl--line-height: 1;
+
+  --font-*: initial;
+  --font-sans: "Roboto Flex Variable", system-ui, sans-serif;
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-medium: 550;
+  --font-weight-bold: 650;
+
+  --radius-*: initial;
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-2xl: 36px;
+
+  /* Numbered like Tailwind's own: 4 is 16px. Heights of 44px and 56px are 11 and 14. */
+  --spacing-*: initial;
+  --spacing-0: 0px;
+  --spacing-px: 1px;
+  --spacing-0_5: 2px;
+  --spacing-0_75: 3px;
+  --spacing-1: 4px;
+  --spacing-1_5: 6px;
+  --spacing-2: 8px;
+  --spacing-2_5: 10px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-11: 44px;
+  --spacing-12: 48px;
+  --spacing-14: 56px;
+  --spacing-16: 64px;
+
+  --breakpoint-*: initial;
+  --breakpoint-tablet: 48rem;
+  --breakpoint-laptop: 64rem;
+}

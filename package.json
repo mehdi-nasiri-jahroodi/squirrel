@@ -22,13 +22,14 @@
     "verify:lint": "bun lint",
     "verify:format": "bun fmt --check",
     "verify:size": "bun scripts/check-file-size.ts",
+    "verify:styles": "bun scripts/check-styles.ts",
     "verify:types": "turbo run typecheck",
     "verify:tests": "turbo run test",
     "verify:migrations": "bun run --cwd apps/api db:check",
     "verify:packages": "bun audit --audit-level=high",
     "verify:e2e": "turbo run test:e2e",
     "verify:tasks": "turbo run typecheck test build",
-    "verify": "bun run verify:lint && bun run verify:format && bun run verify:size && bun run verify:migrations && bun run verify:tasks"
+    "verify": "bun run verify:lint && bun run verify:format && bun run verify:size && bun run verify:styles && bun run verify:migrations && bun run verify:tasks"
   },
   "overrides": {
     "ws": "8.23.2"
