@@ -27,6 +27,10 @@ const memberNameSchema = nameSchema(MAX_MEMBER_NAME_LENGTH);
 export const newMemberSchema = z.object({ displayName: memberNameSchema, type: memberTypeSchema });
 export type NewMember = z.infer<typeof newMemberSchema>;
 
+// Someone added later. The app makes the ID, so a second try after a lost answer adds nobody twice.
+export const memberToAddSchema = newMemberSchema.extend({ id: z.uuid() });
+export type MemberToAdd = z.infer<typeof memberToAddSchema>;
+
 export const newHouseholdSchema = z.object({
   // Made by the app. Two taps, or a second try after a lost answer, then save one home.
   id: z.uuid(),

@@ -1,7 +1,7 @@
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, gt, isNull } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import type { Db } from "../../db/client";
-import { category, household, member, user } from "../../db/schema";
+import { category, household, invite, member, user } from "../../db/schema";
 
 type NewRows = {
   household: typeof household.$inferInsert;
@@ -37,8 +37,19 @@ export async function findHousehold(db: Db, householdId: string) {
         type: member.type,
         role: member.role,
         userId: member.userId,
+        // Empty without an open invite.
+        invitedUntil: invite.expiresAt,
       })
       .from(member)
+      .leftJoin(
+        invite,
+        and(
+          eq(invite.householdId, member.householdId),
+          eq(invite.memberId, member.id),
+          isNull(invite.usedAt),
+          gt(invite.expiresAt, new Date()),
+        ),
+      )
       .where(and(eq(member.householdId, householdId), isNull(member.archivedAt)))
       .orderBy(asc(member.createdAt)),
     db

@@ -18,7 +18,13 @@ export const NEW_HOME: Omit<NewHousehold, "id"> = {
   ],
 };
 
-type RequestOptions = { method?: string; body?: object; cookie?: string; origin?: string };
+type RequestOptions = {
+  method?: string;
+  body?: object;
+  cookie?: string;
+  origin?: string;
+  changes?: Partial<Bindings>;
+};
 type GoogleOptions = { answer?: string; cookie?: string; changes?: Partial<Bindings> };
 
 export const readCookies = (response: Response) =>
@@ -43,14 +49,18 @@ export function createSignInClient(database: D1Database) {
   // Every kind of request that changes something.
   function post(
     path: string,
-    { method = "POST", body = {}, cookie = "", origin }: RequestOptions = {},
+    { method = "POST", body = {}, cookie = "", origin, changes }: RequestOptions = {},
   ) {
     const headers = {
       "Content-Type": "application/json",
       Origin: origin ?? TEST_SETTINGS.APP_URL,
       Cookie: cookie,
     };
-    return createApp().request(path, { method, headers, body: JSON.stringify(body) }, bindings);
+    return createApp().request(
+      path,
+      { method, headers, body: JSON.stringify(body) },
+      { ...bindings, ...changes },
+    );
   }
 
   const get = (path: string, cookie = "") =>

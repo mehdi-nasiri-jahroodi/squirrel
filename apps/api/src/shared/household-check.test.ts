@@ -211,7 +211,7 @@ async function addHousehold(name: string) {
 }
 
 test("deleting a login keeps the member without it", async () => {
-  const { db, userId, memberId, householdId } = await addHousehold("sam");
+  const { db, userId, memberId, householdId } = await addHousehold("lou");
 
   await db.delete(user).where(eq(user.id, userId));
 

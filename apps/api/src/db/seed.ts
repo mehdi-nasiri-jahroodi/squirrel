@@ -5,6 +5,8 @@ import { account, category, household, member, user } from "./schema";
 // Invented data for local use and tests. Two households, so a test can try to reach the other one.
 export const ALEX = { userId: "user-alex", memberId: "member-alex", householdId: "home-alex" };
 export const ROBIN = { userId: "user-robin", memberId: "member-robin", householdId: "home-robin" };
+// An adult in the home of Alex, without a login.
+export const SAM = { memberId: "member-sam" };
 // Signed in, but without a household yet.
 export const NOOR = { userId: "user-noor" };
 
@@ -56,6 +58,8 @@ export function buildSampleData(db: Db) {
         type: "adult",
         role: "owner",
       },
+      // Can be invited.
+      { id: SAM.memberId, householdId: ALEX.householdId, displayName: "Sam", type: "adult" },
       { householdId: ALEX.householdId, displayName: "Mika", type: "child" },
       { householdId: ALEX.householdId, displayName: "Biscuit", type: "pet" },
       {

@@ -551,7 +551,7 @@ erDiagram
     household ||--o{ savings_target : "has"
     household ||--o{ exchange_rate : "has"
 
-    member ||--o{ invite : "is invited by"
+    member ||--o| invite : "is invited by"
     member ||--o{ expense : "paid_by"
     member |o--o{ expense : "for_whom"
     member |o--o{ expense : "created_by"
@@ -647,7 +647,7 @@ Each household has at most one rate for each pair of currencies.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | household_id | → household | Household being joined |
-| member_id | → member | Member the new login will be attached to |
+| member_id | → member | Member the new login will be attached to. Unique together with household_id, so a new invite replaces the one before |
 | token_hash | text, unique | Hash of the secret in the link; the secret itself is not stored |
 | expires_at | time | 7 days after creation |
 | used_at | time, optional | Set on acceptance, so the link works once |
@@ -1001,7 +1001,7 @@ Translations live in the repo as one JSON file per language, shared by web and m
 - **Library:** i18next, which works in React and React Native.
 - **Location:** `packages/i18n/locales/`. If a file grows too large, split each language by area, such as `expenses` and `settings`.
 - **Keys:** `page.component.element`, such as `sign_in.form.title` (owner, 2027-01-01). The rules are in `docs/coding-standards.md`, section "Text keys".
-- **API errors:** the API returns codes such as `invite_expired`, never sentences. The app translates them.
+- **API errors:** the API returns codes such as `invite_ended`, never sentences. The app translates them.
 - **Checks:** a missing key fails the type check or CI.
 - **Right to left:** the MVP is in English, but every component is built so that a language such as Persian needs only its translations and the direction setting. The rules are in “Right to left” in [phase-02.md](phases/phase-02.md).
 

@@ -13,11 +13,14 @@ export {
   MAX_MEMBER_NAME_LENGTH,
   MAX_MEMBERS,
   MAX_OWNED_HOUSEHOLDS,
+  memberToAddSchema,
   newHouseholdSchema,
   newMemberSchema,
+  type MemberToAdd,
   type NewHousehold,
   type NewMember,
 } from "./household";
+export { inviteSecretSchema, newInviteSchema, type NewInvite } from "./invite";
 export { memberRoleSchema, memberTypeSchema, type MemberRole, type MemberType } from "./member";
 export {
   CURRENCY_DECIMALS,

@@ -171,7 +171,7 @@ The full rules are in `docs/coding-standards.md`. The most important ones:
 - Never change a limit, switch off a check or weaken a test to make `bun run verify` pass.
 - Strict TypeScript. No `any`, and no type assertion without a comment saying why it is safe.
 - Validate every API input with Zod.
-- The API returns error codes such as `invite_expired`, never sentences. The app translates them. Every failure uses the one shared shape with `code` and `requestId`.
+- The API returns error codes such as `invite_ended`, never sentences. The app translates them. Every failure uses the one shared shape with `code` and `requestId`.
 - Log only IDs, route patterns, status and duration. Never log amounts, notes, names, emails, IP addresses, tokens or request contents.
 - No interface text in components; use translation keys in the form `page.component.element`, such as `sign_in.form.title`.
 - Every layout must also work right to left. Use start and end classes such as `ms-*` and `pe-*`, never left and right ones. The rules are in `docs/phases/phase-02.md`, section "Right to left".

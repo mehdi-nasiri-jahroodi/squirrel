@@ -4,12 +4,14 @@ The words Squirrel uses for people, money and time. Code, docs and screens use t
 
 ## People and categories
 
-| Word          | In code     | Meaning                                                                                                                |
-| ------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------- |
-| **Household** | `household` | The people and pets who share one list of costs. The screen says "home"                                                |
-| **Member**    | `member`    | One adult, child or pet of a household. Not every member has a login                                                   |
-| **Owner**     | `owner`     | The role of the member who set up the household. Other members with a login are `editor`                               |
-| **Category**  | `category`  | What kind of cost something is, such as groceries. A new household starts with 14, named by a key such as `dining_out` |
+| Word          | In code     | Meaning                                                                                                                         |
+| ------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Household** | `household` | The people and pets who share one list of costs. The screen says "home"                                                         |
+| **Member**    | `member`    | One adult, child or pet of a household. Not every member has a login                                                            |
+| **Owner**     | `owner`     | The role of the member who set up the household. Only the owner invites people and removes their access                         |
+| **Editor**    | `editor`    | The role of every other member with a login. Sees and changes everything in the household, but does not invite or remove anyone |
+| **Invite**    | `invite`    | A link with which an adult gets a login in a household. It works once, for seven days                                           |
+| **Category**  | `category`  | What kind of cost something is, such as groceries. A new household starts with 14, named by a key such as `dining_out`          |
 
 ## Minor and major: how amounts are written in code
 
