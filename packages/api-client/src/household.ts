@@ -10,7 +10,7 @@ import {
 import type { InferResponseType } from "hono/client";
 import { api } from "./api";
 import { type Me, meQuery } from "./me";
-import { loadAnswer, shouldRetry } from "./request-error";
+import { loadAnswer, retryOnce } from "./request-error";
 
 const oneHousehold = api.households[":householdId"];
 
@@ -35,10 +35,8 @@ const addHome = (me: Me, { id, name, members }: Household): Me => ({
 export const createHouseholdMutation = (queryClient: QueryClient) =>
   mutationOptions({
     mutationFn: (household: NewHousehold) => loadAnswer(api.households.$post({ json: household })),
-    // If only the answer was lost, asking again with the same ID finds the saved home. Only once
-    // and at once, so a person without a connection does not wait for the message.
-    retry: (failures, error) => failures < 1 && shouldRetry(failures, error),
-    retryDelay: 0,
+    // With the same ID, a second request finds the saved home.
+    ...retryOnce,
     onSuccess: async (household) => {
       // An answer that is still on its way may not know the home yet.
       await queryClient.cancelQueries({ queryKey: meQuery.queryKey });

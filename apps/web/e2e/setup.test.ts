@@ -89,6 +89,8 @@ test("setting up a home works with only the keyboard", async () => {
   await page.keyboard.type("Euro");
   await page.keyboard.press("Enter");
   await page.getByRole("listbox").waitFor({ state: "detached" });
+  // The list gives the focus back a moment after it is gone.
+  await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "combobox");
 
   // Over the time zone and the own name.
   for (let count = 0; count < 3; count += 1) await page.keyboard.press("Tab");

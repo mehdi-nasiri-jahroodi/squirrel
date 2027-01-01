@@ -3,7 +3,12 @@ import { useTranslation } from "@squirrel/i18n";
 import { Button } from "@squirrel/ui";
 import { useFailureToast } from "./use-failure-toast";
 
-export function SignOutButton() {
+type SignOutButtonProps = {
+  // "Sign out" if left out.
+  label?: string;
+};
+
+export function SignOutButton({ label }: SignOutButtonProps) {
   const { t } = useTranslation();
   const { mutate: signOut, isPending } = useSignOut();
   const sayWhatFailed = useFailureToast();
@@ -15,7 +20,7 @@ export function SignOutButton() {
       isLoading={isPending}
       onClick={() => signOut(undefined, { onError: sayWhatFailed })}
     >
-      {t("common.sign_out.action")}
+      {label ?? t("common.sign_out.action")}
     </Button>
   );
 }

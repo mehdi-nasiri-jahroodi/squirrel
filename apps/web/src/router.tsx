@@ -7,6 +7,8 @@ import {
   Outlet,
 } from "@tanstack/react-router";
 import { HomePage } from "./features/home/home-page";
+import { InvitePage } from "./features/invite/invite-page";
+import { readWaitingInvite } from "./features/invite/waiting-invite";
 import { PeoplePage } from "./features/people/people-page";
 import { SetupPage } from "./features/setup/setup-page";
 import { RegisterPage } from "./features/sign-in/register-page";
@@ -27,10 +29,13 @@ function SignedInOnly() {
   return me ? <Outlet key={me.id} /> : <Navigate to="/sign-in" replace />;
 }
 
-// Shows nothing itself. It leads to a home, or to creating the first one.
+// Shows nothing itself. It leads to an invite that waits for this sign-in, to a home, or to creating
+// the first one.
 function Start() {
   const { data: me } = useMe();
   if (!me) return null;
+  const secret = readWaitingInvite();
+  if (secret) return <Navigate to="/invite" hash={secret} replace />;
   const home = chooseHome(me);
   if (!home) return <Navigate to="/setup" replace />;
   return <Navigate to="/homes/$householdId" params={{ householdId: home.id }} replace />;
@@ -60,6 +65,12 @@ const oneHomePages = createRoute({
   component: OneHome,
 });
 
+// For everyone, signed in or not.
+const inviteRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/invite",
+  component: InvitePage,
+});
 const signInRoute = createRoute({
   getParentRoute: () => signedOutPages,
   path: "/sign-in",
@@ -96,6 +107,7 @@ const peopleRoute = createRoute({
 
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
+    inviteRoute,
     signedOutPages.addChildren([signInRoute, registerRoute]),
     signedInPages.addChildren([
       startRoute,

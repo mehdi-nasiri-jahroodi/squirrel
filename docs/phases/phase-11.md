@@ -12,4 +12,6 @@ Household and personal settings are completed, including month start day, the us
 
 **Design:** Settings, Categories and the phone's "More" screen are drawn in `docs/design/README.md`, "Later drawings".
 
+**From Phase 4:** renaming and removing people, leaving a home, and renaming or deleting one do not exist yet. Settings are the place for them.
+
 **Details:** to be written after Phase 10 is complete, based on the code that exists then and what was learned. Follow the format of `phase-01.md`, and let the owner approve it before building starts.

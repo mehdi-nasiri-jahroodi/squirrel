@@ -8,7 +8,7 @@ import { checkOnSave, useAppForm } from "../../shared/form/use-app-form";
 import { signInFormSchema } from "./form-schemas";
 import { SignInLayout } from "./sign-in-layout";
 import { useGoogleProblem } from "./use-google-problem";
-import { useSignInErrorText } from "./use-sign-in-error-text";
+import { useSignInErrorText } from "../../shared/use-sign-in-error-text";
 
 export function SignInPage() {
   const { t } = useTranslation();

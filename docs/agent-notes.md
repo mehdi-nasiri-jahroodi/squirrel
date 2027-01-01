@@ -1,6 +1,6 @@
 # Notes for the next session
 
-**Last step (2027-01-01):** Phase 3, step 6, in progress: passwords are hashed in a Durable Object, and the trial on the public address passed. Next: measure a Google sign-in. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
+**Last step (2027-01-01):** Phase 4, step 5: the page for an invited person. Next: step 6 with the owner, a real invite between two phones and the computing times. Still open from Phase 3: measure a Google sign-in. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
 
 Things an agent needs to know that fit in no other document. The rule is in `AGENTS.md`, section "Keep the docs up to date". Correct or delete a note that is no longer true.
 
@@ -23,6 +23,7 @@ Things an agent needs to know that fit in no other document. The rule is in `AGE
 - **Browser tests of the real app (2027-01-01):** `openApp` opens `http://localhost` without a port and lets Chromium map it to the test server, because the API accepts changes only from `APP_URL`. All tests of one file share two limits a minute: 10 requests to `/api/auth`, and 30 others without a sign-in, such as `/api/me` on every page load. Invent answers where the real one does not matter, or start another file, which gets its own server.
 - **When the person or the home changes (2027-01-01):** another tab can sign in someone else while a form is open. `router.tsx` gives each `Outlet` the ID of the person or the home as a key, so the page starts again.
 - **Leaving a page from a sheet (2027-01-01):** only navigate, and do not close the sheet as well. An open sheet has its own entry in the history, so both together would take two steps at once. The new page removes the sheet.
+- **Reading the address while leaving a page (2027-01-01):** `useLocation` already gives the new address while the old page is still shown. A page that reads the part after `#` must also check the path, as `invite-page.tsx` does.
 - **Backups (2027-01-01):** one `wrangler d1 export` writes rows before the tables they refer to, so it cannot be restored once there are people. `db:backup` therefore exports tables and rows separately. Backups from before this change may need their tables moved to the top. An export blocks the live database for a moment.
 - **Computing time of one request (2027-01-01):** `wrangler tail squirrel --format json` shows `cpuTime` and `outcome`; the login of `cf` has no access to logs. It needs several seconds to connect. Its output holds IP addresses, so keep only the times. Wrangler needs the owner's yes for this.
 - **Our own Durable Object (2027-01-01):** it is reached through `ctx.exports` in `index.ts`, as Cloudflare advises, and not through a binding. Tests that call the app directly get a stand-in from `buildBindings`. Its `jurisdiction("eu")` works only on Cloudflare; the local server answers with an error. So `auth.ts` uses it only with an https `APP_URL`, and only the live app can prove it, as it did on 2027-01-01.

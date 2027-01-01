@@ -15,5 +15,6 @@ The first really useful version: adding an expense takes a few taps, and the mon
 - The navigation shows which home is open and opens the list of homes: in `TopBar` on the web, above the page title on a phone. The list is `HomeSwitcher`.
 - With more than one home, the form for a new expense names the home, so nothing is entered in the wrong one.
 - Pages go below `/homes/$householdId`.
+- "People" is opened from the list on "Our home", which this phase replaces. The navigation needs a way to it.
 
 **Details:** to be written after Phase 4 is complete, based on the code that exists then and what was learned. Follow the format of `phase-01.md`, and let the owner approve it before building starts.

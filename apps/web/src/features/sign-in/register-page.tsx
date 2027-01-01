@@ -8,7 +8,7 @@ import { AppLink } from "../../shared/app-link";
 import { checkOnSave, useAppForm } from "../../shared/form/use-app-form";
 import { registerFormSchema } from "./form-schemas";
 import { SignInLayout } from "./sign-in-layout";
-import { useSignInErrorText } from "./use-sign-in-error-text";
+import { useSignInErrorText } from "../../shared/use-sign-in-error-text";
 
 const isEmailTaken = (cause: unknown) =>
   cause instanceof RequestError && cause.code === "email_taken";
