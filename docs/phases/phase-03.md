@@ -7,7 +7,8 @@
 Last updated: 2027-01-01.
 
 - **Done:** step 1, tables and household check. Step 2, sign-in in the API, online since 2027-01-01; signing in with Google works on the laptop and on the public address. Step 3, household setup in the API and `packages/api-client`. Step 4, the sign-in and register pages. Step 5, the setup and home pages.
-- **Next step:** step 6, live.
+- **Step 6, in progress:** the password trial is done and its numbers are under "The password trial". `system_checks` is removed in the code; the table goes with the next deploy.
+- **Remains:** the owner's decision about passwords, the computing time of a Google sign-in, a new backup after the deploy, and the four screens on a real phone.
 - **Moved:** `HealthPage` and `useHealth` are already gone since step 4.
 
 **Goal:** a person registers with Google or with email and password, sets up their home once, and from then on every request can see and change only that home.
@@ -114,7 +115,26 @@ The free plan allows 10 ms of computing time for each request, with some toleran
 - **When Cloudflare stops a request,** it answers 503 with its own text and not in our error shape. The API client turns every such answer into `service_busy`: "Signing in is busy right now. Try again in a minute, or use Google." What was typed stays.
 - **Stopped while registering,** either the login exists and signing in works, or only the person was saved. `deleteUnfinishedUsers` removes such a person when someone tries again after a minute, with a password or with Google.
 - **Measure in step 6,** on the public address with invented logins that are deleted afterwards: 5 registrations and 20 sign-ins, one every 10 seconds, then 20 sign-ins, one every 60 seconds. Write the computing time and the number of failures here.
-- **Then the owner decides:**
+
+**Result on 2027-01-01,** one caller, from one place:
+
+| Request | Sent | Failed | Computing time in ms: lowest, median, highest |
+| --- | --- | --- | --- |
+| Register | 5 | 0 | 74, 80, 101 |
+| Sign in, one every 10 seconds | 20 | 0 | 68, 89, 95 |
+| Sign in, one every 60 seconds | 20 | 17 | 80, 95, 97 for the 3 that worked |
+| `GET /api/me` without a home | 5 | 0 | 3, 5, 5 |
+| `GET /api/me` with a home | 20 | 0 | 3, 4, 7 |
+| `POST /api/household` | 5 | 0 | 5, 8, 11 |
+| Sign out | 5 | 0 | 4, 7, 9 |
+
+- **The first 28 password requests worked, then every one was stopped** (error 1102, `exceededCpu`), most of them after exactly 10 ms. Three more registrations about a minute after the trial were stopped too. When it recovers is not known.
+- **Everything else kept working** during that time.
+- `/api/me` stays below 8 ms, so the session needs no query of our own.
+- **Not measured yet:** signing in with Google.
+- **Being tested since then:** the same calculation in a Durable Object, which has its own limit of computing time and is part of the free plan.
+
+**Then the owner decides:**
 
 | Result | Suggestion |
 | --- | --- |
@@ -362,7 +382,7 @@ Google shows the address of the app instead of its name until the brand is verif
 - [x] The back button still closes only the newest overlay, with the router in place.
 - [x] The 11th sign-in request within a minute from one address is refused.
 - [ ] The computing time of signing in, `/api/me` and creating a home is read in Cloudflare and written here.
-- [ ] The compressed size of the live page is written here. Before this phase: about 116 KB JavaScript.
+- [x] The compressed size of the live page is written here: about 237 KB JavaScript and 9 KB CSS on 2027-01-01. Before this phase: about 116 KB JavaScript.
 - [ ] `system_checks` is gone, and a new backup passes the restore check.
 
 ## Changes to other documents
