@@ -115,7 +115,7 @@ The usual limit for normal text is a contrast of 4.5. In light, red text is used
 - `AppFrame` takes a `TopBar` and a `BottomBar` from outside and shows the one that fits the window. Both take the link component of the router as `Link`.
 - An entry of `BottomBar` is a link, or a button that opens a panel, such as "More". It is marked while one of the pages in its panel is open.
 - Below 1024 px, the links of `TopBar` move into a row of their own.
-- `PageHeader` has the only `h1` of a page. Its title can be a button, such as the month name.
+- `PageHeader` has the only `h1` of a page. Its title can be a button, such as the month name. With `titleMenu`, something opens beside it, such as the list of homes.
 - `SplitLayout` has two kinds: `page` for the month, `full_screen` for signing in.
 - The kitchen sink shows the frame in frames of its own, from `/dev/kitchen-sink/page`, because it needs a whole window. That address is for development only too.
 - The form setup is in `apps/web/src/shared/form/`. A form uses `useAppForm` with `validationLogic: checkOnSave` and its Zod schema in `validators.onDynamic`. The example is `apps/web/src/dev/layout/expense-form.tsx`.
@@ -199,6 +199,7 @@ Taken from a review of all screens in `docs/design/`. "Seen in" names one or two
 | `ResponsiveOverlay` | Chooses one of the three above by screen width | Adding and editing |
 | `ConfirmDialog` | Normal, destructive; built from `Dialog` | Cancel invite |
 | `Popover` | Placed beside its button | Calendar on the web |
+| `ResponsivePopover` | `Popover` on the web, `BottomSheet` on a phone | List of homes |
 | `Menu` | List of options under a button | Filters, profile |
 
 ### Lists and data
@@ -206,7 +207,7 @@ Taken from a review of all screens in `docs/design/`. "Seen in" names one or two
 | Component | Variants | Seen in |
 | --- | --- | --- |
 | `ListGroup` | Grouped rows, grouped fields | Expenses, recurring, settings |
-| `ListRow` | Icon, title, help text, value, action or arrow | Same |
+| `ListRow` | Icon, title, help text, value, action, arrow or check | Same |
 | `Table` | Sort, sticky first column, total row, input row | Expenses, report |
 | `SummaryList` | Label and value, with a total | Calculation, "Does it fit?" |
 | `Stat` | Label and large value | Income, fixed, everyday |

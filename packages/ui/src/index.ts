@@ -48,4 +48,5 @@ export { Menu, type MenuOption, type MenuProps } from "./overlays/menu";
 export type { OverlayProps } from "./overlays/overlay-frame";
 export { Popover, type PopoverProps } from "./overlays/popover";
 export { ResponsiveOverlay, type ResponsiveOverlayProps } from "./overlays/responsive-overlay";
+export { ResponsivePopover, type ResponsivePopoverProps } from "./overlays/responsive-popover";
 export { Card, type CardProps } from "./surfaces/card";

@@ -6,8 +6,8 @@
 
 Last updated: 2027-01-01.
 
-- **Done:** step 1, several homes in the API. The app still shows only the first home.
-- **Remains:** steps 2 to 6.
+- **Done:** step 1, several homes in the API. Step 2, switching homes.
+- **Remains:** steps 3 to 6.
 - **Started before Phase 3 was complete,** with the owner's yes. What is open there needs real accounts and a phone, and changes no code here.
 - **Each step is a pull request on top of the one before,** and they are merged in that order.
 
@@ -150,7 +150,8 @@ The role comes from the server and the name from the list. The Google name or em
 - The home used last is remembered on the device, only as an ID. If it is gone, the first home opens.
 - `household_not_found` loads `/api/me` again and leads to `/`. This happens when access was removed.
 - Everything loaded has the home in its query key, so one home never shows data of another.
-- The page gets the home as its `key`. A half-filled form then never moves to another home. This also settles the open note about `WithHomeOnly` in `docs/agent-notes.md`.
+- The page gets the home as its `key`. A half-filled form then never moves to another home.
+- **A second home starts without a name,** so nobody gets two called "Our home". The first one still suggests it.
 
 ### Switching homes
 
@@ -205,7 +206,9 @@ The role comes from the server and the name from the list. The Google name or em
 | `MemberForm` and its schema move from `features/setup` to `apps/web/src/shared` | A second feature uses them |
 | `GoogleButton` and the frame of `SignInLayout` move to `apps/web/src/shared` | Same. The frame takes its panel texts from outside |
 | `ListRow` can be chosen, with a check | Switcher. Shown in the kitchen sink |
-| `TopBar` and `PageHeader` get a place for the switcher | `TopBar` may wait for Phase 5, where it is first used |
+| `PageHeader` can place something beside its title (`titleMenu`) | The list of homes opens from the title of "Our home". The places in `TopBar` and above a page title wait for Phase 5, where they are first used |
+| `ResponsivePopover` in `packages/ui` | The list of homes: beside its button on the web, a sheet on a phone. The calendar of Phase 5 can use it too |
+| `AddRow` in `apps/web/src/shared` | The last row, "Create another home" or "Add a person or pet" |
 | `CopyField` in `packages/ui` | The link with its copy button |
 | `formatDay` in `packages/i18n` | "23 January" |
 | Icon `content_copy` | Copy button |
@@ -264,7 +267,7 @@ On 2027-01-01, in a copy outside the repository:
 
 - [ ] One login owns a home and is editor in another, and sees the right people and categories in each.
 - [x] A test proves for every address that a home of others is refused exactly like one that does not exist.
-- [ ] Two tabs show two homes, and a change in one never reaches the other.
+- [x] Two tabs show two homes, and a change in one never reaches the other.
 - [x] Creating a home twice with the same ID saves it once. The 11th own home is refused.
 - [ ] The homes that existed before the migration still work on the public address.
 
@@ -300,4 +303,4 @@ To be made in the step that builds them, after the owner's yes to this file:
 | `docs/phases/phase-05.md` | The switcher in the navigation, the way to People, and the home's name in the expense form |
 | `docs/phases/phase-06.md` | A waiting entry remembers its home |
 | `docs/phases/phase-11.md` | Renaming and removing people, leaving a home |
-| `docs/agent-notes.md` | Remove the part about `WithHomeOnly` |
+| `docs/agent-notes.md` | The note about a key for each page |

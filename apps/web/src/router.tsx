@@ -12,24 +12,35 @@ import { RegisterPage } from "./features/sign-in/register-page";
 import { SignInPage } from "./features/sign-in/sign-in-page";
 import { AppStart } from "./shared/app-start";
 import { NotFoundPage } from "./shared/not-found-page";
+import { chooseHome, useOpenHome, useRememberHome } from "./shared/open-home";
 
 const rootRoute = createRootRoute({ component: AppStart, notFoundComponent: NotFoundPage });
 
-// They follow the person: after signing in, creating a home or signing out, each leads to the page
-// that fits.
+// These follow the person: after signing in or out, each leads to the page that fits.
 function SignedOutOnly() {
   return useMe().data ? <Navigate to="/" replace /> : <Outlet />;
 }
-function WithoutHomeOnly() {
+function SignedInOnly() {
   const { data: me } = useMe();
-  if (!me) return <Navigate to="/sign-in" replace />;
   // With a key, because what one person typed must not stay for the next one.
-  return me.households.length > 0 ? <Navigate to="/" replace /> : <Outlet key={me.id} />;
+  return me ? <Outlet key={me.id} /> : <Navigate to="/sign-in" replace />;
 }
-function WithHomeOnly() {
+
+// Shows nothing itself. It leads to a home, or to creating the first one.
+function Start() {
   const { data: me } = useMe();
-  if (!me) return <Navigate to="/sign-in" replace />;
-  return me.households.length > 0 ? <Outlet /> : <Navigate to="/setup" replace />;
+  if (!me) return null;
+  const home = chooseHome(me);
+  if (!home) return <Navigate to="/setup" replace />;
+  return <Navigate to="/homes/$householdId" params={{ householdId: home.id }} replace />;
+}
+
+// Everything that belongs to one home. The home is part of the address, so two tabs can show two.
+function OneHome() {
+  const home = useOpenHome();
+  useRememberHome(home?.id);
+  // With a key, because what was typed for one home must not move to another.
+  return home ? <Outlet key={home.id} /> : <Navigate to="/" replace />;
 }
 
 const signedOutPages = createRoute({
@@ -37,15 +48,15 @@ const signedOutPages = createRoute({
   id: "signed-out",
   component: SignedOutOnly,
 });
-const withoutHomePages = createRoute({
+const signedInPages = createRoute({
   getParentRoute: () => rootRoute,
-  id: "without-home",
-  component: WithoutHomeOnly,
+  id: "signed-in",
+  component: SignedInOnly,
 });
-const withHomePages = createRoute({
-  getParentRoute: () => rootRoute,
-  id: "with-home",
-  component: WithHomeOnly,
+const oneHomePages = createRoute({
+  getParentRoute: () => signedInPages,
+  path: "/homes/$householdId",
+  component: OneHome,
 });
 
 const signInRoute = createRoute({
@@ -61,13 +72,18 @@ const registerRoute = createRoute({
   path: "/register",
   component: RegisterPage,
 });
+const startRoute = createRoute({
+  getParentRoute: () => signedInPages,
+  path: "/",
+  component: Start,
+});
 const setupRoute = createRoute({
-  getParentRoute: () => withoutHomePages,
+  getParentRoute: () => signedInPages,
   path: "/setup",
   component: SetupPage,
 });
 const homeRoute = createRoute({
-  getParentRoute: () => withHomePages,
+  getParentRoute: () => oneHomePages,
   path: "/",
   component: HomePage,
 });
@@ -75,8 +91,7 @@ const homeRoute = createRoute({
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
     signedOutPages.addChildren([signInRoute, registerRoute]),
-    withoutHomePages.addChildren([setupRoute]),
-    withHomePages.addChildren([homeRoute]),
+    signedInPages.addChildren([startRoute, setupRoute, oneHomePages.addChildren([homeRoute])]),
   ]),
 });
 

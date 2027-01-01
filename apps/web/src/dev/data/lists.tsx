@@ -13,6 +13,7 @@ import { euros } from "../sample-data";
 
 export function Lists() {
   const [opened, setOpened] = useState("nothing");
+  const [home, setHome] = useState("Our home");
 
   return (
     <div className="grid gap-4">
@@ -44,6 +45,19 @@ export function Lists() {
         <ListRow icon="add" title="Add one" isCommand onClick={() => setOpened("A new one")} />
       </ListGroup>
       <output>Opened: {opened}</output>
+      <p className="text-sm text-text-muted">Rows to choose one of</p>
+      <ListGroup>
+        {["Our home", "Beach house"].map((name) => (
+          <ListRow
+            key={name}
+            leading={<Avatar name={name} />}
+            title={name}
+            help="Owner, 3 people"
+            isChosen={name === home}
+            onClick={() => setHome(name)}
+          />
+        ))}
+      </ListGroup>
       <p className="text-sm text-text-muted">
         Rows that only show something; just “Invite” can be clicked
       </p>
