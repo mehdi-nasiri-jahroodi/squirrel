@@ -1,5 +1,5 @@
 ---
-description: Independent read-only review of a completed implementation phase against the project plan. Use only when the user explicitly asks for a review or runs /review-phase. Never launch it on your own initiative.
+description: Independent read-only review of a completed implementation phase against the project plan. Use only when the user explicitly asks for a review, runs /review-phase, or started the phase with /implement-phase. Never launch it on your own initiative.
 mode: subagent
 permission:
   edit: deny
