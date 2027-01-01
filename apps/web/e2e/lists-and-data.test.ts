@@ -25,7 +25,7 @@ test("the rows of a list share their corners", async () => {
   const page = getPage();
   const first = page.getByRole("button", { name: /^Supermarket/ });
   const middle = page.getByRole("button", { name: /^Returned shoes/ });
-  const last = page.getByRole("button", { name: /^Rent/ });
+  const last = page.getByRole("button", { name: "Add one" });
   expect(await readCorners(first)).toEqual(FIRST);
   expect(await readCorners(middle)).toEqual(MIDDLE);
   expect(await readCorners(last)).toEqual(LAST);

@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import type { Page } from "playwright";
 import { openApp } from "./open-app.ts";
+import { signedInAs } from "./signed-in-as.ts";
 import { button, field, fillRegister, hasFocus, PASSWORD } from "./sign-in-page.ts";
 
 // Whole visits with the real API. All of them count as one caller, with 10 requests a minute to
@@ -18,9 +19,6 @@ async function open(path: string) {
   return page;
 }
 
-const signedInAs = (name: string) =>
-  JSON.stringify({ id: name.toLowerCase(), name: `${name} Example`, household: null });
-
 test("a person registers, stays signed in, signs out, and signs in again", async () => {
   const page = await open("/");
   expect(await readPath(page)).toBe("/sign-in");
@@ -28,23 +26,23 @@ test("a person registers, stays signed in, signs out, and signs in again", async
   await fillRegister(page, "alex@example.com");
   await button(page, "Create account").click();
 
-  await page.getByRole("heading", { name: "Alex Example" }).waitFor();
-  expect(await readPath(page)).toBe("/");
+  await page.getByRole("heading", { name: "Set up your home" }).waitFor();
+  expect(await readPath(page)).toBe("/setup");
   await page.goto("/register");
-  await page.getByRole("heading", { name: "Alex Example" }).waitFor();
-  expect(await readPath(page)).toBe("/");
+  await page.getByRole("heading", { name: "Set up your home" }).waitFor();
+  expect(await readPath(page)).toBe("/setup");
 
   await button(page, "Sign out").click();
   await button(page, "Sign in").waitFor();
   await page.goBack();
   await button(page, "Sign in").waitFor();
-  expect(await page.getByText("Alex Example").count()).toBe(0);
+  expect(await page.getByText("Set up your home").count()).toBe(0);
 
   await open("/");
   await field(page, "Email").fill("alex@example.com");
   await field(page, "Password").fill(PASSWORD);
   await page.keyboard.press("Enter");
-  await page.getByRole("heading", { name: "Alex Example" }).waitFor();
+  await page.getByRole("heading", { name: "Set up your home" }).waitFor();
 }, 30_000);
 
 test("registering works with only the keyboard", async () => {
@@ -60,7 +58,7 @@ test("registering works with only the keyboard", async () => {
   await page.keyboard.type(PASSWORD);
   await page.keyboard.press("Enter");
 
-  await page.getByRole("heading", { name: "Kim Example" }).waitFor();
+  await page.getByRole("heading", { name: "Set up your home" }).waitFor();
 }, 30_000);
 
 test("coming back to the window asks again who is signed in, and keeps what was typed", async () => {
@@ -131,11 +129,11 @@ test("a tab notices when another tab signed in someone else", async () => {
   let person = signedInAs("Alex");
   await page.route("**/api/me", (route) => route.fulfill({ body: person }));
   await page.goto("/");
-  await page.getByRole("heading", { name: "Alex Example" }).waitFor();
+  await page.getByRole("heading", { name: "Home of Alex" }).waitFor();
 
   person = signedInAs("Robin");
   await comeBack(page);
-  await page.getByRole("heading", { name: "Robin Example" }).waitFor();
+  await page.getByRole("heading", { name: "Home of Robin" }).waitFor();
 }, 30_000);
 
 test("a sign-out that fails is said, and the person stays signed in", async () => {
@@ -146,7 +144,7 @@ test("a sign-out that fails is said, and the person stays signed in", async () =
   await button(page, "Sign out").click();
 
   await page.getByRole("listitem").filter({ hasText: "Something went wrong." }).waitFor();
-  await page.getByRole("heading", { name: "Alex Example" }).waitFor();
+  await page.getByRole("heading", { name: "Home of Alex" }).waitFor();
 }, 30_000);
 
 test("after being led to another page, the back button goes where the person came from", async () => {
@@ -160,7 +158,7 @@ test("after being led to another page, the back button goes where the person cam
   await page.route("**/api/me", (route) => route.fulfill({ body: signedInAs("Alex") }));
   await page.goto("/nowhere");
   await page.goto("/sign-in");
-  await page.getByRole("heading", { name: "Alex Example" }).waitFor();
+  await page.getByRole("heading", { name: "Home of Alex" }).waitFor();
   await page.goBack();
   await page.getByRole("heading", { name: "Page not found" }).waitFor();
 }, 30_000);

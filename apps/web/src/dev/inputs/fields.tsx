@@ -1,3 +1,4 @@
+import { listTimeZones } from "@squirrel/i18n";
 import { AmountInput, PickerField, SearchField, Select, TextField } from "@squirrel/ui";
 import { useState } from "react";
 import { MEMBERS, type Member } from "../sample-data";
@@ -79,6 +80,7 @@ export function SearchFields() {
 }
 
 export function Selects() {
+  const [timeZone, setTimeZone] = useState("Europe/Berlin");
   const [member, setMember] = useState<Member>("alex");
   const [owner, setOwner] = useState<Member | "">("");
 
@@ -92,6 +94,12 @@ export function Selects() {
         onChange={setOwner}
         options={MEMBERS}
         error={owner ? undefined : "Choose a person"}
+      />
+      <Select
+        label="Time zone"
+        value={timeZone}
+        onChange={setTimeZone}
+        options={listTimeZones("en", "Europe/Berlin")}
       />
       <Select label="Not now" isDisabled value="sam" onChange={() => {}} options={MEMBERS} />
     </div>

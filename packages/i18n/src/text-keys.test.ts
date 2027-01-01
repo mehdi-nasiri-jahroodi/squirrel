@@ -4,7 +4,7 @@ import en from "../locales/en.json";
 // The format is in docs/coding-standards.md, section "Text keys".
 const ELEMENTS = ["title", "text", "label", "help", "action", "error"];
 // Here the second part is a code, so there is no third one.
-const CODE_LISTS = ["error", "form"];
+const CODE_LISTS = ["category", "error", "form", "member_type"];
 // i18next adds one of these for texts with a number, such as text_one and text_other.
 const PLURAL = /_(zero|one|two|few|many|other)$/;
 

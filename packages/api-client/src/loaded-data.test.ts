@@ -16,7 +16,7 @@ const LOGIN = { name: "Robin", email: "robin@example.com", password: "invented-p
 
 let queryClient: QueryClient;
 let request: Mock<typeof fetch>;
-let answers: (() => Response)[];
+let answers: (() => Response | Promise<Response>)[];
 
 beforeEach(() => {
   queryClient = createQueryClient();
@@ -77,18 +77,61 @@ test("after signing in, an open page loads the new person", async () => {
   stop();
 });
 
-test("setting up a home loads the person again, also when the answer was lost", async () => {
-  const household = {
-    name: "Our home",
-    displayCurrency: "EUR" as const,
-    timeZone: "Europe/Berlin",
-    displayName: "Alex",
-    otherMembers: [],
-  };
+const NEW_HOME = {
+  name: "Our home",
+  displayCurrency: "EUR" as const,
+  timeZone: "Europe/Berlin",
+  displayName: "Alex",
+  otherMembers: [],
+};
+const HOME = { ...NEW_HOME, id: "home", members: [], categories: [] };
 
-  await run(createHouseholdMutation(queryClient), household).catch(() => {});
+test("a new home is known at once, without another request", async () => {
+  answers = [() => Response.json(HOME, { status: 201 })];
 
-  expect(queryClient.getQueryState(meQuery.queryKey)?.isInvalidated).toBe(true);
+  await run(createHouseholdMutation(queryClient), NEW_HOME);
+
+  expect(queryClient.getQueryData(meQuery.queryKey)).toMatchObject({ household: { id: "home" } });
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+  { failure: "the answer was lost", answer: () => Response.error() },
+  { failure: "the home exists already", answer: refuse("household_exists", 409) },
+])("when $failure, the home is known before the failure is", async ({ answer }) => {
+  answers = [answer, () => Response.json({ ...ALEX, household: HOME })];
+
+  const known = await run(createHouseholdMutation(queryClient), NEW_HOME).catch(() =>
+    queryClient.getQueryData(meQuery.queryKey),
+  );
+
+  expect(known).toMatchObject({ household: { id: "home" } });
+});
+
+test.each([
+  { result: "is saved", answer: () => Response.json(HOME, { status: 201 }) },
+  { result: "is saved but the answer gets lost", answer: () => Response.error() },
+])("when a home $result, a late answer from before does not hide it", async ({ answer }) => {
+  const late = Promise.withResolvers<Response>();
+  answers = [() => late.promise, answer, () => Response.json({ ...ALEX, household: HOME })];
+  const before = queryClient.query({ ...meQuery, staleTime: 0 }).catch(() => {});
+
+  const saving = run(createHouseholdMutation(queryClient), NEW_HOME).catch(() => {});
+  // Long enough for the save, which must not wait for the late answer.
+  await Bun.sleep(20);
+  late.resolve(Response.json(ALEX));
+  await Promise.all([before, saving]);
+
+  expect(queryClient.getQueryData(meQuery.queryKey)).toMatchObject({ household: { id: "home" } });
+});
+
+test("without a connection, creating a home fails after asking once more", async () => {
+  const failure = await run(createHouseholdMutation(queryClient), NEW_HOME).catch(
+    (cause: RequestError) => cause,
+  );
+
+  expect(failure).toMatchObject({ code: "no_connection" });
+  expect(request).toHaveBeenCalledTimes(2);
 });
 
 test("someone who is not signed in is asked only once, and that is no failure", async () => {

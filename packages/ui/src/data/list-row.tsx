@@ -17,10 +17,16 @@ type ListRowBasics = {
 
 export type ListRowProps = ListRowBasics &
   (
-    | { onClick?: never; hasArrow?: never; action?: ReactNode }
+    | { onClick?: never; hasArrow?: never; isCommand?: never; action?: ReactNode }
     // The whole row is one button, so it cannot hold a second one. The types cannot check this
     // for leading, value and badge.
-    | { onClick: () => void; hasArrow?: boolean; action?: never }
+    | {
+        onClick: () => void;
+        hasArrow?: boolean;
+        // Does something instead of opening its content, such as "Add a person".
+        isCommand?: boolean;
+        action?: never;
+      }
   );
 
 function RowEnd({
@@ -51,9 +57,10 @@ export function ListRow({
   action,
   onClick,
   hasArrow = false,
+  isCommand = false,
 }: ListRowProps) {
-  const look =
-    "joined-corners flex min-h-16 w-full items-center gap-3.5 bg-surface text-text px-4 py-2.5 text-start";
+  const color = isCommand ? "text-brand-text" : "text-text";
+  const look = `joined-corners flex min-h-16 w-full items-center gap-3.5 bg-surface px-4 py-2.5 text-start ${color}`;
   const content = (
     <>
       {leading ?? (icon && <Icon name={icon} />)}

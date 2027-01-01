@@ -1,4 +1,20 @@
 {
+  "category": {
+    "car": "Car",
+    "childcare": "Childcare",
+    "dining_out": "Dining out",
+    "gifts": "Gifts",
+    "groceries": "Groceries",
+    "health": "Health",
+    "insurance": "Insurance",
+    "other": "Other",
+    "pets": "Pets",
+    "rent": "Rent",
+    "shopping": "Shopping",
+    "subscriptions": "Subscriptions",
+    "transport": "Transport",
+    "utilities": "Utilities"
+  },
   "common": {
     "app": {
       "error": "Squirrel could not be loaded. Check your connection, or try again in a minute."
@@ -22,6 +38,9 @@
     },
     "sign_in": {
       "error": "Signing in is busy right now. Try again in a minute, or use Google."
+    },
+    "sign_out": {
+      "action": "Sign out"
     }
   },
   "error": {
@@ -52,15 +71,23 @@
     "too_many_decimals": "Too many digits after the decimal point."
   },
   "home": {
-    "page": {
-      "title": "Home"
+    "categories": {
+      "title": "Categories"
     },
-    "setup": {
-      "text": "You are signed in. Setting up your home comes soon."
+    "members": {
+      "title": "Who is in it"
     },
-    "sign_out": {
-      "action": "Sign out"
+    "owner": {
+      "label": "Owner"
+    },
+    "soon": {
+      "text": "Adding expenses comes soon."
     }
+  },
+  "member_type": {
+    "adult": "Adult",
+    "child": "Child",
+    "pet": "Pet"
   },
   "not_found": {
     "page": {
@@ -88,6 +115,57 @@
     "sign_in": {
       "action": "Sign in",
       "text": "Already have an account?"
+    }
+  },
+  "setup": {
+    "add_member": {
+      "action": "Add a person or pet",
+      "title": "Add a person or pet"
+    },
+    "currency": {
+      "help": "The currency cannot be changed after the first entry.",
+      "label": "Currency",
+      "text": "Choose a currency"
+    },
+    "form": {
+      "action": "Create home"
+    },
+    "home": {
+      "title": "Home"
+    },
+    "home_name": {
+      "label": "Name",
+      "text": "Our home"
+    },
+    "me": {
+      "help": "You, owner",
+      "title": "Your name"
+    },
+    "member": {
+      "action": "Add",
+      "label": "Name"
+    },
+    "member_type": {
+      "label": "Who is it?"
+    },
+    "members": {
+      "help": "You can invite adults to sign in later.",
+      "title": "Who is in it?"
+    },
+    "my_name": {
+      "action": "Done"
+    },
+    "page": {
+      "title": "Set up your home"
+    },
+    "remove_member": {
+      "action": "Remove {{name}}"
+    },
+    "sign_out": {
+      "text": "Wrong account?"
+    },
+    "time_zone": {
+      "label": "Time zone"
     }
   },
   "sign_in": {

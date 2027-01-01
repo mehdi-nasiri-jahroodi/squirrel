@@ -112,7 +112,7 @@ Phases 0 to 11 are the MVP. Phases 12 to 18 come later, in an order that can cha
 ### Phase 3: Sign-in and household
 
 - Add Better Auth with Google, and email with password as a trial. Everyone with the link can register. App tables reference the internal user ID, never the Google ID or email, so a new sign-in method changes no app table.
-- After a first sign-in without an invite, show household setup: name, currency, time zone and members. No currency is chosen in advance, because it cannot be changed after the first entry. Add the starting categories.
+- After a first sign-in without an invite, show household setup: name, currency, time zone and members. The currency is suggested from the time zone of the device and can be changed there. It stays empty for a place whose currency we do not support. Add the starting categories.
 - Add the household check to every API route, including every category, member and rule ID sent by the app.
 
 **Done when:** you can sign in, and tests prove one household can neither read another’s data nor attach its categories or members.
@@ -446,6 +446,7 @@ Everything people can edit has a `version` number. It stops one person from over
 | The owner, while others have a login | Same, after choosing another person as owner |
 | The last person with a login | The whole household is deleted with everything in it, after a clear warning and an offer to export first |
 
+- **Only the owner can delete the household.** An editor can delete only their own account. The API checks the role, not just the screen. Decided by the owner on 2027-01-01.
 - **The name in the household** is the only personal detail left. The person can have it replaced by “Former member” while deleting.
 - **Deletion is final** and asks for confirmation. Here rows are really removed, not hidden.
 - **Backups** still contain the data until they expire. The privacy policy says for how long.

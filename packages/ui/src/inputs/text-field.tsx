@@ -4,7 +4,7 @@ import { IconButton } from "../actions/icon-button";
 import { Field, type FieldBasics } from "./field";
 
 export type TextFieldProps = FieldBasics &
-  Pick<ComponentProps<"input">, "name" | "placeholder" | "maxLength" | "required"> & {
+  Pick<ComponentProps<"input">, "name" | "placeholder" | "maxLength" | "required" | "autoFocus"> & {
     value: string;
     onChange: (value: string) => void;
     onBlur?: () => void;

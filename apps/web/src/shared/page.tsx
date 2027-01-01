@@ -2,17 +2,24 @@ import { type ReactNode, useEffect, useRef } from "react";
 
 let lastTitle: string | undefined;
 
+const WIDTH_CLASSES = {
+  narrow: "mx-auto grid max-w-lg gap-6 p-6",
+  // Room for two columns beside each other.
+  wide: "mx-auto grid max-w-5xl gap-6 px-4 py-8 md:px-6 lg:py-16",
+  // Without margins, for a page with its own layout.
+  full_screen: "",
+};
+
 type PageProps = {
   // For the browser tab and for screen readers.
   title: string;
-  // Without the margins and the narrow column.
-  isFullScreen?: boolean;
+  width?: keyof typeof WIDTH_CLASSES;
   children: ReactNode;
 };
 
 // Every page of the app. The browser announces a new page only when it loads one, so this does it
 // when the router changes the page.
-export function Page({ title, isFullScreen = false, children }: PageProps) {
+export function Page({ title, width = "narrow", children }: PageProps) {
   const main = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -27,7 +34,7 @@ export function Page({ title, isFullScreen = false, children }: PageProps) {
       ref={main}
       tabIndex={-1}
       aria-label={title}
-      className={`outline-none ${isFullScreen ? "" : "mx-auto grid max-w-lg gap-6 p-6"}`}
+      className={`outline-none ${WIDTH_CLASSES[width]}`}
     >
       {children}
     </main>

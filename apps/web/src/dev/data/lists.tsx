@@ -41,6 +41,7 @@ export function Lists() {
           hasArrow
           onClick={() => setOpened("Rent")}
         />
+        <ListRow icon="add" title="Add one" isCommand onClick={() => setOpened("A new one")} />
       </ListGroup>
       <output>Opened: {opened}</output>
       <p className="text-sm text-text-muted">

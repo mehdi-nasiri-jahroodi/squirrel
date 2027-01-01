@@ -94,7 +94,7 @@ Every key in `packages/i18n/locales/` has three parts: **`page.component.element
 | `error` | Something went wrong |
 
 - **A heading and a button never share a key,** even with the same English word. Other languages may need two.
-- **Texts chosen by a code have two parts,** because the second is the code: `error.email_taken`, `form.required`. A new list of this kind is added to `CODE_LISTS` in `text-keys.test.ts`.
+- **Texts chosen by a code have two parts,** because the second is the code: `error.email_taken`, `form.required`, `category.groceries`. A new list of this kind is added to `CODE_LISTS` in `text-keys.test.ts`.
 - All parts are in lower case with underscores. `text-keys.test.ts` refuses every other form. A new element needs the owner's yes.
 
 ## Code that reads as if a person wrote it

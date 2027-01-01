@@ -1,6 +1,6 @@
 # Notes for the next session
 
-**Last step (2027-01-01):** Phase 3, step 4: sign-in and register pages with the router. Next: step 5, the setup and home pages. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
+**Last step (2027-01-01):** Phase 3, step 5: setup and home pages. Next: step 6, live, with the password trial. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
 
 Things an agent needs to know that fit in no other document. The rule is in `AGENTS.md`, section "Keep the docs up to date". Correct or delete a note that is no longer true.
 
@@ -12,7 +12,7 @@ Things an agent needs to know that fit in no other document. The rule is in `AGE
 - **ws override (2026-12-31):** `overrides` in `package.json` lifts `ws` to 8.23.4 because of security warnings. Cloudflare's tools pin 8.23.1. Remove it once they use 8.23.4 or newer.
 - **Bun Glob (2026-12-31):** a brace group with a slash, such as `{apps/web,packages/ui}/src`, finds nothing and gives no error. Search each folder separately.
 - **Kitchen sink test (2026-12-31):** it starts Vite without Cloudflare through `vite-plugins.ts`, so a new page plugin belongs there and not in `vite.config.ts`.
-- **Radix in browser tests (2026-12-31):** hold an arrow key with `{ delay: 50 }`, or a radio button is focused but not chosen. In an open select, wait for `[data-highlighted]` to move after each key.
+- **Radix in browser tests (2026-12-31):** hold an arrow key with `{ delay: 50 }`, or a radio button is focused but not chosen. Or wait until it is chosen before the next key. In an open select, wait for `[data-highlighted]` to move after each key.
 - **Dev server and new packages (2026-12-31):** restart `bun run dev` after installing packages. A server started before Tailwind was installed answered `app.css` with 500 after every CSS change; a fresh one did not.
 - **cf d1 raw (2026-12-31):** its `--batch` accepts only text as parameters and answers "Invalid input" for a number. `reset-local-database.ts` therefore sends numbers as text.
 - **Changing a column (2026-12-31):** SQLite cannot change most column rules, so drizzle-kit rebuilds the table with `PRAGMA foreign_keys=OFF`. D1 ignores that, and dropping the old table deletes or unlinks the rows that refer to it. `db:check` refuses such a migration. Add a new column instead, or ask the owner.
@@ -21,3 +21,4 @@ Things an agent needs to know that fit in no other document. The rule is in `AGE
 - **A second dev server (2027-01-01):** `bun run dev` refuses to start twice for the same folder. Ask before stopping the owner's. It reads `.env` only when it starts.
 - **cf deploy after a dashboard change (2027-01-01):** in CI, cf 1.4.0 stops when our settings seem to conflict with those in Cloudflare, and always after a change through the API. Keep the name of the database out of `cloudflare.config.ts`, and set secrets in the dashboard.
 - **Browser tests of the real app (2027-01-01):** `openApp` opens `http://localhost` without a port and lets Chromium map it to the test server, because the API accepts changes only from `APP_URL`. All tests of one file share two limits a minute: 10 requests to `/api/auth`, and 30 others without a sign-in, such as `/api/me` on every page load. Invent answers where the real one does not matter, or start another file, which gets its own server.
+- **When the person changes (2027-01-01):** another tab can sign in someone else while a form is open. `WithoutHomeOnly` in `router.tsx` gives its `Outlet` the person's ID as a key, so the form starts again. `WithHomeOnly` has no key yet; add it with the first form behind it, in Phase 5.
