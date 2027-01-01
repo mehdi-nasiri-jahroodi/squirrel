@@ -1,3 +1,4 @@
+import type { MemberRole } from "@squirrel/schemas";
 import { and, eq, isNull } from "drizzle-orm";
 import { createMiddleware } from "hono/factory";
 import type { Db } from "../db/client";
@@ -9,7 +10,9 @@ import { AppError } from "./app-error";
 const HOUSEHOLD_PARAM = "householdId";
 
 type UserEnv = ApiEnv & { Variables: { userId: string } };
-export type HouseholdEnv = UserEnv & { Variables: { householdId: string; memberId: string } };
+export type HouseholdEnv = UserEnv & {
+  Variables: { householdId: string; memberId: string; role: MemberRole | null };
+};
 
 // For the few routes that belong to no household.
 export const requireUser = createMiddleware<UserEnv>(async (context, next) => {
@@ -20,9 +23,9 @@ export const requireUser = createMiddleware<UserEnv>(async (context, next) => {
   await next();
 });
 
-async function findOwnMembership(db: Db, householdId: string, userId: string) {
+export async function findOwnMembership(db: Db, householdId: string, userId: string) {
   const [found] = await db
-    .select({ id: member.id, householdId: member.householdId })
+    .select({ id: member.id, householdId: member.householdId, role: member.role })
     .from(member)
     .where(
       and(
@@ -48,5 +51,12 @@ export const requireHousehold = createMiddleware<HouseholdEnv>(async (context, n
   context.set("userId", person.userId);
   context.set("householdId", own.householdId);
   context.set("memberId", own.id);
+  context.set("role", own.role);
+  await next();
+});
+
+// After requireHousehold, for what an editor may not do.
+export const requireOwner = createMiddleware<HouseholdEnv>(async (context, next) => {
+  if (context.get("role") !== "owner") throw new AppError("owner_only");
   await next();
 });

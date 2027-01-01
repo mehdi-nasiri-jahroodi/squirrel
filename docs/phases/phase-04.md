@@ -6,8 +6,8 @@
 
 Last updated: 2027-01-01.
 
-- **Done:** step 1, several homes in the API. Step 2, switching homes.
-- **Remains:** steps 3 to 6.
+- **Done:** step 1, several homes in the API. Step 2, switching homes. Step 3, invites and people in the API.
+- **Remains:** steps 4 to 6.
 - **Started before Phase 3 was complete,** with the owner's yes. What is open there needs real accounts and a phone, and changes no code here.
 - **Each step is a pull request on top of the one before,** and they are merged in that order.
 
@@ -115,7 +115,7 @@ Table `invite`, as in `docs/plan.md`. `household_id` and `member_id` refer to `m
 
 - **The secret** is 32 random bytes. The database gets only its SHA-256 hash. A slow password hash is not needed, because nobody can guess 32 random bytes, and this costs almost no computing time.
 - **The link** is the address of the app, then `/invite#` and the secret. A browser never sends the part after `#` to a server. The app sends it in the request body.
-- **Creating** takes a member without a login, or the ID and name of a new adult. One batch adds the person if needed, deletes earlier invites of this person, and saves the new one. So only the newest link works.
+- **Creating** takes a member without a login, or the ID and name of a new adult. One batch adds the person if needed, deletes the earlier invite of this person, and saves the new one. A unique key on `household_id` and `member_id` allows only one. So only the newest link works.
 - **Only adults** can be invited. A child or pet answers `invalid_input`; someone with a login answers `member_has_login`.
 - **Valid for 7 days,** exactly 168 hours. The date is shown in the time zone of the device.
 - **Opening never uses up the link.** Messaging apps load links for a preview. Only the button "Join" does.
@@ -134,7 +134,9 @@ Table `invite`, as in `docs/plan.md`. `household_id` and `member_id` refer to `m
 
 The role comes from the server and the name from the list. The Google name or email address decides nothing.
 
-**Removing access** empties `user_id` and `role` of an editor. The person stays in the list with all their entries and can be invited again. Their next request to this home is refused. The owner cannot remove their own access.
+**Removing access** empties `user_id` and `role` of an editor, and deletes every link for this person. The person stays in the list with all their entries and can be invited again. Their next request to this home is refused. The owner cannot remove their own access; that answers `invalid_input`.
+
+**Joining and removing access do not ask for a `version`,** unlike a form. Each names in the same statement what must be true: no login yet, or still an editor. Both raise the version, so an open form notices them.
 
 ### Addresses of the app
 
@@ -218,7 +220,7 @@ No new package is needed.
 ### Limits and logs
 
 - `/api/invites/*` counts by IP address, 10 a minute, together with signing in. Joining takes at most five of these requests.
-- At most 20 people in a home, as in the setup, without archived ones.
+- At most 20 people in a home, as in the setup, without archived ones. Requests at the same moment can pass the check together, as with the number of homes.
 - The secret, its hash and all names never appear in a log. The existing log test covers the new addresses.
 
 ### Error codes
@@ -273,14 +275,14 @@ On 2027-01-01, in a copy outside the repository:
 
 **Invites**
 
-- [ ] Someone new, and someone already in the list, can be invited.
+- [x] Someone new, and someone already in the list, can be invited.
 - [ ] A second person joins the first home from their own phone, and no extra home is created.
 - [ ] Used, expired, cancelled, replaced and invented links all show the same page.
-- [ ] Of two people who accept at the same moment, one joins.
+- [x] Of two people who accept at the same moment, one joins.
 - [ ] The invite survives Google, registering with a password, and signing in with a password.
-- [ ] An editor cannot invite, add, cancel or remove access, also not by calling the API directly.
-- [ ] After access is removed, the next request is refused, and the person's name stays in the list.
-- [ ] No secret is in the database or in a log.
+- [x] An editor cannot invite, add, cancel or remove access, also not by calling the API directly.
+- [x] After access is removed, the next request is refused, and the person's name stays in the list.
+- [x] No secret is in the database or in a log.
 
 **Screens**
 

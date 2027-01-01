@@ -44,17 +44,22 @@
     }
   },
   "error": {
+    "already_in_household": "You are already in this home.",
     "category_not_found": "This category does not exist any more.",
     "email_taken": "This email already has a login. Sign in instead, or use Google.",
     "household_not_found": "This home does not exist, or you are not in it any more.",
     "internal_error": "Something went wrong. Please try again.",
     "invalid_input": "Something is not right. Please check what you entered.",
+    "invite_ended": "This invite has ended. Ask for a new one.",
+    "member_has_login": "This person has joined already.",
     "member_not_found": "This member does not exist any more.",
     "no_connection": "There is no connection. Check your internet and try again.",
     "not_found": "This does not exist.",
     "not_signed_in": "You are not signed in any more. Please sign in again.",
+    "owner_only": "Only the owner of this home can do this.",
     "service_busy": "Squirrel is busy right now. Try again in a minute.",
     "too_many_households": "You already own as many homes as one person can have.",
+    "too_many_members": "This home is full. Nobody else can be added.",
     "too_many_requests": "Too many tries. Wait a minute and try again.",
     "wrong_credentials": "The email or the password is wrong.",
     "wrong_origin": "Please reload the page and try again."
