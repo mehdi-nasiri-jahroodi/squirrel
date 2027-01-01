@@ -24,6 +24,20 @@ export const newExpenseSchema = z.object({
 });
 export type NewExpense = z.infer<typeof newExpenseSchema>;
 
+// Counts the changes, starting at 1. A change names the version the person has seen.
+const versionSchema = z.int().min(1);
+
 // A saved one, as the API answers it.
-export const expenseSchema = newExpenseSchema.extend({ version: z.int() });
+export const expenseSchema = newExpenseSchema.extend({ version: versionSchema });
 export type Expense = z.infer<typeof expenseSchema>;
+
+// The whole form. The ID is in the address.
+export const expenseChangeSchema = expenseSchema.omit({ id: true });
+export type ExpenseChange = z.infer<typeof expenseChangeSchema>;
+
+export const expenseVersionSchema = expenseSchema.pick({ version: true });
+
+// The same in an address, where it arrives as text.
+export const expenseVersionQuerySchema = z.object({
+  version: z.string().regex(/^\d+$/).transform(Number).pipe(versionSchema),
+});

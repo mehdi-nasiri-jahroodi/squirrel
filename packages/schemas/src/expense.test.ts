@@ -1,5 +1,10 @@
 import { expect, test } from "bun:test";
-import { MAX_DESCRIPTION_LENGTH, newExpenseSchema } from "./expense";
+import {
+  expenseChangeSchema,
+  expenseVersionQuerySchema,
+  MAX_DESCRIPTION_LENGTH,
+  newExpenseSchema,
+} from "./expense";
 
 const EXPENSE = {
   id: "6f0c5b1e-3a52-4f4e-9d5e-0b1c2d3e4f50",
@@ -46,4 +51,26 @@ test.each([
   { name: "nothing said about for whom", input: WITHOUT_FOR_WHOM, accepted: false },
 ])("$name is accepted: $accepted", ({ input, accepted }) => {
   expect(newExpenseSchema.safeParse(input).success).toBe(accepted);
+});
+
+test("a change needs the version the person has seen, and leaves out an ID", () => {
+  const { id: _id, ...content } = EXPENSE;
+
+  expect(expenseChangeSchema.safeParse(EXPENSE).success).toBe(false);
+  expect(expenseChangeSchema.safeParse({ ...EXPENSE, version: 2 })).toMatchObject({
+    success: true,
+    data: { ...content, version: 2 },
+  });
+  expect(expenseChangeSchema.parse({ ...EXPENSE, version: 2 })).not.toHaveProperty("id");
+});
+
+test.each([
+  { text: "2", version: 2 },
+  { text: "0", version: undefined },
+  { text: "", version: undefined },
+  { text: "2.0", version: undefined },
+  { text: "1e3", version: undefined },
+  { text: "9".repeat(20), version: undefined },
+])("the version $text in an address is read as $version", ({ text, version }) => {
+  expect(expenseVersionQuerySchema.safeParse({ version: text }).data?.version).toBe(version);
 });

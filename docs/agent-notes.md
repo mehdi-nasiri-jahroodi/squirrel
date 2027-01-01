@@ -1,6 +1,6 @@
 # Notes for the next session
 
-**Last step (2027-01-02):** Phase 5, step 1: adding and listing expenses in the API. Next: step 2, changing and deleting. Still open from Phase 4: step 6 with the owner, a real invite between two phones and the computing times. Still open from Phase 3: measure a Google sign-in. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
+**Last step (2027-01-02):** Phase 5, step 2: changing, deleting and restoring expenses in the API. Next: step 3, navigation and the month list. Still open from Phase 4: step 6 with the owner, a real invite between two phones and the computing times. Still open from Phase 3: measure a Google sign-in. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
 
 Things an agent needs to know that fit in no other document. The rule is in `AGENTS.md`, section "Keep the docs up to date". Correct or delete a note that is no longer true.
 

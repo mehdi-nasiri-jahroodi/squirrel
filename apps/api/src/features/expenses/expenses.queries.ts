@@ -1,5 +1,5 @@
-import type { Expense, Period } from "@squirrel/schemas";
-import { and, between, desc, eq, isNull } from "drizzle-orm";
+import type { Expense, NewExpense, Period } from "@squirrel/schemas";
+import { and, between, desc, eq, isNotNull, isNull, type SQL, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { expense, household } from "../../db/schema";
 
@@ -35,14 +35,14 @@ export const listExpenses = (
     )
     .orderBy(desc(expense.date), desc(expense.createdAt), desc(expense.id));
 
-// Also a deleted one.
+// Also a deleted one. Whether it is deleted stands beside it, so it never gets into an answer.
 export async function findExpense(
   db: Db,
   householdId: string,
   expenseId: string,
-): Promise<Expense | undefined> {
+): Promise<{ saved: Expense; deletedAt: Date | null } | undefined> {
   const [found] = await db
-    .select(SHOWN_FIELDS)
+    .select({ saved: SHOWN_FIELDS, deletedAt: expense.deletedAt })
     .from(expense)
     .where(and(eq(expense.householdId, householdId), eq(expense.id, expenseId)));
   return found;
@@ -57,6 +57,46 @@ export async function insertExpense(db: Db, row: NewExpenseRow): Promise<Expense
     .returning(SHOWN_FIELDS);
   return saved;
 }
+
+// An expense as a person has seen it.
+export type SeenExpense = Pick<Expense, "id" | "version">;
+
+// Checks and saves in one statement, so nothing can happen in between. Answers undefined if the
+// expense is not in this household, has another version, or is not in the needed state.
+async function updateSeenExpense(
+  db: Db,
+  householdId: string,
+  { id, version }: SeenExpense,
+  neededState: SQL,
+  values: Partial<NewExpenseRow>,
+): Promise<Expense | undefined> {
+  const [saved] = await db
+    .update(expense)
+    .set({ ...values, version: sql`${expense.version} + 1` })
+    .where(
+      and(
+        eq(expense.householdId, householdId),
+        eq(expense.id, id),
+        eq(expense.version, version),
+        neededState,
+      ),
+    )
+    .returning(SHOWN_FIELDS);
+  return saved;
+}
+
+export const updateExpense = (
+  db: Db,
+  householdId: string,
+  seen: SeenExpense,
+  content: Omit<NewExpense, "id">,
+) => updateSeenExpense(db, householdId, seen, isNull(expense.deletedAt), content);
+
+export const markDeleted = (db: Db, householdId: string, seen: SeenExpense) =>
+  updateSeenExpense(db, householdId, seen, isNull(expense.deletedAt), { deletedAt: new Date() });
+
+export const unmarkDeleted = (db: Db, householdId: string, seen: SeenExpense) =>
+  updateSeenExpense(db, householdId, seen, isNotNull(expense.deletedAt), { deletedAt: null });
 
 export async function findDisplayCurrency(db: Db, householdId: string) {
   const [found] = await db

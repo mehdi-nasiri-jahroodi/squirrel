@@ -11,9 +11,13 @@ export {
 export { STARTING_CATEGORY_KEYS, type CategoryKey } from "./category";
 export {
   MAX_DESCRIPTION_LENGTH,
+  expenseChangeSchema,
   expenseSchema,
+  expenseVersionQuerySchema,
+  expenseVersionSchema,
   newExpenseSchema,
   type Expense,
+  type ExpenseChange,
   type NewExpense,
 } from "./expense";
 export { healthSchema, type Health } from "./health";
