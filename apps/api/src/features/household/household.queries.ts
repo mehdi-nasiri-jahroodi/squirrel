@@ -27,6 +27,7 @@ export async function findHousehold(db: Db, householdId: string) {
         name: household.name,
         displayCurrency: household.displayCurrency,
         timeZone: household.timeZone,
+        monthStartDay: household.monthStartDay,
       })
       .from(household)
       .where(eq(household.id, householdId)),

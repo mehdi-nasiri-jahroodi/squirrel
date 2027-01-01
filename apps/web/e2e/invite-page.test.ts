@@ -1,6 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "bun:test";
 import type { Page } from "playwright";
+import { homePage } from "./home-page.ts";
 import { openApp } from "./open-app.ts";
 import { button } from "./sign-in-page.ts";
 import { homeId, signInAs } from "./signed-in-as.ts";
@@ -111,9 +112,9 @@ test("'Not now' leads to the own home, and the invite no longer waits", async ()
   await heading(page, INVITED).waitFor();
 
   await button(page, "Not now").click();
-  await heading(page, "Home of Sam").waitFor();
+  await homePage(page, "Home of Sam").waitFor();
   await page.goto("/");
-  await heading(page, "Home of Sam").waitFor();
+  await homePage(page, "Home of Sam").waitFor();
 }, 30_000);
 
 test("someone who is in the home already is told for whom the link is", async () => {
@@ -126,7 +127,7 @@ test("someone who is in the home already is told for whom the link is", async ()
   expect(await readWaiting(page)).toBeNull();
 
   await button(page, `Open ${OAK}`).click();
-  await heading(page, OAK).waitFor();
+  await homePage(page, OAK).waitFor();
 });
 
 test("the used link of someone who joined leads to the home, and is not in the history", async () => {
@@ -135,7 +136,7 @@ test("the used link of someone who joined leads to the home, and is not in the h
   await answerOpen(page, JOINED);
   await page.goto("/nowhere");
   await page.goto(LINK);
-  await heading(page, OAK).waitFor();
+  await homePage(page, OAK).waitFor();
   await page.goBack();
   await heading(page, "Page not found").waitFor();
 });
@@ -189,7 +190,7 @@ test("when joining fails, it is said, and can be tried again", async () => {
     await route.fulfill({ json: { householdId: homeId(OAK) } });
   });
   await button(page, `Join ${OAK}`).click();
-  await heading(page, OAK).waitFor();
+  await homePage(page, OAK).waitFor();
 }, 30_000);
 
 test("after joining, a failed list of homes can be loaded again, and no other home is offered", async () => {
@@ -212,7 +213,7 @@ test("after joining, a failed list of homes can be loaded again, and no other ho
 
   await signInAs(page, "Sam", [{ name: OAK, role: "editor" }]);
   await again.click();
-  await heading(page, OAK).waitFor();
+  await homePage(page, OAK).waitFor();
 }, 30_000);
 
 test("too many tries are said, with a way to try again", async () => {
@@ -252,7 +253,7 @@ test("the invite can be accepted with only the keyboard", async () => {
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
 
-  await heading(page, OAK).waitFor();
+  await homePage(page, OAK).waitFor();
 });
 
 test.each([

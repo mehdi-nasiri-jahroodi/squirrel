@@ -3,7 +3,7 @@ import { useTranslation } from "@squirrel/i18n";
 import { Avatar, ListGroup, ListRow, ResponsivePopover } from "@squirrel/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactElement, useState } from "react";
-import { AddRow } from "../../shared/add-row";
+import { AddRow } from "./add-row";
 
 type HomeSwitcherProps = {
   openHomeId: string;

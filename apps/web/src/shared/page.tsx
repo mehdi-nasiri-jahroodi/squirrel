@@ -6,6 +6,9 @@ const WIDTH_CLASSES = {
   narrow: "mx-auto grid max-w-lg gap-6 p-6",
   // Room for two columns beside each other.
   wide: "mx-auto grid max-w-5xl gap-6 px-4 py-8 md:px-6 lg:py-16",
+  // Inside the AppFrame, which has the margins.
+  in_frame: "grid grid-cols-[minmax(0,1fr)] gap-6",
+  in_frame_narrow: "mx-auto grid max-w-lg grid-cols-[minmax(0,1fr)] gap-6",
   // Without margins, for a page with its own layout.
   full_screen: "",
 };

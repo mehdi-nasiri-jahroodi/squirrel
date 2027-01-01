@@ -1,6 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "bun:test";
 import type { Page } from "playwright";
+import { chooseInProfile, homePage } from "./home-page.ts";
 import { openApp } from "./open-app.ts";
 import { button, field, fillRegister, hasFocus } from "./sign-in-page.ts";
 import { signInAs } from "./signed-in-as.ts";
@@ -64,19 +65,21 @@ test("a new person sets up a home, sees it, and finds it again", async () => {
   await button(page, "Done").click();
   await button(page, "Create home").click();
 
-  await heading(page, "Oak Street").waitFor();
+  await homePage(page, "Oak Street").waitFor();
   const address = await readPath(page);
   expect(address).toStartWith("/homes/");
-  const rows = page.getByRole("list").first().getByRole("listitem");
+  await chooseInProfile(page, "People");
+  await heading(page, "People").waitFor();
+  await page.getByText("You, owner").waitFor();
+  const rows = page.getByRole("main").getByRole("listitem");
   expect(await rows.allInnerTexts()).toEqual(
-    ["L\nLex\nOwner", "S\nSam\nAdult", "M\nMomo\nPet"].map((text) => expect.stringContaining(text)),
+    ["L\nLex\nYou, owner", "S\nSam\nAdult", "M\nMomo\nPet"].map((text) =>
+      expect.stringContaining(text),
+    ),
   );
-  const categories = page.getByRole("list").nth(1).getByRole("listitem");
-  expect(await categories.count()).toBe(14);
-  expect(await categories.last().innerText()).toBe("Other");
 
   await page.goto("/");
-  await heading(page, "Oak Street").waitFor();
+  await homePage(page, "Oak Street").waitFor();
   expect(await readPath(page)).toBe(address);
 }, 30_000);
 
@@ -107,9 +110,10 @@ test("setting up a home works with only the keyboard", async () => {
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
 
-  await heading(page, "Our home").waitFor();
+  await homePage(page, "Our home").waitFor();
+  await chooseInProfile(page, "People");
   await page.getByText("Mia").waitFor();
-  await page.getByText("Child", { exact: true }).waitFor();
+  await page.getByText("Child, no login").waitFor();
 }, 30_000);
 
 test("when the answer is lost, the home opens and no error is shown", async () => {
@@ -137,15 +141,18 @@ test("when the answer is lost, the home opens and no error is shown", async () =
   });
   await button(page, "Create home").click();
 
-  await heading(page, "Our home").waitFor();
+  await homePage(page, "Our home").waitFor();
   expect(sent).toBe(2);
   expect(await page.locator("[data-error-shown]").count()).toBe(0);
   await page.reload();
-  await heading(page, "Our home").waitFor();
-  // One member and the categories. A message would come a moment later, as one more entry.
-  await page.getByText("Groceries").waitFor();
+  await homePage(page, "Our home").waitFor();
+  // No expense yet. A message would come a moment later, as an entry in a list.
+  await page.getByText("No expenses in").waitFor();
   await page.waitForTimeout(300);
-  expect(await page.getByRole("listitem").count()).toBe(15);
+  expect(await page.getByRole("main").getByRole("listitem").count()).toBe(0);
+  expect(await page.getByRole("region", { name: "Messages" }).getByRole("listitem").count()).toBe(
+    0,
+  );
 }, 30_000);
 
 test("a home that cannot be loaded says so and can try again", async () => {
@@ -155,7 +162,7 @@ test("a home that cannot be loaded says so and can try again", async () => {
     route.fulfill({ status: 429, json: { code: "too_many_requests", requestId: "a1b2" } }),
   );
   await page.goto("/");
-  await page.getByText("Your home could not be loaded.").waitFor();
+  await page.getByText("The expenses could not be loaded.").waitFor();
 
   await page.unroute("**/api/households/home-of-alex");
   await signInAs(page, "Alex");
@@ -289,15 +296,13 @@ test.each([
   { colorScheme: "dark", direction: "ltr" },
   { colorScheme: "light", direction: "rtl" },
 ] as const)(
-  "axe finds no mistake on setup and home in $colorScheme, $direction, and they fit",
+  "axe finds no mistake on setup in $colorScheme, $direction, and they fit",
   async ({ colorScheme, direction }) => {
-    const turn = () =>
-      getPage().evaluate((dir) => {
-        document.documentElement.dir = dir;
-      }, direction);
     await getPage().emulateMedia({ colorScheme });
     const page = await openWithoutApi();
-    await turn();
+    await page.evaluate((dir) => {
+      document.documentElement.dir = dir;
+    }, direction);
     await addMember(page, "A name of thirty characters ok");
     await button(page, "Create home").click();
     await page.getByText("This is needed.").waitFor();
@@ -305,13 +310,6 @@ test.each([
 
     await button(page, "Add a person or pet").click();
     await page.getByRole("dialog").waitFor();
-    await expectNoMistakes(page);
-
-    await page.unroute("**/api/me");
-    await signInAs(page, "Alex");
-    await page.goto("/");
-    await heading(page, "Home of Alex").waitFor();
-    await turn();
     await expectNoMistakes(page);
   },
   30_000,

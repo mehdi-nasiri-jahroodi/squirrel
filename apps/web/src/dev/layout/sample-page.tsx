@@ -8,6 +8,7 @@ import {
   IconButton,
   ListGroup,
   ListRow,
+  Menu,
   type NavLinkProps,
   PageHeader,
   SectionHeader,
@@ -190,6 +191,9 @@ function FramePage() {
       topBar={
         <TopBar
           title="Our home"
+          titleMenu={(button) => (
+            <Menu trigger={button} options={[{ label: "Our home", onSelect: () => {} }]} />
+          )}
           items={WEB_PAGES.map(toItem)}
           Link={Link}
           actions={
@@ -219,14 +223,16 @@ function FramePage() {
         />
       }
     >
-      {open === "Month" ? (
-        <MonthPage />
-      ) : (
-        <div className="grid gap-6">
-          <PageHeader title={open} onBack={() => setOpen("Month")} />
-          <Expenses count={8} />
-        </div>
-      )}
+      <main>
+        {open === "Month" ? (
+          <MonthPage />
+        ) : (
+          <div className="grid gap-6">
+            <PageHeader title={open} onBack={() => setOpen("Month")} />
+            <Expenses count={8} />
+          </div>
+        )}
+      </main>
       <MoreSheet isOpen={isMoreOpen} onClose={() => setIsMoreOpen(false)} onChoose={setOpen} />
       <ExpenseForm isOpen={isAdding} onClose={() => setIsAdding(false)} />
     </AppFrame>

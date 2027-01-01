@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { Icon } from "../icons/icon";
 import type { IconName } from "../icons/icon-list";
+import { Spinner } from "../icons/spinner";
 
 const VARIANT_CLASSES = {
   filled: "bg-brand text-on-brand",
@@ -30,13 +31,7 @@ export type ButtonProps = Omit<ComponentProps<"button">, "className"> & {
 };
 
 function ButtonIcon({ icon, isLoading }: { icon: IconName | undefined; isLoading: boolean }) {
-  if (isLoading) {
-    return (
-      <span className="animate-spin motion-reduce:animate-none">
-        <Icon name="progress_activity" size={20} />
-      </span>
-    );
-  }
+  if (isLoading) return <Spinner size={20} />;
   return icon ? <Icon name={icon} size={20} /> : null;
 }
 

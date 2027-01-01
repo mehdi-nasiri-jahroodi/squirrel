@@ -53,6 +53,11 @@
   html:has([data-floating-bar]) {
     scroll-padding-bottom: 6rem;
   }
+  /* The bar itself stands in that space and is always in view. Without this, the page would jump
+     when one of its buttons gets the focus, such as after closing "More". */
+  [data-floating-bar] :is(a, button) {
+    scroll-margin-bottom: -6rem;
+  }
 }
 
 /* Secondary text that can stand directly on a colored Card, which sets --muted-color. On a surface

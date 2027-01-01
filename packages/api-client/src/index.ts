@@ -1,3 +1,4 @@
+export { useExpenses } from "./expenses";
 export { useCreateHousehold, useHousehold, type Household } from "./household";
 export { meQuery, useMe, type Me } from "./me";
 export {

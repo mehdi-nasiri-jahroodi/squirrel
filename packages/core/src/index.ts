@@ -1,6 +1,8 @@
 export { readAmount, type AmountProblem, type ReadAmount } from "./amounts/read-amount";
-export { budgetMonthOf, budgetMonthPeriod, type Period } from "./dates/budget-month";
+export { sumAmounts } from "./amounts/sum-amounts";
+export { budgetMonthOf, budgetMonthPeriod, shiftMonth, type Period } from "./dates/budget-month";
 export { calendarDateIn } from "./dates/calendar-date";
+export { groupByDay } from "./expenses/group-by-day";
 export {
   DEFAULT_FIRST_WARNING_DAY,
   getBudgetStatus,

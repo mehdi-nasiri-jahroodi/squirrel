@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { Icon } from "../icons/icon";
 import type { IconName } from "../icons/icon-list";
+import { Spinner } from "../icons/spinner";
 
 const VARIANT_CLASSES = {
   plain: "text-text",
@@ -17,12 +18,14 @@ export type IconButtonProps = Omit<
   // What the button does, for screen readers. There are no words to see.
   label: string;
   variant?: keyof typeof VARIANT_CLASSES;
+  isLoading?: boolean;
 };
 
 export function IconButton({
   icon,
   label,
   variant = "plain",
+  isLoading = false,
   disabled = false,
   ...rest
 }: IconButtonProps) {
@@ -34,9 +37,10 @@ export function IconButton({
       {...rest}
       disabled={disabled}
       aria-label={label}
+      aria-busy={isLoading || undefined}
       className={`pressable focus-ring grid size-12 shrink-0 place-items-center rounded-full ${look}`}
     >
-      <Icon name={icon} />
+      {isLoading ? <Spinner /> : <Icon name={icon} />}
     </button>
   );
 }

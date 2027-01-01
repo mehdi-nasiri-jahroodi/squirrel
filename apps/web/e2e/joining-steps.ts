@@ -1,4 +1,5 @@
 import type { Page } from "playwright";
+import { chooseInProfile, homePage } from "./home-page.ts";
 import { button, field, fillRegister } from "./sign-in-page.ts";
 
 // What an owner and an invited person do in the tests with the real API.
@@ -17,11 +18,11 @@ export async function createHome(page: Page, name: string) {
   await page.getByLabel("Currency", { exact: true }).click();
   await page.getByRole("option", { name: "Euro, EUR" }).click();
   await button(page, "Create home").click();
-  await heading(page, name).waitFor();
+  await homePage(page, name).waitFor();
 }
 
 export async function inviteSam(page: Page) {
-  await button(page, "People").click();
+  await chooseInProfile(page, "People");
   await button(page, "Invite someone").click();
   await field(page, "Name").fill("Sam");
   await button(page, "Create link").click();

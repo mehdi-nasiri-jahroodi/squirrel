@@ -3,6 +3,7 @@ import {
   IconButton,
   ListGroup,
   ListRow,
+  Menu,
   PageHeader,
   ResponsivePopover,
 } from "@squirrel/ui";
@@ -49,6 +50,12 @@ export function SplitLayouts() {
   return <Frames address="/dev/kitchen-sink/page?sign-in" title="Signing in" />;
 }
 
+const HOMES = ["Our home", "Beach house"].map((label) => ({
+  label,
+  isChosen: label === "Our home",
+  onSelect: () => {},
+}));
+
 export function PageHeaders() {
   const [isOpen, setIsOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -72,7 +79,14 @@ export function PageHeaders() {
         onBack={() => setIsOpen(false)}
         actions={<IconButton variant="tonal" icon="add" label="Add a category" />}
       />
-      <PageHeader title="Budgets" />
+      <PageHeader
+        title="Budgets"
+        // Only in a narrow window.
+        above={{
+          title: "Our home",
+          menu: (button) => <Menu trigger={button} options={HOMES} />,
+        }}
+      />
       <PageHeader
         title="Our home"
         titleMenu={(button) => (

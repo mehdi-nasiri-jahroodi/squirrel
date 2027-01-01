@@ -110,7 +110,7 @@ export function PeoplePage() {
   if (!home) return null;
 
   return (
-    <Page title={t("people.page.title")}>
+    <Page title={t("people.page.title")} width="in_frame_narrow">
       <div className="grid gap-1">
         <PageHeader title={t("people.page.title")} onBack={goBack} />
         <p className="text-text-muted">{home.name}</p>

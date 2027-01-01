@@ -8,7 +8,8 @@ Last updated: 2027-01-02.
 
 - **Done:** step 1, adding and listing in the API, with the migration `0005_expenses.sql`. Its tests prove the rules of "Saving twice", adults as payers, archived rows, and every ID of another home when adding.
 - **Done:** step 2, changing, deleting and undo in the API. Its tests prove every row of "Changing, deleting and undo", also at the same moment, archived rows when editing, and every ID of another home.
-- **Remains:** steps 3 to 9. "Done when" items that also need a screen stay open.
+- **Done:** step 3, both bars, "More", the profile menu, switching homes, and the month as a list with arrows and totals. Its browser tests prove the right month in the time zone of the home and with a start day of 25. That item stays open until filters and search exist, because its total must fit them too. Until step 7, the arrows are also shown on a phone, and from 1024 px the list stands in for the table of step 8.
+- **Remains:** steps 4 to 9. The owner has not seen the first version of "More", the profile menu and the list on the web yet.
 
 **Goal:** adding an expense takes three taps plus the amount. Everyone in the home sees the same list for the month, and can correct, delete and filter it.
 
@@ -312,7 +313,7 @@ On 2027-01-02, in a copy outside the repository, with the local database:
 
 - [ ] The list shows the right month, also with a start day of 25, and its total fits the rows shown.
 - [ ] Filters, search and one day work together.
-- [ ] People, switching homes and signing out can be reached on phone and web.
+- [x] People, switching homes and signing out can be reached on phone and web.
 
 **Screens**
 
