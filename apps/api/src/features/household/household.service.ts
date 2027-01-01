@@ -1,43 +1,64 @@
-import { type NewHousehold, STARTING_CATEGORY_KEYS } from "@squirrel/schemas";
+import { MAX_OWNED_HOUSEHOLDS, type NewHousehold, STARTING_CATEGORY_KEYS } from "@squirrel/schemas";
 import type { Db } from "../../db/client";
-import { newId } from "../../db/columns";
 import { AppError } from "../../shared/app-error";
-import { findHousehold, findUserName, hasHousehold, insertHousehold } from "./household.queries";
+import {
+  findHousehold,
+  findOwnedHouseholdIds,
+  findPerson,
+  hasHousehold,
+  insertHousehold,
+} from "./household.queries";
 
-export async function getMe(db: Db, userId: string, householdId?: string) {
+export async function getMe(db: Db, userId: string) {
+  const { name, households } = await findPerson(db, userId);
+  // The ID tells the app when another person has signed in, for example in a second tab.
+  return { id: userId, name, households };
+}
+
+export async function getHousehold(db: Db, householdId: string, userId: string) {
+  const { members, ...household } = await findHousehold(db, householdId);
   return {
-    // Tells the app when another person has signed in, for example in a second tab.
-    id: userId,
-    name: await findUserName(db, userId),
-    household: householdId ? await findHousehold(db, householdId) : null,
+    ...household,
+    members: members.map(({ userId: login, ...member }) => ({ ...member, isMe: login === userId })),
   };
 }
 
-export async function createHousehold(db: Db, userId: string, input: NewHousehold) {
-  const { name, displayCurrency, timeZone, displayName, otherMembers } = input;
-  const householdId = newId();
+function saveHousehold(db: Db, userId: string, input: NewHousehold) {
+  const { id: householdId, name, displayCurrency, timeZone, displayName, otherMembers } = input;
   const now = Date.now();
 
-  try {
-    await insertHousehold(db, {
-      household: { id: householdId, name, displayCurrency, timeZone },
-      // One millisecond apart, because members are listed in the order of this time.
-      members: [
-        { householdId, userId, displayName, type: "adult" as const, role: "owner" as const },
-        ...otherMembers.map((member) => ({ householdId, ...member })),
-      ].map((member, index) => ({ ...member, createdAt: new Date(now + index) })),
-      categories: STARTING_CATEGORY_KEYS.map((defaultKey, sortOrder) => ({
-        householdId,
-        defaultKey,
-        sortOrder,
-      })),
-    });
-  } catch (cause) {
-    // The database allows one household for each login. Asking only after it refused also covers
-    // two requests at the same moment.
-    if (await hasHousehold(db, userId)) throw new AppError("household_exists");
-    throw cause;
-  }
+  return insertHousehold(db, {
+    household: { id: householdId, name, displayCurrency, timeZone },
+    // One millisecond apart, because members are listed in the order of this time.
+    members: [
+      { householdId, userId, displayName, type: "adult" as const, role: "owner" as const },
+      ...otherMembers.map((member) => ({ householdId, ...member })),
+    ].map((member, index) => ({ ...member, createdAt: new Date(now + index) })),
+    categories: STARTING_CATEGORY_KEYS.map((defaultKey, sortOrder) => ({
+      householdId,
+      defaultKey,
+      sortOrder,
+    })),
+  });
+}
 
-  return findHousehold(db, householdId);
+// The same ID again is answered as if it had just been saved.
+export async function createHousehold(db: Db, userId: string, input: NewHousehold) {
+  const ownedIds = await findOwnedHouseholdIds(db, userId);
+  if (!ownedIds.includes(input.id)) {
+    // Several requests at the same moment can pass this together. It only has to stop floods.
+    if (ownedIds.length >= MAX_OWNED_HOUSEHOLDS) throw new AppError("too_many_households");
+    await saveHousehold(db, userId, input).catch((cause) =>
+      explainFailure(db, userId, input, cause),
+    );
+  }
+  return getHousehold(db, input.id, userId);
+}
+
+// Asked only after the database refused, so two requests at the same moment are covered too.
+async function explainFailure(db: Db, userId: string, { id }: NewHousehold, cause: unknown) {
+  const ownedIds = await findOwnedHouseholdIds(db, userId);
+  if (ownedIds.includes(id)) return;
+  if (await hasHousehold(db, id)) throw new AppError("invalid_input", "id");
+  throw cause;
 }

@@ -1,13 +1,9 @@
-import type { NewHousehold } from "@squirrel/schemas";
 import {
   hashKey,
-  mutationOptions,
   type Query,
   type QueryClient,
   queryOptions,
-  useMutation,
   useQuery,
-  useQueryClient,
 } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
 import { api } from "./api";
@@ -26,8 +22,7 @@ async function loadMe(): Promise<Me | null> {
   }
 }
 
-// The signed-in person and their household, which is null before setup. Null when nobody is
-// signed in.
+// The signed-in person and the list of their homes. Null when nobody is signed in.
 export const meQuery = queryOptions({
   queryKey: ["me"],
   queryFn: loadMe,
@@ -49,21 +44,4 @@ export async function forgetPerson(queryClient: QueryClient) {
   queryClient.removeQueries({ predicate: isAboutSomethingElse });
 }
 
-export const createHouseholdMutation = (queryClient: QueryClient) =>
-  mutationOptions({
-    mutationFn: (household: NewHousehold) => loadAnswer(api.household.$post({ json: household })),
-    // Both stop a request that is still on its way, because its answer may not know the home yet.
-    onSuccess: async (household) => {
-      await queryClient.cancelQueries({ queryKey: meQuery.queryKey });
-      queryClient.setQueryData(meQuery.queryKey, (me) => me && { ...me, household });
-    },
-    // If only the answer was lost, the household exists already. Asked once, so a person without a
-    // connection does not wait for the message.
-    onError: async () => {
-      await queryClient.cancelQueries({ queryKey: meQuery.queryKey });
-      await queryClient.query({ ...meQuery, staleTime: 0, retry: false }).catch(() => {});
-    },
-  });
-
 export const useMe = () => useQuery(meQuery);
-export const useCreateHousehold = () => useMutation(createHouseholdMutation(useQueryClient()));

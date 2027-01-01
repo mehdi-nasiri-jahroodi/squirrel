@@ -1,6 +1,15 @@
 # Phase 4: Several homes and invites
 
-**Status:** not started. Approved by the owner on 2027-01-01. Building starts when Phase 3 is complete.
+**Status:** in progress. Approved by the owner on 2027-01-01.
+
+## Progress
+
+Last updated: 2027-01-01.
+
+- **Done:** step 1, several homes in the API. The app still shows only the first home.
+- **Remains:** steps 2 to 6.
+- **Started before Phase 3 was complete,** with the owner's yes. What is open there needs real accounts and a phone, and changes no code here.
+- **Each step is a pull request on top of the one before,** and they are merged in that order.
 
 **Goal:** the owner of a home invites other adults with a link. One login can belong to several homes, as owner or as editor, and switches between them.
 
@@ -26,7 +35,7 @@ Made by the owner on 2027-01-01.
 | The word on screens | "People" instead of "Members". Code keeps `member` | "Member" sounds like someone who has already joined |
 | Removing someone's access | Part of this phase, for the owner | A link can reach the wrong person. Without this, they would keep access until Phase 11 |
 | Who invites | Only the owner | As in `docs/plan.md`. The API checks it, not only the screen |
-| Number of homes | At most 10 owned by one login | Registration is open, and each new home writes at least 16 rows |
+| Number of homes | At most 10 owned by one login. Requests at the same moment can pass the check together | Registration is open, and each new home writes at least 16 rows. It only has to stop floods |
 
 ## What this phase delivers
 
@@ -97,7 +106,7 @@ Steps 1 and 3 contain a migration, so run `bun run db:backup` before each merge.
 | `POST /api/invites/accept` | Signed in | Joins |
 
 - **The app creates the ID of a new home and of a new person,** as planned for expenses. Two taps, or a second try after a lost answer, then save it once. This replaces the "one home for each login" rule, which did this until now.
-- If a sent ID already exists, the server answers as if it had just saved it, but only if the home is owned by this person or the member belongs to this home. Otherwise it refuses and reveals nothing.
+- If a sent ID already exists, the server answers as if it had just saved it, but only if the home is owned by this person or the member belongs to this home. Otherwise it answers `invalid_input` for the field `id` and reveals nothing.
 - `household_exists` and `no_household` are no longer needed and go.
 
 ### Invites
@@ -254,9 +263,9 @@ On 2027-01-01, in a copy outside the repository:
 **Homes**
 
 - [ ] One login owns a home and is editor in another, and sees the right people and categories in each.
-- [ ] A test proves for every address that a home of others is refused exactly like one that does not exist.
+- [x] A test proves for every address that a home of others is refused exactly like one that does not exist.
 - [ ] Two tabs show two homes, and a change in one never reaches the other.
-- [ ] Creating a home twice with the same ID saves it once. The 11th own home is refused.
+- [x] Creating a home twice with the same ID saves it once. The 11th own home is refused.
 - [ ] The homes that existed before the migration still work on the public address.
 
 **Invites**

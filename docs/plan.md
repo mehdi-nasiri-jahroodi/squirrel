@@ -117,12 +117,14 @@ Phases 0 to 11 are the MVP. Phases 12 to 18 come later, in an order that can cha
 
 **Done when:** you can sign in, and tests prove one household can neither read another’s data nor attach its categories or members.
 
-### Phase 4: Family invite
+### Phase 4: Several homes and invites
 
-- Let the owner pick a member and share a single-use link that expires after 7 days, through any messaging app.
-- The invited person opens the link, signs in with their own Google account, confirms, and joins as that member with edit access.
+- Let one login belong to several homes, as owner or as editor, and switch between them (owner, 2027-01-01).
+- Let the owner invite an adult, already in the list or new, with a single-use link that expires after 7 days, through any messaging app.
+- The invited person opens the link, signs in or registers, confirms, and joins as that member with edit access.
+- Let the owner remove the access of an editor again. The person stays in the list.
 - Skip household setup for anyone arriving by invite, so no extra household is created.
-- If that login already has a household, explain that one login can belong to only one household, and change nothing.
+- Someone who already has a home keeps it and is in both.
 
 **Done when:** a second person joins the first household from their own phone, and used or expired links are refused.
 
@@ -345,14 +347,14 @@ Four rules keep the sharing clean:
 
 ## Data model
 
-All financial data belongs to a household, not to a user. A member is a person or pet in the household; only some members are linked to a login.
+All financial data belongs to a household, not to a user. A member is a person or pet in the household; only some members are linked to a login. One login can belong to several households, as owner or as editor (owner, 2027-01-01).
 
 Rules every phase follows:
 
 - **Money is an integer in minor units** (cents), stored with its currency code. No floating-point math.
 - **A refund is a negative amount** in the same category, so it lowers spending.
 - **An expense date is a calendar date** (`YYYY-MM-DD`), not a timestamp, so time zones never move it to another month. The device fills in its own day; the server never decides it. See “Dates and time zones”.
-- **Every query is scoped by household**, taken from the session and never trusted from the request body.
+- **Every query is scoped by household.** The address names it, and one shared check proves that the signed-in person belongs to it before anything else runs. It is never taken from the request body.
 - **Every ID sent by the app is checked.** A category, member or rule must belong to the same household. Example: a request naming another family’s category is refused. The database checks it too: `member` and `category` have a unique key on `household_id` and `id` together, and tables that refer to them use both columns.
 - **Budgets and alerts count everyday costs only.** Everything posted by a fixed-cost rule is left out, and so is a refund of such a cost. Example: a 250 car loan does not use up a 100 Car budget.
 - **A savings target is never an expense.** It does not change income, total spent or left; it only marks the part of “left” the household wants to keep.
@@ -448,6 +450,7 @@ Everything people can edit has a `version` number. It stops one person from over
 | The owner, while others have a login | Same, after choosing another person as owner |
 | The last person with a login | The whole household is deleted with everything in it, after a clear warning and an offer to export first |
 
+- **Someone in several households** goes through this table for each of them.
 - **Only the owner can delete the household.** An editor can delete only their own account. The API checks the role, not just the screen. Decided by the owner on 2027-01-01.
 - **The name in the household** is the only personal detail left. The person can have it replaced by “Former member” while deleting.
 - **Deletion is final** and asks for confirmation. Here rows are really removed, not hidden.
@@ -534,7 +537,7 @@ erDiagram
     user ||--o{ session : "signs in on devices"
     user ||--o{ account : "has sign-in methods"
     user ||--|| user_settings : "has"
-    user |o--|| member : "is the login of"
+    user |o--o{ member : "is the login of"
 
     household ||--|{ member : "has"
     household ||--o{ invite : "has"
@@ -577,6 +580,7 @@ How to read it: `||` is exactly one, `|o` or `o|` is none or one, `o{` is none o
 | Who is attached to an expense? | One payer, and optionally one member it was for |
 | How many expenses come from a fixed cost? | Many, at most one a month; an everyday expense has no fixed cost |
 | How many logins can a member have? | None or one; a child or pet has none |
+| How many households can a login belong to? | Many, with one member in each. It can own at most 10 |
 | Whose is an income? | One member’s, or the whole household’s; a member can have many incomes |
 | How many incomes come from a fixed income? | Many, at most one a month; a one-off income has no rule |
 
@@ -631,7 +635,7 @@ Each household has at most one rate for each pair of currencies.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | household_id | → household | The household this member belongs to |
-| user_id | → user, optional | Set only if this member signs in; unique, so one login belongs to one household |
+| user_id | → user, optional | Set only if this member signs in; unique together with household_id, so a login can belong to several households but is only once in each |
 | display_name | text | Short name shown in the household; can differ from the Google name |
 | type | adult, child, pet | What kind of member this is |
 | role | owner, editor; optional | Permissions; empty for members without a login |

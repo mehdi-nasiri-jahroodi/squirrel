@@ -5,13 +5,14 @@ import {
   type QueryClient,
   QueryObserver,
 } from "@tanstack/react-query";
-import { createHouseholdMutation, type Me, meQuery } from "./me";
+import { createHouseholdMutation, householdQuery } from "./household";
+import { type Me, meQuery } from "./me";
 import { createQueryClient } from "./query-client";
 import { type RequestError, sendRequest } from "./request-error";
 import { registerMutation, signInMutation, signOutMutation } from "./sign-in";
 
-const ALEX: Me = { id: "alex", name: "Alex", household: null };
-const ROBIN: Me = { id: "robin", name: "Robin", household: null };
+const ALEX: Me = { id: "alex", name: "Alex", households: [] };
+const ROBIN: Me = { id: "robin", name: "Robin", households: [] };
 const LOGIN = { name: "Robin", email: "robin@example.com", password: "invented-password" };
 
 let queryClient: QueryClient;
@@ -78,60 +79,63 @@ test("after signing in, an open page loads the new person", async () => {
 });
 
 const NEW_HOME = {
+  id: "home",
   name: "Our home",
   displayCurrency: "EUR" as const,
   timeZone: "Europe/Berlin",
   displayName: "Alex",
   otherMembers: [],
 };
-const HOME = { ...NEW_HOME, id: "home", members: [], categories: [] };
+const HOME = { ...NEW_HOME, members: [{ id: "member" }], categories: [] };
+const KNOWN_HOME = { id: "home", name: "Our home", role: "owner", memberCount: 1 };
+const createHome = () => run(createHouseholdMutation(queryClient), NEW_HOME);
 
 test("a new home is known at once, without another request", async () => {
   answers = [() => Response.json(HOME, { status: 201 })];
 
-  await run(createHouseholdMutation(queryClient), NEW_HOME);
+  await createHome();
 
-  expect(queryClient.getQueryData(meQuery.queryKey)).toMatchObject({ household: { id: "home" } });
+  expect(queryClient.getQueryData(meQuery.queryKey)).toMatchObject({ households: [KNOWN_HOME] });
+  expect(queryClient.getQueryData(householdQuery("home").queryKey)).toMatchObject({ id: "home" });
   expect(request).toHaveBeenCalledTimes(1);
 });
 
-test.each([
-  { failure: "the answer was lost", answer: () => Response.error() },
-  { failure: "the home exists already", answer: refuse("household_exists", 409) },
-])("when $failure, the home is known before the failure is", async ({ answer }) => {
-  answers = [answer, () => Response.json({ ...ALEX, household: HOME })];
+test("when the answer is lost, the home is found by sending the same ID again", async () => {
+  answers = [() => Response.error(), () => Response.json(HOME, { status: 201 })];
 
-  const known = await run(createHouseholdMutation(queryClient), NEW_HOME).catch(() =>
-    queryClient.getQueryData(meQuery.queryKey),
-  );
+  await createHome();
 
-  expect(known).toMatchObject({ household: { id: "home" } });
+  expect(queryClient.getQueryData(meQuery.queryKey)).toMatchObject({ households: [KNOWN_HOME] });
 });
 
-test.each([
-  { result: "is saved", answer: () => Response.json(HOME, { status: 201 }) },
-  { result: "is saved but the answer gets lost", answer: () => Response.error() },
-])("when a home $result, a late answer from before does not hide it", async ({ answer }) => {
+test("when a home is saved, a late answer from before does not hide it", async () => {
   const late = Promise.withResolvers<Response>();
-  answers = [() => late.promise, answer, () => Response.json({ ...ALEX, household: HOME })];
+  answers = [() => late.promise, () => Response.json(HOME, { status: 201 })];
   const before = queryClient.query({ ...meQuery, staleTime: 0 }).catch(() => {});
 
-  const saving = run(createHouseholdMutation(queryClient), NEW_HOME).catch(() => {});
+  const saving = createHome();
   // Long enough for the save, which must not wait for the late answer.
   await Bun.sleep(20);
   late.resolve(Response.json(ALEX));
   await Promise.all([before, saving]);
 
-  expect(queryClient.getQueryData(meQuery.queryKey)).toMatchObject({ household: { id: "home" } });
+  expect(queryClient.getQueryData(meQuery.queryKey)).toMatchObject({ households: [KNOWN_HOME] });
 });
 
-test("without a connection, creating a home fails after asking once more", async () => {
-  const failure = await run(createHouseholdMutation(queryClient), NEW_HOME).catch(
-    (cause: RequestError) => cause,
-  );
+test("without a connection, creating a home fails after trying once more", async () => {
+  const failure = await createHome().catch((cause: RequestError) => cause);
 
   expect(failure).toMatchObject({ code: "no_connection" });
   expect(request).toHaveBeenCalledTimes(2);
+});
+
+test("a refused home is not sent again", async () => {
+  answers = [refuse("too_many_households", 409)];
+
+  const failure = await createHome().catch((cause: RequestError) => cause);
+
+  expect(failure).toMatchObject({ code: "too_many_households" });
+  expect(request).toHaveBeenCalledTimes(1);
 });
 
 test("someone who is not signed in is asked only once, and that is no failure", async () => {

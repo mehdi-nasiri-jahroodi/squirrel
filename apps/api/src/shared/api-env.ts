@@ -3,11 +3,7 @@ import type { RequestIdVariables } from "hono/request-id";
 import type { Db } from "../db/client";
 import type { Auth, AuthBindings } from "./auth";
 
-export type SignedInPerson = {
-  userId: string;
-  // Empty until the person has set up a household.
-  member: { id: string; householdId: string } | null;
-};
+export type SignedInPerson = { userId: string };
 
 export type Bindings = AuthBindings & {
   DB: D1Database;
@@ -22,6 +18,8 @@ export type ApiEnv = {
     db: Db;
     auth: Auth;
     person?: SignedInPerson;
+    // Set by requireHousehold, once it is proven that the person belongs to it.
+    householdId?: string;
     // Set by a route that fails but still answers normally. The log shows it as an error.
     failure?: string;
   };

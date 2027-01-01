@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import type { Page } from "playwright";
 import { openApp } from "./open-app.ts";
-import { signedInAs } from "./signed-in-as.ts";
+import { signInAs } from "./signed-in-as.ts";
 import { button, field, fillRegister, hasFocus, PASSWORD } from "./sign-in-page.ts";
 
 // Whole visits with the real API. All of them count as one caller, with 10 requests a minute to
@@ -126,19 +126,18 @@ test("each new page has a title and takes the focus, but not the first one", asy
 
 test("a tab notices when another tab signed in someone else", async () => {
   const page = getPage();
-  let person = signedInAs("Alex");
-  await page.route("**/api/me", (route) => route.fulfill({ body: person }));
+  await signInAs(page, "Alex");
   await page.goto("/");
   await page.getByRole("heading", { name: "Home of Alex" }).waitFor();
 
-  person = signedInAs("Robin");
+  await signInAs(page, "Robin");
   await comeBack(page);
   await page.getByRole("heading", { name: "Home of Robin" }).waitFor();
 }, 30_000);
 
 test("a sign-out that fails is said, and the person stays signed in", async () => {
   const page = getPage();
-  await page.route("**/api/me", (route) => route.fulfill({ body: signedInAs("Alex") }));
+  await signInAs(page, "Alex");
   await page.route("**/api/auth/sign-out", (route) => route.fulfill({ status: 500 }));
   await page.goto("/");
   await button(page, "Sign out").click();
@@ -155,7 +154,7 @@ test("after being led to another page, the back button goes where the person cam
   await page.goBack();
   await page.getByRole("heading", { name: "Page not found" }).waitFor();
 
-  await page.route("**/api/me", (route) => route.fulfill({ body: signedInAs("Alex") }));
+  await signInAs(page, "Alex");
   await page.goto("/nowhere");
   await page.goto("/sign-in");
   await page.getByRole("heading", { name: "Home of Alex" }).waitFor();

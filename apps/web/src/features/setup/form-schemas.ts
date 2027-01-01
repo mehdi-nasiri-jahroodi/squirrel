@@ -18,7 +18,7 @@ const memberName = required
 // The same rules as in the API, with our messages.
 export const memberFormSchema = newMemberSchema.extend({ displayName: memberName });
 
-export const setupFormSchema = newHouseholdSchema.extend({
+export const setupFormSchema = newHouseholdSchema.omit({ id: true }).extend({
   name: required
     .max(MAX_HOME_NAME_LENGTH, "too_long" satisfies FormError)
     .pipe(newHouseholdSchema.shape.name),

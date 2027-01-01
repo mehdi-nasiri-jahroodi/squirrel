@@ -145,7 +145,7 @@ You start each phase without remembering the earlier ones, so look before you wr
 
 ## Data safety
 
-- Take the household from the signed-in session, never from the request.
+- The address names the household. The shared check proves that the signed-in person belongs to it, before anything else runs. Never take it from a request body.
 - Check that every category, member and rule ID in a request belongs to that household. Add a test for the refusal.
 - Every update or delete of an editable row checks its `version` in the same statement and raises it. If it does not match, save nothing and answer `edit_conflict` with the current row.
 - Only `member` refers to a login. Expenses and other data refer to members.
