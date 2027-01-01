@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./routes": "./src/routes.ts",
     "./testing": "./src/testing/api-server.ts"
   },
   "scripts": {

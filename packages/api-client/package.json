@@ -1,0 +1,23 @@
+{
+  "name": "@squirrel/api-client",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "bun check",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@squirrel/schemas": "workspace:*",
+    "@tanstack/react-query": "5.109.0",
+    "hono": "5.0.6",
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@squirrel/api": "workspace:*",
+    "@types/react": "19.3.4"
+  }
+}

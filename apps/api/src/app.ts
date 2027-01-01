@@ -2,9 +2,8 @@ import { Hono } from "hono";
 import { except } from "hono/combine";
 import { requestId } from "hono/request-id";
 import { createDb } from "./db/client";
-import { authRoutes } from "./features/auth/auth.routes";
 import { createDevSignInRoutes } from "./features/dev-sign-in/dev-sign-in.routes";
-import { healthRoutes } from "./features/health/health.routes";
+import { apiRoutes } from "./routes";
 import type { ApiEnv } from "./shared/api-env";
 import { createAuth } from "./shared/auth";
 import { answerError, answerNotFound } from "./shared/error-answers";
@@ -32,8 +31,7 @@ export function createApp() {
   app.notFound(answerNotFound);
   app.onError(answerError);
 
-  app.route("/api/health", healthRoutes);
-  app.route("/api/auth", authRoutes);
+  app.route("/api", apiRoutes);
   // The build replaces this condition with false and removes the route.
   if (import.meta.env.DEV) app.route("/api/dev/sign-in", createDevSignInRoutes());
 

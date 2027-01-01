@@ -40,7 +40,10 @@ export function createSignInClient(database: D1Database) {
     );
   }
 
-  // A trial route that shows who is signed in, because no real route does yet.
+  const get = (path: string, cookie = "") =>
+    createApp().request(path, { headers: { Cookie: cookie } }, bindings);
+
+  // A trial route that shows what the other routes know about the person, with the IDs.
   function askWhoIsSignedIn(cookie: string, changes: Partial<Bindings> = {}) {
     const app = createApp();
     app.get("/api/trial", (context) => context.json(context.get("person") ?? null));
@@ -79,11 +82,12 @@ export function createSignInClient(database: D1Database) {
   }
 
   return {
+    get,
     post,
     askWhoIsSignedIn,
     signInWithGoogle,
-    register: (email: string) =>
-      post("/api/auth/register", { body: { name: NAME, email, password: PASSWORD } }),
+    register: (email: string, name = NAME) =>
+      post("/api/auth/register", { body: { name, email, password: PASSWORD } }),
     signIn: (email: string, password = PASSWORD) =>
       post("/api/auth/sign-in", { body: { email, password } }),
     readPerson: async (cookie: string): Promise<unknown> => (await askWhoIsSignedIn(cookie)).json(),

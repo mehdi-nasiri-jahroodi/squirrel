@@ -15,6 +15,7 @@ const STATUSES: Record<ErrorCode, ContentfulStatusCode> = {
   member_not_found: 404,
   category_not_found: 404,
   email_taken: 409,
+  household_exists: 409,
   too_many_requests: 429,
   internal_error: 500,
 };

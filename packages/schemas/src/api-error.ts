@@ -10,6 +10,7 @@ const errorCodeSchema = z.enum([
   "member_not_found",
   "category_not_found",
   "email_taken",
+  "household_exists",
   "too_many_requests",
   "internal_error",
 ]);
