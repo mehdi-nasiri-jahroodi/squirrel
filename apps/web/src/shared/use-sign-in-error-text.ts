@@ -1,6 +1,6 @@
 import { RequestError } from "@squirrel/api-client";
 import { useTranslation } from "@squirrel/i18n";
-import { useErrorText } from "../../shared/use-error-text";
+import { useErrorText } from "./use-error-text";
 
 // Checking a password can need more computing time than Cloudflare allows. Google does not.
 export function useSignInErrorText() {

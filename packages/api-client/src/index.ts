@@ -8,5 +8,6 @@ export {
   useRemoveAccess,
 } from "./people";
 export { createQueryClient } from "./query-client";
+export { type ReceivedInvite, useAcceptInvite, useReceivedInvite } from "./received-invite";
 export { RequestError } from "./request-error";
 export { useRegister, useSignIn, useSignOut, useStartGoogleSignIn } from "./sign-in";

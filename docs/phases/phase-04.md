@@ -6,8 +6,8 @@
 
 Last updated: 2027-01-01.
 
-- **Done:** step 1, several homes in the API. Step 2, switching homes. Step 3, invites and people in the API. Step 4, the People page.
-- **Remains:** steps 5 and 6. Until step 5, a link leads to "Page not found".
+- **Done:** step 1, several homes in the API. Step 2, switching homes. Step 3, invites and people in the API. Step 4, the People page. Step 5, the page for the invited person.
+- **Remains:** step 6, with the owner: a real invite between two phones, and the computing times.
 - **Started before Phase 3 was complete,** with the owner's yes. What is open there needs real accounts and a phone, and changes no code here.
 - **Each step is a pull request on top of the one before,** and they are merged in that order.
 
@@ -193,7 +193,7 @@ The role comes from the server and the name from the list. The Google name or em
 
 - The page for an ended link does not name the inviter, unlike the older picture. Otherwise an old link would reveal names forever.
 - **Surviving the sign-in:** the page keeps the secret in `sessionStorage`, which belongs to this tab. Google and registering both lead back to `/`, and `/` leads to the waiting invite. So nothing changes in the sign-in itself, and no secret goes to Google or Better Auth.
-- It is forgotten after joining, after "Not now", and when the link has ended. Signing out keeps it, for "Use another account".
+- Only an open invite waits. It is forgotten after joining, after "Not now", when the link has ended, and when the person is already in the home. Otherwise every start of the app would lead here again. Signing out keeps it, for "Use another account".
 - **The secret stays in the address** while the page is open. Some messaging apps open links in their own browser, where Google refuses to work. "Open in Safari" or "Open in Chrome" then still has the whole link. Signing in with a password works everywhere.
 - Google's status "Testing" does not stop an invited person, because we ask only for name and email. See [Manage App Audience](https://support.google.com/cloud/answer/15549945).
 
@@ -208,7 +208,7 @@ The role comes from the server and the name from the list. The Google name or em
 | New or moved | Why |
 | --- | --- |
 | `MemberForm` and its schema move from `features/setup` to `apps/web/src/shared` | A second feature uses them |
-| `GoogleButton` and the frame of `SignInLayout` move to `apps/web/src/shared` | Same. The frame takes its panel texts from outside |
+| `GoogleButton` and the frame of `SignInLayout`, now `BrandLayout`, move to `apps/web/src/shared` | Same. The frame takes its panel texts from outside |
 | `ListRow` can be chosen, with a check | Switcher. Shown in the kitchen sink |
 | `PageHeader` can place something beside its title (`titleMenu`) | The list of homes opens from the title of "Our home". The places in `TopBar` and above a page title wait for Phase 5, where they are first used |
 | `ResponsivePopover` in `packages/ui` | The list of homes: beside its button on the web, a sheet on a phone. The calendar of Phase 5 can use it too |
@@ -270,7 +270,7 @@ On 2027-01-01, in a copy outside the repository:
 
 **Homes**
 
-- [ ] One login owns a home and is editor in another, and sees the right people and categories in each.
+- [x] One login owns a home and is editor in another, and sees the right people and categories in each.
 - [x] A test proves for every address that a home of others is refused exactly like one that does not exist.
 - [x] Two tabs show two homes, and a change in one never reaches the other.
 - [x] Creating a home twice with the same ID saves it once. The 11th own home is refused.
@@ -280,16 +280,16 @@ On 2027-01-01, in a copy outside the repository:
 
 - [x] Someone new, and someone already in the list, can be invited.
 - [ ] A second person joins the first home from their own phone, and no extra home is created.
-- [ ] Used, expired, cancelled, replaced and invented links all show the same page.
+- [x] Used, expired, cancelled, replaced and invented links all show the same page.
 - [x] Of two people who accept at the same moment, one joins.
-- [ ] The invite survives Google, registering with a password, and signing in with a password.
+- [x] The invite survives Google, registering with a password, and signing in with a password. Google was tested with an invented answer; step 6 tests the real one.
 - [x] An editor cannot invite, add, cancel or remove access, also not by calling the API directly.
 - [x] After access is removed, the next request is refused, and the person's name stays in the list.
 - [x] No secret is in the database or in a log.
 
 **Screens**
 
-- [ ] All pages work in light, dark and right to left, with a keyboard, and without a mistake found by axe.
+- [x] All pages work in light, dark and right to left, with a keyboard, and without a mistake found by axe.
 - [ ] The computing time of `/api/me`, opening a home, and opening and accepting an invite is written here.
 
 ## Changes to other documents

@@ -63,3 +63,10 @@ const PASSING_FAILURES: RequestErrorCode[] = ["internal_error", "service_busy", 
 // Asking again helps only when the cause can pass. Any other answer would stay the same.
 export const shouldRetry = (failures: number, { code }: RequestError) =>
   failures < 3 && PASSING_FAILURES.includes(code);
+
+// For a change that can be sent twice without harm, in case only the answer was lost. Only once and
+// at once, so a person without a connection does not wait for the message.
+export const retryOnce = {
+  retry: (failures: number, error: RequestError) => failures < 1 && shouldRetry(failures, error),
+  retryDelay: 0,
+};

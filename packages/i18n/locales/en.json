@@ -121,6 +121,56 @@
       "text_other": "Owner, {{count}} people"
     }
   },
+  "invite": {
+    "account": {
+      "action": "Use another account",
+      "text": "Signed in as {{name}}."
+    },
+    "already_in": {
+      "text": "This link is for {{name}}.",
+      "title": "You are already in {{home}}"
+    },
+    "ended": {
+      "text": "Invites work once, for seven days. Ask for a new one.",
+      "title": "This invite has ended"
+    },
+    "ended_signed_out": {
+      "text": "If you have joined already, sign in."
+    },
+    "expiry": {
+      "text": "This link works once and ends on {{day}}."
+    },
+    "join": {
+      "action": "Join {{home}}"
+    },
+    "leave": {
+      "action": "Not now"
+    },
+    "open": {
+      "text": "You join as {{name}}. Everyone with a login sees and edits the same expenses.",
+      "title": "{{inviter}} invited you to {{home}}"
+    },
+    "open_home": {
+      "action": "Open {{home}}"
+    },
+    "other_homes": {
+      "text_one": "You keep your home, {{home}}, and can switch between them.",
+      "text_other": "You keep your {{count}} homes and can switch between them."
+    },
+    "page": {
+      "title": "Invite"
+    },
+    "register": {
+      "action": "Create an account with email"
+    },
+    "sign_in": {
+      "action": "Go to sign in",
+      "text": "Already have an account?"
+    },
+    "start": {
+      "action": "Go to the start"
+    }
+  },
   "member_type": {
     "adult": "Adult",
     "child": "Child",

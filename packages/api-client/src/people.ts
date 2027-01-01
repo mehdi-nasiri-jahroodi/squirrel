@@ -9,7 +9,7 @@ import type { InferResponseType } from "hono/client";
 import { api } from "./api";
 import { householdQuery } from "./household";
 import { meQuery } from "./me";
-import { loadAnswer, type RequestError, sendRequest, shouldRetry } from "./request-error";
+import { loadAnswer, retryOnce, sendRequest } from "./request-error";
 
 const { members, invites } = api.households[":householdId"];
 
@@ -22,12 +22,6 @@ async function reloadPeople(queryClient: QueryClient, householdId: string) {
     queryClient.invalidateQueries({ queryKey: meQuery.queryKey }),
   ]);
 }
-
-// The same request again changes nothing more, so a lost answer is asked for once more.
-const retryOnce = {
-  retry: (failures: number, error: RequestError) => failures < 1 && shouldRetry(failures, error),
-  retryDelay: 0,
-};
 
 // Done when the list shows the change. A failure can mean that the list is old, for example because
 // the person has joined in the meantime.
