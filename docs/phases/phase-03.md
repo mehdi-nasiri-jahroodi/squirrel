@@ -6,10 +6,9 @@
 
 Last updated: 2027-01-01.
 
-- **Done:** step 1, tables and household check. Step 2, sign-in in the API, built and tested but not online yet.
-- **Before step 2 is merged:** the owner sets the four secrets in Cloudflare and tries the real Google sign-in on the laptop.
-- **Next step:** step 3, household setup in the API.
-- **Moved:** each error code, and its text in `en.json`, is added in the step that first uses it. `readBody` and the type imports of `D1Database` and `RateLimit` came in step 2 instead of 3, because it needed them.
+- **Done:** step 1, tables and household check. Step 2, sign-in in the API, online since 2027-01-01; signing in with Google works on the laptop and on the public address. Step 3, household setup in the API and `packages/api-client`.
+- **Next step:** step 4, the sign-in and register pages.
+- **Moved:** the text of each error code in `en.json` is added in the step that first shows it. `useHealth` stays in `apps/web` until step 5 deletes it.
 
 **Goal:** a person registers with Google or with email and password, sets up their home once, and from then on every request can see and change only that home.
 
@@ -228,7 +227,7 @@ Opening an address that does not fit leads to the one that does. An unknown addr
 
 - The first loading shows `Skeleton`, a failure `ErrorState`.
 - **The open point from Phase 2, decided:** once a load has failed, `ErrorState` stays until data arrives, with `isRetrying` while it tries again. TanStack Query sets the status back to pending on a retry, so the hook also looks at `errorUpdateCount`. "Try again" then keeps its focus.
-- `not_signed_in` in any answer clears the loaded data and leads to `/sign-in`. Signing out clears it too, so the next person on the device sees nothing.
+- **Step 4 builds this:** `not_signed_in` in any answer clears the loaded data and leads to `/sign-in`. Signing out clears it too, so the next person on the device sees nothing.
 
 ### API client
 
@@ -261,7 +260,7 @@ New in `packages/schemas`, each with a text in `en.json`:
 | `no_household`, `wrong_origin` | 403 |
 | `member_not_found`, `category_not_found` | 404 |
 | `household_exists`, `email_taken` | 409 |
-| `service_busy` | 503, set by the API client |
+| `service_busy`, `no_connection` | Only in `packages/api-client`, because the API itself never sends them |
 
 Services throw one shared `AppError` with a code. `error-answers.ts` turns it into the answer. The request log treats it as a normal answer, so an expected refusal does not appear in Cloudflare's Issues.
 
@@ -313,7 +312,7 @@ On 2026-12-31, in a copy outside the repository, with the versions installed the
   - Laptop: `http://localhost:5173/api/auth/callback/google`
   - Live: the public address followed by `/api/auth/callback/google`
 - [x] Put the laptop values into `apps/web/.env`, using the names in `.env.example`.
-- [ ] In the Cloudflare dashboard, under the Worker's "Variables and Secrets", add as type "Secret": `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `APP_URL`. `openssl rand -base64 32` makes the first one; use another one on the laptop. Never paste a value into a chat.
+- [x] In the Cloudflare dashboard, under the Worker's "Variables and Secrets", add as type "Secret": `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `APP_URL`. `openssl rand -base64 32` makes the first one; use another one on the laptop. Never paste a value into a chat.
 
 **Later:**
 
@@ -328,11 +327,11 @@ Google shows the address of the app instead of its name until the brand is verif
 
 **Access**
 
-- [ ] With two households, a test proves that `/api/me` shows only one's own home.
+- [x] With two households, a test proves that `/api/me` shows only one's own home.
 - [x] A test proves that a member or category of another home is refused exactly like one that does not exist.
 - [x] A test proves that the database refuses a row that combines two homes.
-- [ ] A household ID in the request body changes nothing.
-- [ ] Without a session, every address except health and sign-in answers `not_signed_in` or `not_found`.
+- [x] A household ID in the request body changes nothing.
+- [x] Without a session, every address except health and sign-in answers `not_signed_in` or `not_found`.
 
 **Signing in**
 
@@ -349,10 +348,10 @@ Google shows the address of the app instead of its name until the brand is verif
 
 **Setup**
 
-- [ ] A new person sets up a home and finds the 14 categories in the right order.
-- [ ] Two setup requests at the same moment create one home.
-- [ ] A failure in the middle of the setup leaves no rows behind.
-- [ ] Wrong input is refused: unknown currency, unknown time zone, empty name, 21 members.
+- [x] A new person sets up a home and finds the 14 categories in the right order.
+- [x] Two setup requests at the same moment create one home.
+- [x] A failure in the middle of the setup leaves no rows behind.
+- [x] Wrong input is refused: unknown currency, unknown time zone, empty name, 21 members.
 
 **Screens and operation**
 
@@ -369,7 +368,7 @@ To be made during the phase, after the owner's yes to this file:
 
 | Document | Change |
 | --- | --- |
-| `docs/plan.md` | The router in "Stack"; close the question about the currency |
+| `docs/plan.md` | The router in "Stack" |
 | `AGENTS.md` | TanStack Router and `apps/web` pages in "Stack" |
 | `docs/phases/phase-02.md` | `ListRow` becomes a link in Phase 5, because no row of Phase 3 leads to another page |
 | `docs/phases/phase-04.md` | An invited person can also register with a password. The invite must survive registering |

@@ -112,7 +112,7 @@ Phases 0 to 11 are the MVP. Phases 12 to 18 come later, in an order that can cha
 ### Phase 3: Sign-in and household
 
 - Add Better Auth with Google, and email with password as a trial. Everyone with the link can register. App tables reference the internal user ID, never the Google ID or email, so a new sign-in method changes no app table.
-- After a first sign-in without an invite, show household setup: name, currency, time zone and members. Add the starting categories.
+- After a first sign-in without an invite, show household setup: name, currency, time zone and members. No currency is chosen in advance, because it cannot be changed after the first entry. Add the starting categories.
 - Add the household check to every API route, including every category, member and rule ID sent by the app.
 
 **Done when:** you can sign in, and tests prove one household can neither read another’s data nor attach its categories or members.
@@ -934,7 +934,7 @@ These start in Phase 0, because every later request builds on them.
 { "code": "category_not_found", "requestId": "a1b2c3" }
 ```
 
-- The codes are listed once in `packages/schemas`, so the app knows all of them and has a text for each.
+- The codes are listed once in `packages/schemas`, so the app knows all of them and has a text for each. Two more exist only in `packages/api-client`, for when the API could not answer: `service_busy` and `no_connection`.
 - `field` names the wrong field of `invalid_input`. `details` is added only where the app needs more, such as the current entry for `edit_conflict`.
 - An unexpected failure is always `internal_error`. The real cause goes to the log, never to the app.
 - The app shows a plain sentence. For an unexpected error it also shows the request ID, which finds the log entry.
@@ -1014,7 +1014,6 @@ The project’s code name is **squirrel**. In English, to “squirrel away” mo
 
 Open questions:
 
-- [ ] Which display currency should the first household use? Needed in Phase 3; the sheet is formatted in dollars.
 - [ ] Should the logo use a small turquoise accent beside the indigo?
 - [ ] What is the final product name and domain? The domain is needed in Phase 16 and the name in Phase 17.
 

@@ -58,6 +58,19 @@
         "vite-plugin-svgr": "5.2.0",
       },
     },
+    "packages/api-client": {
+      "name": "@squirrel/api-client",
+      "dependencies": {
+        "@squirrel/schemas": "workspace:*",
+        "@tanstack/react-query": "5.109.0",
+        "hono": "5.0.6",
+        "react": "19.3.1",
+      },
+      "devDependencies": {
+        "@squirrel/api": "workspace:*",
+        "@types/react": "19.3.4",
+      },
+    },
     "packages/core": {
       "name": "@squirrel/core",
       "dependencies": {
@@ -494,6 +507,8 @@
     "@speed-highlight/core": ["@speed-highlight/core@1.2.24", "", {}, "sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw=="],
 
     "@squirrel/api": ["@squirrel/api@workspace:apps/api"],
+
+    "@squirrel/api-client": ["@squirrel/api-client@workspace:packages/api-client"],
 
     "@squirrel/core": ["@squirrel/core@workspace:packages/core"],
 

@@ -1,13 +1,12 @@
 # Notes for the next session
 
-**Last step (2027-01-01):** Phase 3, step 2: sign-in in the API. Next: set the secrets in Cloudflare before the merge, then step 3, household setup in the API. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
+**Last step (2027-01-01):** Phase 3, step 3: household setup in the API and the typed client. Next: step 4, the sign-in and register pages. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
 
 Things an agent needs to know that fit in no other document. The rule is in `AGENTS.md`, section "Keep the docs up to date". Correct or delete a note that is no longer true.
 
 - **Lint config (2026-12-29):** `bun lint --config <file>` ignored every file when tried with our TOML config in Bun 1.5.0. `bun --config=<file> lint` works, so `scripts/check-file-size.ts` uses that form.
 - **Database ID (2026-12-29):** local and production databases share one ID. A `cf d1` command without `--local` changes production, so use `bun run db:reset` for local work.
 - **API tests (2026-12-29):** they run the built Worker, so run them with `bun run verify` or build `apps/web` first. A plain `bun test` can test an old build.
-- **Health hook (2026-12-29):** `useHealth` is in `apps/web` only because Phase 0 allows one shared package. Move it to `packages/api-client` when that package is created.
 - **drizzle-kit (2026-12-29):** it exits with 0 even after an error and cannot write to an absolute path. `check-migrations.ts` therefore reads its output.
 - **Public address (2026-12-30):** the repository is public, so never write the address of the app in it. The deploy job hides it in its log.
 - **ws override (2026-12-31):** `overrides` in `package.json` lifts `ws` to 8.23.4 because of security warnings. Cloudflare's tools pin 8.23.1. Remove it once they use 8.23.4 or newer.
