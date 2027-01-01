@@ -26,7 +26,7 @@ Not in the MVP: several currencies, receipt scanning, native apps, a second lang
 
 | Screen | What it does | Phase |
 | --- | --- | --- |
-| Sign in | Google sign-in | 3 |
+| Sign in, register | Google, or email with password | 3 |
 | Household setup | Name, currency and members, on first use | 3 |
 | Accept invite | Shows the household and member being joined | 4 |
 | Add expense | Records an expense or refund | 5 |
@@ -111,7 +111,7 @@ Phases 0 to 11 are the MVP. Phases 12 to 18 come later, in an order that can cha
 
 ### Phase 3: Sign-in and household
 
-- Add Better Auth with Google. App tables reference the internal user ID, never the Google ID or email, so a new sign-in method changes no app table.
+- Add Better Auth with Google, and email with password as a trial. Everyone with the link can register. App tables reference the internal user ID, never the Google ID or email, so a new sign-in method changes no app table.
 - After a first sign-in without an invite, show household setup: name, currency, time zone and members. Add the starting categories.
 - Add the household check to every API route, including every category, member and rule ID sent by the app.
 
@@ -237,13 +237,14 @@ Phases 0 to 11 are the MVP. Phases 12 to 18 come later, in an order that can cha
 ### Phase 16: More ways to sign in
 
 - Buy a domain and add email-code sign-in, linked to existing users by verified email.
-- Test password sign-in against the CPU limit before offering it.
+- Confirm email addresses, let people reset a password, and join Google and a password in one login. Passwords themselves exist since Phase 3, if the trial there went well.
 
 **Done when:** an existing Google user can sign in by email code and sees the same household.
 
 ### Phase 17: Public release
 
 - Add account deletion, as described in “Export and account deletion”, a privacy policy, a review of all request limits, automatic off-site backups, and monitoring of browser errors and uptime with email alerts, as described in “Errors, logs, limits and monitoring”.
+- Registration is open since Phase 3. If the link is shared with strangers earlier, account deletion and the privacy policy are needed earlier too.
 - Publish on Google Play, then decide on iOS.
 
 **Done when:** a stranger can sign up, use the app, export their data and delete the account without help.
@@ -277,7 +278,7 @@ TypeScript runs everywhere, so types and business rules are written once. One Cl
 | Database | Cloudflare D1 (SQLite) | Relational data, no server to run, exportable as SQL |
 | Database access | Drizzle ORM + migrations | Schema in TypeScript; eases a later move to Turso or Postgres |
 | Validation | Zod | The same schemas check forms and API input |
-| Sign-in | Better Auth, Google only in the MVP | Users stay in our own database; other sign-in methods can be added later |
+| Sign-in | Better Auth, with Google and with email and password | Users stay in our own database; other sign-in methods can be added later |
 | Email | Resend | Not in the MVP; added with email codes |
 | Web | React + Vite, installable as a PWA | The app sits behind a login, so it needs no server rendering |
 | Server state | TanStack Query | Same caching approach in web and mobile |
@@ -309,7 +310,7 @@ At the D1 daily limit, queries return errors until the reset at 00:00 UTC; nothi
 
 Three costs fall outside the free tiers:
 
-- **A domain, before anyone else can use email codes.** Without a verified domain, Resend [delivers only to the account owner’s address](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain). The MVP uses Google sign-in only, so it needs no domain.
+- **A domain, before anyone else can use email codes.** Without a verified domain, Resend [delivers only to the account owner’s address](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain). The MVP sends no email, so it needs no domain.
 - **Google Play: [$25 once](https://support.google.com/googleplay/android-developer/answer/6112435).** Installing a build directly on your own phone needs no Play account.
 - **Apple: about $99 a year**, only when publishing to the App Store (approximate, not checked).
 
@@ -586,12 +587,12 @@ Every app table except `user_settings` has an `id` (text). Every app table has `
 | Field | Type | Meaning |
 | --- | --- | --- |
 | id | text | Internal ID used by all other tables |
-| name | text | Full name as Google provides it; there is no username and no separate first or last name |
-| email | text, unique | Google email address |
+| name | text | Full name as Google provides it or as typed when registering; there is no username and no separate first or last name |
+| email | text, unique | Email address of the login |
 | emailVerified | yes/no | Whether the address is confirmed |
 | image | text, optional | Profile picture URL |
 
-Better Auth also creates **session** (one row per signed-in device), **account** (one row per sign-in method, such as Google) and **verification** (short-lived codes). The app never edits these directly.
+Better Auth also creates **session** (one row per signed-in device), **account** (one row per sign-in method, such as Google; for a password only its hash) and **verification** (short-lived codes). The app never edits these directly.
 
 **household**
 
@@ -911,7 +912,7 @@ The GitHub repository is public, so no secret or real family data is ever commit
 | BETTER_AUTH_SECRET | Phase 3 | `apps/web/.env` | Worker secret |
 | GOOGLE_CLIENT_ID | Phase 3 | `apps/web/.env` | Worker secret |
 | GOOGLE_CLIENT_SECRET | Phase 3 | `apps/web/.env` | Worker secret |
-| APP_URL | Phase 3 | `apps/web/.env` | Plain setting, not secret |
+| APP_URL | Phase 3 | `apps/web/.env` | Worker secret, because the repository is public and must not show the address |
 
 - **Commit `.env.example`** with every name and no values.
 - **Ignore** `.env*` (except `.env.example`), `.dev.vars*`, `.cloudflare/`, and all database files and backups.
@@ -934,7 +935,7 @@ These start in Phase 0, because every later request builds on them.
 ```
 
 - The codes are listed once in `packages/schemas`, so the app knows all of them and has a text for each.
-- `details` is added only where the app needs it, such as the current entry for `edit_conflict` or the field that is wrong.
+- `field` names the wrong field of `invalid_input`. `details` is added only where the app needs more, such as the current entry for `edit_conflict`.
 - An unexpected failure is always `internal_error`. The real cause goes to the log, never to the app.
 - The app shows a plain sentence. For an unexpected error it also shows the request ID, which finds the log entry.
 

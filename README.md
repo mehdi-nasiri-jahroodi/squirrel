@@ -8,6 +8,7 @@ Needs [Bun](https://bun.com) 1.5.0 and Node 22.19 or later.
 
 ```sh
 bun install
+cp .env.example apps/web/.env # then fill in the values
 bun run db:reset
 bun run dev
 ```

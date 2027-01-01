@@ -8,20 +8,19 @@ import {
   spyOn,
   test,
 } from "bun:test";
-import { createTestServer } from "@cloudflare/test-server";
+import type { D1Database } from "@cloudflare/workers-types";
 import { apiErrorSchema } from "@squirrel/schemas";
 import { eq } from "drizzle-orm";
 import { createApp } from "../app";
 import { createDb } from "../db/client";
 import { category, household, member, user } from "../db/schema";
 import { ALEX, buildSampleData, ROBIN } from "../db/seed";
+import { buildBindings, createApiServer, migrateDatabase } from "../testing/api-server";
 import type { SignedInPerson } from "./api-env";
 import { requireHousehold, requireUser } from "./household-check";
 import { findOwnCategory, findOwnMember } from "./own-rows";
 
-const server = createTestServer({
-  workers: [{ projectDir: `${import.meta.dir}/../../../web` }],
-});
+const server = createApiServer();
 let database: D1Database;
 let log: Mock<typeof console.log>;
 
@@ -35,9 +34,7 @@ function signIn({ userId, memberId, householdId }: typeof ALEX): SignedInPerson 
 
 beforeAll(async () => {
   await server.listen();
-  const worker = server.getWorker();
-  await worker.applyD1Migrations("DB", { dir: `${import.meta.dir}/../../migrations` });
-  database = (await worker.getEnv<{ DB: D1Database }>()).DB;
+  database = await migrateDatabase(server);
   for (const insert of buildSampleData(createDb(database))) await insert;
 });
 beforeEach(() => {
@@ -70,8 +67,7 @@ async function request(path: string, person?: SignedInPerson) {
     return context.json((await findOwnCategory(db, householdId, context.req.param("id"))).id);
   });
 
-  const env = { DB: database, SIGNED_OUT_LIMIT: { limit: async () => ({ success: true }) } };
-  const response = await app.request(`/api/trial/${path}`, {}, env);
+  const response = await app.request(`/api/trial/${path}`, {}, buildBindings({ DB: database }));
   return { status: response.status, body: await response.json() };
 }
 

@@ -1,21 +1,26 @@
 import type { ApiError, ErrorCode } from "@squirrel/schemas";
 import type { Context } from "hono";
+import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { ApiEnv } from "./api-env";
 import { AppError } from "./app-error";
 
 const STATUSES: Record<ErrorCode, ContentfulStatusCode> = {
+  invalid_input: 400,
   not_signed_in: 401,
+  wrong_credentials: 401,
+  wrong_origin: 403,
   no_household: 403,
   not_found: 404,
   member_not_found: 404,
   category_not_found: 404,
+  email_taken: 409,
   too_many_requests: 429,
   internal_error: 500,
 };
 
-function answerWithCode(context: Context<ApiEnv>, code: ErrorCode) {
-  const error: ApiError = { code, requestId: context.get("requestId") };
+function answerWithCode(context: Context<ApiEnv>, code: ErrorCode, field?: string) {
+  const error: ApiError = { code, requestId: context.get("requestId"), ...(field && { field }) };
   return context.json(error, STATUSES[code]);
 }
 
@@ -25,5 +30,10 @@ export function answerNotFound(context: Context<ApiEnv>) {
 
 // The cause of an unexpected error is not in the answer. The request log adds its name to the line.
 export function answerError(cause: Error, context: Context<ApiEnv>) {
-  return answerWithCode(context, cause instanceof AppError ? cause.code : "internal_error");
+  if (cause instanceof AppError) return answerWithCode(context, cause.code, cause.field);
+  // Hono throws this itself when a body is not JSON.
+  if (cause instanceof HTTPException && cause.status === 400) {
+    return answerWithCode(context, "invalid_input");
+  }
+  return answerWithCode(context, "internal_error");
 }

@@ -1,6 +1,6 @@
 # Notes for the next session
 
-**Last step (2026-12-31):** Phase 3, step 1: tables and household check. Next: step 2, sign-in in the API. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
+**Last step (2027-01-01):** Phase 3, step 2: sign-in in the API. Next: set the secrets in Cloudflare before the merge, then step 3, household setup in the API. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
 
 Things an agent needs to know that fit in no other document. The rule is in `AGENTS.md`, section "Keep the docs up to date". Correct or delete a note that is no longer true.
 
@@ -18,3 +18,6 @@ Things an agent needs to know that fit in no other document. The rule is in `AGE
 - **cf d1 raw (2026-12-31):** its `--batch` accepts only text as parameters and answers "Invalid input" for a number. `reset-local-database.ts` therefore sends numbers as text.
 - **Changing a column (2026-12-31):** SQLite cannot change most column rules, so drizzle-kit rebuilds the table with `PRAGMA foreign_keys=OFF`. D1 ignores that, and dropping the old table deletes or unlinks the rows that refer to it. `db:check` refuses such a migration. Add a new column instead, or ask the owner.
 - **Archived rows (2026-12-31):** `findOwnMember` and `findOwnCategory` also return archived rows, which old expenses need. Phase 5 decides whether a new expense may use them.
+- **Development routes (2027-01-01):** keep everything inside a function that `app.ts` calls behind `import.meta.env.DEV`. Code at the top level of such a file stayed in the live build.
+- **A second dev server (2027-01-01):** `bun run dev` refuses to start twice for the same folder. Ask before stopping the owner's. It reads `.env` only when it starts.
+- **cf deploy after a dashboard change (2027-01-01):** in CI, cf 1.4.0 stops when our settings seem to conflict with those in Cloudflare, and always after a change through the API. Keep the name of the database out of `cloudflare.config.ts`, and set secrets in the dashboard.
