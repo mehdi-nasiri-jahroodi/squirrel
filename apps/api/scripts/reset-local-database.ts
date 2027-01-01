@@ -22,7 +22,12 @@ await runOnLocalDatabase(databaseId, ["migrations", "apply"], ["--dir", migratio
 
 // Safe assertion: the statements are only turned into SQL here; cf runs them.
 const sampleData = buildSampleData(createDb({} as D1Database));
-const statements = sampleData.map((insert) => insert.toSQL());
+const statements = sampleData.map((insert) => {
+  const { sql, params } = insert.toSQL();
+  if (params.includes(null)) throw new Error("cf cannot send an empty value. Leave the field out.");
+  // cf accepts only text here. SQLite turns it back into a number in a number column.
+  return { sql, params: params.map(String) };
+});
 await runOnLocalDatabase(databaseId, ["raw"], ["--batch", JSON.stringify(statements)]);
 
 console.log(

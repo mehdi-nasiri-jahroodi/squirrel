@@ -252,7 +252,16 @@ Phases 0 to 11 are the MVP. Phases 12 to 18 come later, in an order that can cha
 
 - Start only after free users stay active.
 - Choose a web payment provider, and check Google Play’s current billing rules for subscriptions used in the Android app.
-- Decide what stays free, and what happens to a household when its plan ends.
+- Decide what stays free, and which extras stop when a household's plan ends.
+
+Decided on 2026-12-31, so that earlier phases do not get in the way. Nothing is built for it before this phase:
+
+- **The household pays, not the person.** One subscription covers all its members, so everyone sees the same features in the shared data.
+- **Roles and paid plans stay separate.** `owner` says what someone may do in the household; the plan says what the household has bought. Never use a role to unlock a paid feature.
+- **Nobody is locked out of their own data.** When a plan ends, only the paid extras stop. Seeing and exporting everything stays possible.
+- **Think before giving a costly feature away for free,** because taking it back later upsets people. Before releasing one that costs money for each use, such as receipt scanning, ask the owner whether it stays free.
+
+The API checks the plan in the same shared place as the household, added in Phase 3. Hiding a feature in the app is only a hint, never the lock.
 
 **Done when:** a test household can subscribe, cancel and keep access to its data.
 
@@ -340,7 +349,7 @@ Rules every phase follows:
 - **A refund is a negative amount** in the same category, so it lowers spending.
 - **An expense date is a calendar date** (`YYYY-MM-DD`), not a timestamp, so time zones never move it to another month. The device fills in its own day; the server never decides it. See “Dates and time zones”.
 - **Every query is scoped by household**, taken from the session and never trusted from the request body.
-- **Every ID sent by the app is checked.** A category, member or rule must belong to the same household. Example: a request naming another family’s category is refused.
+- **Every ID sent by the app is checked.** A category, member or rule must belong to the same household. Example: a request naming another family’s category is refused. The database checks it too: `member` and `category` have a unique key on `household_id` and `id` together, and tables that refer to them use both columns.
 - **Budgets and alerts count everyday costs only.** Everything posted by a fixed-cost rule is left out, and so is a refund of such a cost. Example: a 250 car loan does not use up a 100 Car budget.
 - **A savings target is never an expense.** It does not change income, total spent or left; it only marks the part of “left” the household wants to keep.
 - **A recurring rule posts at most one expense a month**, enforced by a unique key on series and month. Example: if the hourly job runs twice, or two people open the app at the same moment, January still has one rent.
@@ -431,7 +440,7 @@ Everything people can edit has a `version` number. It stops one person from over
 
 | Who deletes the account | What happens |
 | --- | --- |
-| One of several people with a login | The login, email, sessions and personal settings are deleted. The member stays without a login, like a child, so all expenses keep their “Paid by” and “For whom” |
+| One of several people with a login | The login, email, sessions and personal settings are deleted. The member stays without a login and without a role, like a child, so all expenses keep their “Paid by” and “For whom” |
 | The owner, while others have a login | Same, after choosing another person as owner |
 | The last person with a login | The whole household is deleted with everything in it, after a clear warning and an offer to export first |
 

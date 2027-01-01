@@ -1,9 +1,61 @@
+import { STARTING_CATEGORY_KEYS } from "@squirrel/schemas";
 import type { Db } from "./client";
-import { systemChecks } from "./schema";
+import { category, household, member, user } from "./schema";
 
-// Invented data for local use only.
+// Invented data for local use and tests. Two households, so a test can try to reach the other one.
+export const ALEX = { userId: "user-alex", memberId: "member-alex", householdId: "home-alex" };
+export const ROBIN = { userId: "user-robin", memberId: "member-robin", householdId: "home-robin" };
+
+// One insert for each row, because D1 allows only 100 values in a statement.
+function buildCategories(db: Db, householdId: string) {
+  return STARTING_CATEGORY_KEYS.map((defaultKey, sortOrder) =>
+    db
+      .insert(category)
+      .values({ id: `${householdId}-${defaultKey}`, householdId, defaultKey, sortOrder }),
+  );
+}
+
 export function buildSampleData(db: Db) {
   return [
-    db.insert(systemChecks).values({ id: "sample-check", label: "The local database works" }),
+    db.insert(user).values([
+      { id: ALEX.userId, name: "Alex Example", email: "alex@example.com" },
+      { id: ROBIN.userId, name: "Robin Example", email: "robin@example.com" },
+    ]),
+    db.insert(household).values([
+      {
+        id: ALEX.householdId,
+        name: "Our home",
+        displayCurrency: "EUR",
+        timeZone: "Europe/Berlin",
+      },
+      {
+        id: ROBIN.householdId,
+        name: "Robin's place",
+        displayCurrency: "USD",
+        timeZone: "America/New_York",
+      },
+    ]),
+    db.insert(member).values([
+      {
+        id: ALEX.memberId,
+        householdId: ALEX.householdId,
+        userId: ALEX.userId,
+        displayName: "Alex",
+        type: "adult",
+        role: "owner",
+      },
+      { householdId: ALEX.householdId, displayName: "Mika", type: "child" },
+      { householdId: ALEX.householdId, displayName: "Biscuit", type: "pet" },
+      {
+        id: ROBIN.memberId,
+        householdId: ROBIN.householdId,
+        userId: ROBIN.userId,
+        displayName: "Robin",
+        type: "adult",
+        role: "owner",
+      },
+    ]),
+    ...buildCategories(db, ALEX.householdId),
+    ...buildCategories(db, ROBIN.householdId),
   ];
 }

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, type Mock, spyOn, test } from "bun:test";
 import { apiErrorSchema } from "@squirrel/schemas";
 import { createApp } from "./app";
+import { AppError } from "./shared/app-error";
 
 function buildEnv({ withinLimit = true } = {}) {
   return {
@@ -113,4 +114,18 @@ test("an unexpected failure is found by its request ID, without its message", as
   expect(log).not.toHaveBeenCalled();
   expect(logged).toContain(error.requestId);
   expect(body + logged).not.toContain("private detail");
+});
+
+test("an expected failure answers with its code and is logged as a normal answer", async () => {
+  const app = createApp();
+  app.get("/api/trial", () => {
+    throw new AppError("category_not_found");
+  });
+
+  const response = await app.request("/api/trial", {}, buildEnv());
+
+  expect(response.status).toBe(404);
+  expect(apiErrorSchema.parse(await response.json()).code).toBe("category_not_found");
+  expect(log).toHaveBeenCalledTimes(1);
+  expect(errorLog).not.toHaveBeenCalled();
 });

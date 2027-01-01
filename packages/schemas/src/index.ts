@@ -6,7 +6,9 @@ export {
   type BudgetMonth,
   type CalendarDate,
 } from "./calendar";
+export { STARTING_CATEGORY_KEYS, type CategoryKey } from "./category";
 export { healthSchema, type Health } from "./health";
+export { memberRoleSchema, memberTypeSchema, type MemberRole, type MemberType } from "./member";
 export {
   CURRENCY_DECIMALS,
   MAX_AMOUNT_MINOR,

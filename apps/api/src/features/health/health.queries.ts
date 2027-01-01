@@ -1,6 +1,7 @@
 import type { Db } from "../../db/client";
-import { systemChecks } from "../../db/schema";
+import { household } from "../../db/schema";
 
-export function findSystemCheck(db: Db) {
-  return db.select().from(systemChecks).limit(1);
+// Reads no contents, only whether the table answers.
+export function findAnyHousehold(db: Db) {
+  return db.select({ id: household.id }).from(household).limit(1);
 }
