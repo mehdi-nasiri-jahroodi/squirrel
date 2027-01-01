@@ -12,6 +12,7 @@ export {
   MAX_HOME_NAME_LENGTH,
   MAX_MEMBER_NAME_LENGTH,
   MAX_MEMBERS,
+  MAX_OWNED_HOUSEHOLDS,
   newHouseholdSchema,
   newMemberSchema,
   type NewHousehold,

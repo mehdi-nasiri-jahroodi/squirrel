@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import type { Page } from "playwright";
 import { openApp } from "./open-app.ts";
 import { button, field, fillRegister, hasFocus } from "./sign-in-page.ts";
-import { signedInAs } from "./signed-in-as.ts";
+import { signInAs } from "./signed-in-as.ts";
 
 // Setting up a home, and the home page after it. Only some tests use the real API, because all of
 // them together may send 10 requests a minute to /api/auth and 30 others without a sign-in.
@@ -26,9 +26,7 @@ async function register(email: string) {
 
 async function openWithoutApi() {
   const page = getPage();
-  await page.route("**/api/me", (route) =>
-    route.fulfill({ body: signedInAs("Alex", { hasHome: false }) }),
-  );
+  await signInAs(page, "Alex", { hasHome: false });
   await page.goto("/setup");
   await heading(page, "Set up your home").waitFor();
   return page;
@@ -111,47 +109,56 @@ test("setting up a home works with only the keyboard", async () => {
   await page.getByText("Child", { exact: true }).waitFor();
 }, 30_000);
 
-test.each(["the answer is lost", "another tab was faster"])(
-  "when %s, the home opens and no error is shown",
-  async (failure) => {
-    const page = await register(`${failure.length}@example.com`);
-    // In both cases the home exists already when the form learns about the failure.
-    const status = await page.evaluate(async () => {
-      const home = {
-        name: "First home",
-        displayCurrency: "EUR",
-        timeZone: "Europe/Berlin",
-        displayName: "Alex",
-        otherMembers: [],
-      };
-      const answer = await fetch("/api/household", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(home),
-      });
-      return answer.status;
-    });
-    expect(status).toBe(201);
-    if (failure === "the answer is lost") {
-      await page.route("**/api/household", (route) => route.abort());
-    }
-    await chooseEuro(page);
-    // Screen readers also say an error that is there for only a moment.
-    await page.evaluate(() => {
-      new MutationObserver(() => {
-        if (document.querySelector("form [role=alert]")) document.body.dataset.errorShown = "";
-      }).observe(document.body, { childList: true, subtree: true });
-    });
-    await button(page, "Create home").click();
+test("when the answer is lost, the home opens and no error is shown", async () => {
+  const page = await register("lost@example.com");
+  let sent = 0;
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/households")) sent += 1;
+  });
+  // The API saves the home, but the first answer does not arrive.
+  await page.evaluate(() => {
+    const realFetch = window.fetch;
+    const loseAnswer = async (...request: Parameters<typeof fetch>) => {
+      await realFetch(...request);
+      window.fetch = realFetch;
+      throw new TypeError("Failed to fetch");
+    };
+    window.fetch = Object.assign(loseAnswer, { preconnect: realFetch.preconnect });
+  });
+  await chooseEuro(page);
+  // Screen readers also say an error that is there for only a moment.
+  await page.evaluate(() => {
+    new MutationObserver(() => {
+      if (document.querySelector("form [role=alert]")) document.body.dataset.errorShown = "";
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  await button(page, "Create home").click();
 
-    await heading(page, "First home").waitFor();
-    expect(await page.locator("[data-error-shown]").count()).toBe(0);
-    // A message would come a moment later, as one more entry beside the member and the categories.
-    await page.waitForTimeout(300);
-    expect(await page.getByRole("listitem").count()).toBe(15);
-  },
-  30_000,
-);
+  await heading(page, "Our home").waitFor();
+  expect(sent).toBe(2);
+  expect(await page.locator("[data-error-shown]").count()).toBe(0);
+  await page.reload();
+  await heading(page, "Our home").waitFor();
+  // One member and the categories. A message would come a moment later, as one more entry.
+  await page.getByText("Groceries").waitFor();
+  await page.waitForTimeout(300);
+  expect(await page.getByRole("listitem").count()).toBe(15);
+}, 30_000);
+
+test("a home that cannot be loaded says so and can try again", async () => {
+  const page = getPage();
+  await signInAs(page, "Alex");
+  await page.route("**/api/households/home-alex", (route) =>
+    route.fulfill({ status: 404, json: { code: "household_not_found", requestId: "a1b2" } }),
+  );
+  await page.goto("/");
+  await page.getByText("Your home could not be loaded.").waitFor();
+
+  await page.unroute("**/api/households/home-alex");
+  await signInAs(page, "Alex");
+  await button(page, "Try again").click();
+  await page.getByText("Rent", { exact: true }).waitFor();
+}, 30_000);
 
 test("without a connection, the form says so and keeps everything", async () => {
   const page = await openWithoutApi();
@@ -213,9 +220,7 @@ test("when another tab signed in someone else, nothing that was typed stays", as
   await field(page, "Name").fill("Home of Alex");
   await addMember(page, "Sam");
 
-  await page.route("**/api/me", (route) =>
-    route.fulfill({ body: signedInAs("Robin", { hasHome: false }) }),
-  );
+  await signInAs(page, "Robin", { hasHome: false });
   await page.evaluate(() =>
     document.dispatchEvent(new Event("visibilitychange", { bubbles: true })),
   );
@@ -300,7 +305,7 @@ test.each([
     await expectNoMistakes(page);
 
     await page.unroute("**/api/me");
-    await page.route("**/api/me", (route) => route.fulfill({ body: signedInAs("Alex") }));
+    await signInAs(page, "Alex");
     await page.goto("/");
     await heading(page, "Home of Alex").waitFor();
     await turn();

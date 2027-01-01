@@ -22,7 +22,7 @@ export const logRequest: MiddlewareHandler<ApiEnv> = async (context, next) => {
     route: routePath(context, -1),
     status: context.res.status,
     userId: context.get("person")?.userId,
-    householdId: context.get("person")?.member?.householdId,
+    householdId: context.get("householdId"),
     durationMs: Math.round(performance.now() - startedAt),
   };
 

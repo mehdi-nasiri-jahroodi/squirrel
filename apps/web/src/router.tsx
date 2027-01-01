@@ -24,12 +24,12 @@ function WithoutHomeOnly() {
   const { data: me } = useMe();
   if (!me) return <Navigate to="/sign-in" replace />;
   // With a key, because what one person typed must not stay for the next one.
-  return me.household ? <Navigate to="/" replace /> : <Outlet key={me.id} />;
+  return me.households.length > 0 ? <Navigate to="/" replace /> : <Outlet key={me.id} />;
 }
 function WithHomeOnly() {
   const { data: me } = useMe();
   if (!me) return <Navigate to="/sign-in" replace />;
-  return me.household ? <Outlet /> : <Navigate to="/setup" replace />;
+  return me.households.length > 0 ? <Outlet /> : <Navigate to="/setup" replace />;
 }
 
 const signedOutPages = createRoute({

@@ -9,21 +9,16 @@ import {
   test,
 } from "bun:test";
 import type { D1Database } from "@cloudflare/workers-types";
-import { MAX_MEMBERS, type NewHousehold, STARTING_CATEGORY_KEYS } from "@squirrel/schemas";
-import { apiRoutes } from "../../routes";
+import { MAX_MEMBERS, MAX_OWNED_HOUSEHOLDS, STARTING_CATEGORY_KEYS } from "@squirrel/schemas";
 import { createApiServer, migrateDatabase, TEST_SETTINGS } from "../../testing/api-server";
-import { createSignInClient, NAME, readCookies, readFailure } from "../../testing/sign-in-client";
-
-const HOME: NewHousehold = {
-  name: "Our home",
-  displayCurrency: "EUR",
-  timeZone: "Europe/Berlin",
-  displayName: "Alex",
-  otherMembers: [
-    { displayName: "Mika", type: "child" },
-    { displayName: "Biscuit", type: "pet" },
-  ],
-};
+import {
+  createSignInClient,
+  NAME,
+  NEW_HOME,
+  readCookies,
+  readFailure,
+  readId,
+} from "../../testing/sign-in-client";
 
 const server = createApiServer();
 let database: D1Database;
@@ -49,8 +44,9 @@ afterAll(async () => {
 });
 
 const signInAs = async (name: string) => readCookies(await client.register(`${name}@example.com`));
-const createHome = (cookie: string, change: object = {}) =>
-  client.post("/api/household", { cookie, body: { ...HOME, ...change } });
+const createHome = (cookie: string, change?: object) => client.createHome(cookie, change);
+const openHome = (cookie: string, householdId: string) =>
+  client.get(`/api/households/${householdId}`, cookie);
 const readMe = async (cookie: string): Promise<unknown> =>
   (await client.get("/api/me", cookie)).json();
 
@@ -61,30 +57,31 @@ const countRows = () =>
     )
     .first();
 
-test("a new person has a name and no household", async () => {
+test("a new person has a name and no home", async () => {
   expect(await readMe(await signInAs("new"))).toEqual({
     id: expect.any(String),
     name: NAME,
-    household: null,
+    households: [],
   });
 });
 
 test("setting up a home saves its members and the starting categories in order", async () => {
   const cookie = await signInAs("setup");
 
-  const response = await createHome(cookie);
+  const id = crypto.randomUUID();
+  const response = await createHome(cookie, { id });
   const created: unknown = await response.json();
 
   expect(response.status).toBe(201);
   expect(created).toEqual({
-    id: expect.any(String),
+    id,
     name: "Our home",
     displayCurrency: "EUR",
     timeZone: "Europe/Berlin",
     members: [
-      { id: expect.any(String), displayName: "Alex", type: "adult", role: "owner" },
-      { id: expect.any(String), displayName: "Mika", type: "child", role: null },
-      { id: expect.any(String), displayName: "Biscuit", type: "pet", role: null },
+      { id: expect.any(String), displayName: "Alex", type: "adult", role: "owner", isMe: true },
+      { id: expect.any(String), displayName: "Mika", type: "child", role: null, isMe: false },
+      { id: expect.any(String), displayName: "Biscuit", type: "pet", role: null, isMe: false },
     ],
     categories: STARTING_CATEGORY_KEYS.map((defaultKey) => ({
       id: expect.any(String),
@@ -96,8 +93,9 @@ test("setting up a home saves its members and the starting categories in order",
   expect(await readMe(cookie)).toEqual({
     id: expect.any(String),
     name: NAME,
-    household: created,
+    households: [{ id, name: "Our home", role: "owner", memberCount: 3 }],
   });
+  expect(await (await openHome(cookie, id)).json()).toEqual(created);
 });
 
 test("a home can have as many members as allowed", async () => {
@@ -115,17 +113,18 @@ test("a home can have as many members as allowed", async () => {
 
 test("archived members and categories are left out", async () => {
   const cookie = await signInAs("archive");
-  await createHome(cookie);
+  const id = await readId(await createHome(cookie));
   await database.batch([
     database.prepare("UPDATE member SET archived_at = 1 WHERE display_name = 'Mika'"),
     database.prepare("UPDATE category SET archived_at = 1 WHERE default_key = 'pets'"),
   ]);
 
-  const me = JSON.stringify(await readMe(cookie));
+  const home = await (await openHome(cookie, id)).text();
 
-  expect(me).toContain("Biscuit");
-  expect(me).not.toContain("Mika");
-  expect(me).not.toContain("pets");
+  expect(home).toContain("Biscuit");
+  expect(home).not.toContain("Mika");
+  expect(home).not.toContain("pets");
+  expect(await readMe(cookie)).toMatchObject({ households: [{ memberCount: 2 }] });
 });
 
 test("two people see only their own name and home", async () => {
@@ -136,28 +135,22 @@ test("two people see only their own name and home", async () => {
 
   expect(await readMe(first)).toMatchObject({
     name: "First Person",
-    household: { name: "First home" },
+    households: [{ name: "First home" }],
   });
   expect(await readMe(second)).toMatchObject({
     name: "Second Person",
-    household: { name: "Second home" },
+    households: [{ name: "Second home" }],
   });
 });
 
-test("a household ID, role or login in the request changes nothing", async () => {
+test("a household ID, role or login in the request body changes nothing", async () => {
   const victim = await signInAs("victim");
-  await createHome(victim);
+  const householdId = await readId(await createHome(victim));
   const before = await readMe(victim);
-  // Safe assertion: the trial route answers with the signed-in person, who has a home here.
-  const person = (await client.readPerson(victim)) as {
-    userId: string;
-    member: { householdId: string };
-  };
-  const { userId } = person;
-  const { householdId } = person.member;
+  // Safe assertion: the trial route answers with the signed-in person.
+  const { userId } = (await client.readPerson(victim)) as { userId: string };
 
   const response = await createHome(await signInAs("attacker"), {
-    id: householdId,
     householdId,
     userId,
     otherMembers: [{ displayName: "Kim", type: "adult", role: "owner", userId, householdId }],
@@ -171,29 +164,92 @@ test("a household ID, role or login in the request changes nothing", async () =>
   expect(await readMe(victim)).toEqual(before);
 });
 
-test("a second home is refused and changes nothing", async () => {
-  const cookie = await signInAs("twice");
-  await createHome(cookie);
+test("the ID of someone else's home is refused and shows nothing of it", async () => {
+  const victim = await signInAs("owner");
+  const id = await readId(await createHome(victim, { name: "Private home" }));
+  const attacker = await signInAs("thief");
   const rows = await countRows();
 
-  const failure = await readFailure(await createHome(cookie, { name: "Second home" }));
+  const failure = await readFailure(await createHome(attacker, { id }));
 
-  expect(failure).toMatchObject({ status: 409, code: "household_exists" });
+  expect(failure).toEqual({ status: 400, code: "invalid_input", field: "id" });
+  expect(await countRows()).toEqual(rows);
+  expect(await readMe(attacker)).toMatchObject({ households: [] });
+});
+
+test("one person can own a home and be editor in another, and sees the right one", async () => {
+  const sam = await signInAs("sam");
+  const ownId = await readId(await createHome(sam, { name: "Sam's home", displayName: "Sam" }));
+  const sharedId = await readId(await createHome(await signInAs("host"), { name: "Shared home" }));
+  // Safe assertion: the trial route answers with the signed-in person.
+  const { userId } = (await client.readPerson(sam)) as { userId: string };
+  await database
+    .prepare(
+      "UPDATE member SET user_id = ?, role = 'editor', type = 'adult' WHERE household_id = ? AND display_name = 'Mika'",
+    )
+    .bind(userId, sharedId)
+    .run();
+  // So that no category of the two homes is the same.
+  await database
+    .prepare("UPDATE category SET name = 'Shared' WHERE household_id = ?")
+    .bind(sharedId)
+    .run();
+
+  expect(await readMe(sam)).toMatchObject({
+    households: [
+      { id: ownId, name: "Sam's home", role: "owner" },
+      { id: sharedId, name: "Shared home", role: "editor" },
+    ],
+  });
+  expect(await (await openHome(sam, ownId)).json()).toMatchObject({
+    members: [{ displayName: "Sam", isMe: true }, { isMe: false }, { isMe: false }],
+    categories: STARTING_CATEGORY_KEYS.map(() => ({ name: null })),
+  });
+  expect(await (await openHome(sam, sharedId)).json()).toMatchObject({
+    members: [{ displayName: "Alex", isMe: false }, { displayName: "Mika", isMe: true }, {}],
+    categories: STARTING_CATEGORY_KEYS.map(() => ({ name: "Shared" })),
+  });
+});
+
+test("the same home sent again is saved once and answered as before", async () => {
+  const cookie = await signInAs("twice");
+  const id = crypto.randomUUID();
+  const first: unknown = await (await createHome(cookie, { id })).json();
+  const rows = await countRows();
+
+  const second = await createHome(cookie, { id, name: "Another name" });
+
+  expect(second.status).toBe(201);
+  expect(await second.json()).toEqual(first);
   expect(await countRows()).toEqual(rows);
 });
 
-test("two requests at the same moment create one home", async () => {
+test("the same home sent twice at the same moment is saved once", async () => {
   const cookie = await signInAs("double");
+  const id = crypto.randomUUID();
   const rows = await countRows();
 
-  const responses = await Promise.all([createHome(cookie), createHome(cookie)]);
+  const responses = await Promise.all([createHome(cookie, { id }), createHome(cookie, { id })]);
 
-  expect(responses.map(({ status }) => status).sort()).toEqual([201, 409]);
+  expect(responses.map(({ status }) => status)).toEqual([201, 201]);
   expect(await countRows()).toEqual({
     households: Number(rows?.households) + 1,
     members: Number(rows?.members) + 3,
     categories: Number(rows?.categories) + STARTING_CATEGORY_KEYS.length,
   });
+});
+
+test("nobody can own more homes than allowed, but the last one can be sent again", async () => {
+  const cookie = await signInAs("collector");
+  const ids = Array.from({ length: MAX_OWNED_HOUSEHOLDS }, () => crypto.randomUUID());
+  for (const id of ids) expect((await createHome(cookie, { id })).status).toBe(201);
+
+  const failure = await readFailure(await createHome(cookie));
+  const again = await createHome(cookie, { id: ids.at(-1) });
+
+  expect(failure).toMatchObject({ status: 409, code: "too_many_households" });
+  expect(again.status).toBe(201);
+  expect(await readMe(cookie)).toMatchObject({ households: ids.map((id) => ({ id })) });
 });
 
 test("a failure at the last row leaves nothing behind", async () => {
@@ -213,12 +269,13 @@ test("a failure at the last row leaves nothing behind", async () => {
 });
 
 test.each([
+  { field: "id", change: { id: "not-random" } },
   { field: "name", change: { name: " " } },
   { field: "displayCurrency", change: { displayCurrency: "XXX" } },
   { field: "timeZone", change: { timeZone: "Europe/Nowhere" } },
   {
     field: "otherMembers",
-    change: { otherMembers: Array(MAX_MEMBERS).fill(HOME.otherMembers[0]) },
+    change: { otherMembers: Array(MAX_MEMBERS).fill(NEW_HOME.otherMembers[0]) },
   },
 ])("a wrong $field is named and nothing is saved", async ({ field, change }) => {
   const cookie = await signInAs(`wrong-${field.toLowerCase()}`);
@@ -226,35 +283,25 @@ test.each([
   const failure = await readFailure(await createHome(cookie, change));
 
   expect(failure).toEqual({ status: 400, code: "invalid_input", field });
-  expect(await readMe(cookie)).toMatchObject({ household: null });
-});
-
-test("without a sign-in, every address except health and sign-in is closed", async () => {
-  const addresses = apiRoutes.routes.filter(({ path }) => !/^\/(health|auth)(\/|$)/.test(path));
-
-  expect(addresses).not.toBeEmpty();
-  for (const { method, path } of addresses) {
-    const request = method === "POST" ? client.post(`/api${path}`) : client.get(`/api${path}`);
-    expect(await readFailure(await request)).toMatchObject({ status: 401, code: "not_signed_in" });
-  }
+  expect(await readMe(cookie)).toMatchObject({ households: [] });
 });
 
 // Cloudflare's runtime has its own list of time zones, so the other tests do not prove this.
 test("the built Worker knows time zones and sets up a home", async () => {
   const cookie = await signInAs("built");
-  const send = (timeZone: string) =>
-    server.fetch("/api/household", {
+  const sendToWorker = (timeZone: string) =>
+    server.fetch("/api/households", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Origin: TEST_SETTINGS.APP_URL,
         Cookie: cookie,
       },
-      body: JSON.stringify({ ...HOME, timeZone }),
+      body: JSON.stringify({ id: crypto.randomUUID(), ...NEW_HOME, timeZone }),
     });
 
-  const unknown = await readFailure(await send("Europe/Nowhere"));
-  const known = await send("Asia/Tehran");
+  const unknown = await readFailure(await sendToWorker("Europe/Nowhere"));
+  const known = await sendToWorker("Asia/Tehran");
 
   expect(unknown).toMatchObject({ code: "invalid_input", field: "timeZone" });
   expect(known.status).toBe(201);

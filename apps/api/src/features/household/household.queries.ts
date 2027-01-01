@@ -1,4 +1,5 @@
 import { and, asc, eq, isNull } from "drizzle-orm";
+import { alias } from "drizzle-orm/sqlite-core";
 import type { Db } from "../../db/client";
 import { category, household, member, user } from "../../db/schema";
 
@@ -35,6 +36,7 @@ export async function findHousehold(db: Db, householdId: string) {
         displayName: member.displayName,
         type: member.type,
         role: member.role,
+        userId: member.userId,
       })
       .from(member)
       .where(and(eq(member.householdId, householdId), isNull(member.archivedAt)))
@@ -50,16 +52,43 @@ export async function findHousehold(db: Db, householdId: string) {
       .where(and(eq(category.householdId, householdId), isNull(category.archivedAt)))
       .orderBy(asc(category.sortOrder)),
   ]);
-  if (!found) throw new Error("A member belongs to a household that does not exist");
+  if (!found) throw new Error("A household was asked for that does not exist");
   return { ...found, members, categories };
 }
 
-export async function findUserName(db: Db, userId: string) {
-  const [found] = await db.select({ name: user.name }).from(user).where(eq(user.id, userId));
+// The name of a person, and the households they belong to, the oldest first.
+export async function findPerson(db: Db, userId: string) {
+  const own = alias(member, "own");
+  const [[found], households] = await db.batch([
+    db.select({ name: user.name }).from(user).where(eq(user.id, userId)),
+    db
+      .select({
+        id: household.id,
+        name: household.name,
+        role: own.role,
+        memberCount: db.$count(
+          member,
+          and(eq(member.householdId, household.id), isNull(member.archivedAt)),
+        ),
+      })
+      .from(own)
+      .innerJoin(household, eq(household.id, own.householdId))
+      .where(and(eq(own.userId, userId), isNull(own.archivedAt)))
+      .orderBy(asc(household.createdAt), asc(household.id)),
+  ]);
   if (!found) throw new Error("A session belongs to a person who does not exist");
-  return found.name;
+  return { name: found.name, households };
 }
 
-export async function hasHousehold(db: Db, userId: string) {
-  return (await db.$count(member, eq(member.userId, userId))) > 0;
+export async function findOwnedHouseholdIds(db: Db, userId: string) {
+  const owned = await db
+    .select({ id: member.householdId })
+    .from(member)
+    .where(and(eq(member.userId, userId), eq(member.role, "owner")));
+  return owned.map(({ id }) => id);
+}
+
+// Whoever it belongs to.
+export async function hasHousehold(db: Db, householdId: string) {
+  return (await db.$count(household, eq(household.id, householdId))) > 0;
 }

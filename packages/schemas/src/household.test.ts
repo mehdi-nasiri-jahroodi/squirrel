@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { MAX_MEMBERS, newHouseholdSchema } from "./household";
 
 const correct = {
+  id: "6f0c5b1e-3a52-4f4e-9d5e-0b1c2d3e4f50",
   name: "Our home",
   displayCurrency: "EUR",
   timeZone: "Europe/Berlin",

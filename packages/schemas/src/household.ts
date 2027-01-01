@@ -3,6 +3,8 @@ import { memberTypeSchema } from "./member";
 import { currencySchema } from "./money";
 import { nameSchema } from "./name";
 
+// Registration is open to everyone, and each home writes at least 16 rows.
+export const MAX_OWNED_HOUSEHOLDS = 10;
 export const MAX_MEMBERS = 20;
 export const MAX_HOME_NAME_LENGTH = 40;
 export const MAX_MEMBER_NAME_LENGTH = 30;
@@ -26,6 +28,8 @@ export const newMemberSchema = z.object({ displayName: memberNameSchema, type: m
 export type NewMember = z.infer<typeof newMemberSchema>;
 
 export const newHouseholdSchema = z.object({
+  // Made by the app. Two taps, or a second try after a lost answer, then save one home.
+  id: z.uuid(),
   name: nameSchema(MAX_HOME_NAME_LENGTH),
   displayCurrency: currencySchema,
   timeZone: z.string().max(64).refine(isTimeZone),

@@ -52,7 +52,7 @@ test("registering signs the person in, without a household", async () => {
   const person = await client.readPerson(readCookies(response));
 
   expect(response.status).toBe(204);
-  expect(person).toEqual({ userId: expect.any(String), member: null });
+  expect(person).toEqual({ userId: expect.any(String) });
 });
 
 test("the cookie is out of reach for scripts and other websites, and lasts 30 days", async () => {
@@ -158,7 +158,7 @@ test("Google signs in a new person and then the same one again", async () => {
   ];
 
   expect(first.headers.get("Location")).toBe("/");
-  expect(people[0]).toEqual({ userId: expect.any(String), member: null });
+  expect(people[0]).toEqual({ userId: expect.any(String) });
   expect(people[1]).toEqual(people[0]);
   expect(await client.countUsers("google@example.com")).toBe(1);
 });

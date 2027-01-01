@@ -1,5 +1,5 @@
 import type { D1Database } from "@cloudflare/workers-types";
-import { apiErrorSchema } from "@squirrel/schemas";
+import { apiErrorSchema, type NewHousehold } from "@squirrel/schemas";
 import { createApp } from "../app";
 import type { Bindings } from "../shared/api-env";
 import { buildBindings, TEST_SETTINGS } from "./api-server";
@@ -7,8 +7,18 @@ import { answerAsGoogle, GOOGLE_CODE } from "./fake-google";
 
 export const PASSWORD = "private-password";
 export const NAME = "Private Name";
+export const NEW_HOME: Omit<NewHousehold, "id"> = {
+  name: "Our home",
+  displayCurrency: "EUR",
+  timeZone: "Europe/Berlin",
+  displayName: "Alex",
+  otherMembers: [
+    { displayName: "Mika", type: "child" },
+    { displayName: "Biscuit", type: "pet" },
+  ],
+};
 
-type PostOptions = { body?: object; cookie?: string; origin?: string };
+type RequestOptions = { method?: string; body?: object; cookie?: string; origin?: string };
 type GoogleOptions = { answer?: string; cookie?: string; changes?: Partial<Bindings> };
 
 export const readCookies = (response: Response) =>
@@ -23,21 +33,24 @@ export async function readFailure(response: { status: number; json: () => Promis
   return { status: response.status, code, field };
 }
 
-// Everything a browser does to sign in, sent to the app with a real local database.
+// Safe assertion: this is what creating something answers. A failure has no ID and fails the test.
+export const readId = async (response: Response) => ((await response.json()) as { id: string }).id;
+
+// Everything a browser does to sign in and set up a home, sent to the app with a real local database.
 export function createSignInClient(database: D1Database) {
   const bindings = buildBindings({ DB: database });
 
-  function post(path: string, { body = {}, cookie = "", origin }: PostOptions = {}) {
+  // Every kind of request that changes something.
+  function post(
+    path: string,
+    { method = "POST", body = {}, cookie = "", origin }: RequestOptions = {},
+  ) {
     const headers = {
       "Content-Type": "application/json",
       Origin: origin ?? TEST_SETTINGS.APP_URL,
       Cookie: cookie,
     };
-    return createApp().request(
-      path,
-      { method: "POST", headers, body: JSON.stringify(body) },
-      bindings,
-    );
+    return createApp().request(path, { method, headers, body: JSON.stringify(body) }, bindings);
   }
 
   const get = (path: string, cookie = "") =>
@@ -88,6 +101,11 @@ export function createSignInClient(database: D1Database) {
     signInWithGoogle,
     register: (email: string, name = NAME) =>
       post("/api/auth/register", { body: { name, email, password: PASSWORD } }),
+    createHome: (cookie: string, change: object = {}) =>
+      post("/api/households", {
+        cookie,
+        body: { id: crypto.randomUUID(), ...NEW_HOME, ...change },
+      }),
     signIn: (email: string, password = PASSWORD) =>
       post("/api/auth/sign-in", { body: { email, password } }),
     readPerson: async (cookie: string): Promise<unknown> => (await askWhoIsSignedIn(cookie)).json(),
