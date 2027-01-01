@@ -7,7 +7,8 @@
 Last updated: 2027-01-02.
 
 - **Done:** step 1, adding and listing in the API, with the migration `0005_expenses.sql`. Its tests prove the rules of "Saving twice", adults as payers, archived rows, and every ID of another home when adding.
-- **Remains:** steps 2 to 9. No "Done when" item is complete yet, because each one also needs a screen or step 2.
+- **Done:** step 2, changing, deleting and undo in the API. Its tests prove every row of "Changing, deleting and undo", also at the same moment, archived rows when editing, and every ID of another home.
+- **Remains:** steps 3 to 9. "Done when" items that also need a screen stay open.
 
 **Goal:** adding an expense takes three taps plus the amount. Everyone in the home sees the same list for the month, and can correct, delete and filter it.
 
@@ -305,7 +306,7 @@ On 2027-01-02, in a copy outside the repository, with the local database:
 
 - [ ] Of two people who save the same expense, the second is told, sees the current values, and keeps what they typed.
 - [ ] Deleting and adding can be undone.
-- [ ] No category, person or expense of another home can be used or reached. A test proves it for every ID.
+- [x] No category, person or expense of another home can be used or reached. A test proves it for every ID.
 
 **Finding**
 

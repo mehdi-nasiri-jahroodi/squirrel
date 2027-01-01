@@ -1,4 +1,4 @@
-import type { Expense, NewExpense } from "@squirrel/schemas";
+import type { Expense, ExpenseChange, NewExpense } from "@squirrel/schemas";
 import type { createHomeClient } from "./home-client";
 import type { createSignInClient } from "./sign-in-client";
 
@@ -20,7 +20,7 @@ export async function createExpenseClient(
   }
   const alexId = (await home.findMember("Alex")).id;
 
-  const build = (change: Partial<NewExpense> = {}): NewExpense => ({
+  const build = (values: Partial<NewExpense> = {}): NewExpense => ({
     id: crypto.randomUUID(),
     date: "2027-01-15",
     amountMinor: 1250,
@@ -29,10 +29,16 @@ export async function createExpenseClient(
     description: null,
     paidBy: alexId,
     forWhom: null,
-    ...change,
+    ...values,
   });
   const add = (body: object, cookie = home.owner) =>
     client.post(`${home.path}/expenses`, { cookie, body });
+  const change = (id: string, body: ExpenseChange, cookie = home.owner) =>
+    client.post(`${home.path}/expenses/${id}`, { method: "PUT", cookie, body });
+  const remove = (id: string, version: number | string, cookie = home.owner) =>
+    client.post(`${home.path}/expenses/${id}?version=${version}`, { method: "DELETE", cookie });
+  const restore = (id: string, version: number, cookie = home.owner) =>
+    client.post(`${home.path}/expenses/${id}/restore`, { cookie, body: { version } });
   const load = (start = "2027-01-01", end = "2027-01-31", cookie = home.owner) =>
     client.get(`${home.path}/expenses?start=${start}&end=${end}`, cookie);
   async function list(start?: string, end?: string, cookie?: string) {
@@ -43,5 +49,5 @@ export async function createExpenseClient(
     return expenses;
   }
 
-  return { ...home, alexId, findCategoryId, build, add, load, list };
+  return { ...home, alexId, findCategoryId, build, add, change, remove, restore, load, list };
 }
