@@ -4,12 +4,12 @@
 
 ## Progress
 
-Last updated: 2026-12-31.
+Last updated: 2027-01-01.
 
-- **Done:** step 1, tables and household check.
-- **Next step:** step 2, sign-in in the API. The owner's part "Before step 2" comes first.
-- **Moved:** each error code, and its text in `en.json`, is added in the step that first uses it. Step 1 has the four codes of the household check, without texts.
-- **Until step 2,** nothing fills in `person` in `apps/api/src/shared/api-env.ts`. The tests do it themselves.
+- **Done:** step 1, tables and household check. Step 2, sign-in in the API, built and tested but not online yet.
+- **Before step 2 is merged:** the owner sets the four secrets in Cloudflare and tries the real Google sign-in on the laptop.
+- **Next step:** step 3, household setup in the API.
+- **Moved:** each error code, and its text in `en.json`, is added in the step that first uses it. `readBody` and the type imports of `D1Database` and `RateLimit` came in step 2 instead of 3, because it needed them.
 
 **Goal:** a person registers with Google or with email and password, sets up their home once, and from then on every request can see and change only that home.
 
@@ -63,14 +63,14 @@ Each step is one pull request.
 | 5. Setup and home pages | Setup form, members, "Our home", loading and error states | The whole way from registering to the home |
 | 6. Live | Real sign-in, the password trial, cleaning up | The measured times, and whether passwords stay |
 
-**Before step 2 is merged, the secrets must be set in Cloudflare.** A deploy with a missing secret is refused. The merge would then leave the old version online, with the new tables already created.
+**Before step 2 is merged, the secrets must be set in Cloudflare.** A deploy with a missing secret is refused. After a change in the dashboard, `cf deploy` also compares all settings and stops at a conflict. The name of the database was one, so it is no longer in `cloudflare.config.ts`. Setting secrets through the API instead would always stop the deploy. The merge would then leave the old version online, with the new tables already created.
 
 ## How it is built
 
 ### Signing in
 
 - **Better Auth runs inside our API** at `/api/auth/*`, with its Drizzle adapter. It is created once for each request, like the database connection. Import it from `better-auth/minimal`, which is smaller.
-- **Only five of its addresses are open:** register with email, sign in with email, start the Google sign-in, the way back from Google, and sign out. Everything else, such as changing a user, answers `not_found`. A failure there gets our error shape too.
+- **Only five of its addresses are open:** `register`, `sign-in`, `google` to start, `callback/google` for the way back, and `sign-out`. They are our own routes, which call Better Auth from `auth.service.ts`. Everything else, such as changing a user, answers `not_found`. A failure there gets our error shape too.
 - **The web app does not use Better Auth's own client.** It needs only four calls, which go into `packages/api-client`.
 - **Settings:**
 
@@ -81,6 +81,7 @@ Each step is one pull request.
 | `emailAndPassword` | on, password of 10 to 128 characters | Length protects more than rules about symbols |
 | Password hashing | unchanged (scrypt) | Never make it weaker to save time |
 | `onAPIError.errorURL` | `/sign-in` | Otherwise some failures show Better Auth's own page |
+| `onAPIError.throw` | on | Otherwise it prints database errors itself, with the values of the query |
 | `session.expiresIn` | 30 days | Renewed once a day while the app is used |
 | `rateLimit` | off | We use Cloudflare's limit |
 | `advanced.ipAddress.disableIpTracking` | on | No IP address is stored |
@@ -112,7 +113,7 @@ The free plan allows 10 ms of computing time for each request, with some toleran
 **What to expect:** a family signs in rarely, so it will mostly work. Many people registering in a short time will see failures. Only registering and signing in are affected, not using the app afterwards.
 
 - **When Cloudflare stops a request,** it answers 503 with its own text and not in our error shape. The API client turns every such answer into `service_busy`: "Signing in is busy right now. Try again in a minute, or use Google." What was typed stays.
-- **Stopped while registering,** the login may exist already. Trying again then says `email_taken`, and signing in works.
+- **Stopped while registering,** either the login exists and signing in works, or only the person was saved. `deleteUnfinishedUsers` removes such a person when someone tries again after a minute, with a password or with Google.
 - **Measure in step 6,** on the public address with invented logins that are deleted afterwards: 5 registrations and 20 sign-ins, one every 10 seconds, then 20 sign-ins, one every 60 seconds. Write the computing time and the number of failures here.
 - **Then the owner decides:**
 
@@ -243,9 +244,11 @@ Opening an address that does not fit leads to the one that does. An unknown addr
 | Signed in | User ID | 100 |
 | Everything else | IP address | 30 |
 
+- An IPv6 address is counted by its first four groups, because one connection has a whole block of addresses.
+- A Google sign-in that fails for a reason we do not expect still leads to the sign-in page, and is logged as an error.
 - One Google sign-in is two requests, so five a minute fit from one home. The same limit slows down guessing a password.
 - The log line gets the user ID and household ID. Names and email addresses never appear, also not in errors of Better Auth. The way back from Google has a secret code in its address, so only the route pattern is logged, as now.
-- **Requests from other websites:** the cookie is not sent with them (`SameSite=Lax`). In addition, Hono's `csrf` check refuses changes from another address. If it throws Hono's own `HTTPException`, `error-answers.ts` would answer 500, so step 2 gives it a code and the status 403.
+- **Requests from other websites:** the cookie is not sent with them (`SameSite=Lax`). In addition, `request-origin.ts` refuses every change whose `Origin` is not `APP_URL`, with 403 `wrong_origin`. Hono's own `csrf` check was not used, because it skips JSON.
 
 ### Error codes
 
@@ -255,7 +258,7 @@ New in `packages/schemas`, each with a text in `en.json`:
 | --- | --- |
 | `invalid_input` | 400 |
 | `not_signed_in`, `wrong_credentials` | 401 |
-| `no_household` | 403 |
+| `no_household`, `wrong_origin` | 403 |
 | `member_not_found`, `category_not_found` | 404 |
 | `household_exists`, `email_taken` | 409 |
 | `service_busy` | 503, set by the API client |
@@ -305,11 +308,11 @@ On 2026-12-31, in a copy outside the repository, with the versions installed the
 
 **Before step 2:**
 
-- [ ] In Google Cloud, create a project and set up the "Google Auth Platform": audience "External", publishing status "Testing". Add no scopes beyond name and email. This is free and needs no payment method.
-- [ ] Create two clients of type "Web application", one for each redirect address:
+- [x] In Google Cloud, create a project and set up the "Google Auth Platform": audience "External", publishing status "Testing". Add no scopes beyond name and email. This is free and needs no payment method.
+- [x] Create two clients of type "Web application", one for each redirect address:
   - Laptop: `http://localhost:5173/api/auth/callback/google`
   - Live: the public address followed by `/api/auth/callback/google`
-- [ ] Put the laptop values into `apps/web/.env`, using the names in `.env.example`.
+- [x] Put the laptop values into `apps/web/.env`, using the names in `.env.example`.
 - [ ] In the Cloudflare dashboard, under the Worker's "Variables and Secrets", add as type "Secret": `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `APP_URL`. `openssl rand -base64 32` makes the first one; use another one on the laptop. Never paste a value into a chat.
 
 **Later:**
@@ -335,14 +338,14 @@ Google shows the address of the app instead of its name until the brand is verif
 
 - [ ] Registering and signing in work both ways, with Google and with a password, on the laptop and on the public address. So does signing out.
 - [ ] A person nobody has added before can register with only the link, and gets an own, empty home.
-- [ ] Tests cover a wrong password, an unknown address, a taken address, and Google with an address that has a password.
+- [x] Tests cover a wrong password, an unknown address, a taken address, and Google with an address that has a password.
 - [ ] A request that Cloudflare stops shows the "busy" text and keeps what was typed. Tested with an invented 503.
 - [ ] The password trial is done, its numbers are written here, and the owner has decided.
-- [ ] After signing out, the old cookie no longer works.
-- [ ] A session that is renewed also sends a new cookie.
-- [ ] The database holds no Google token, IP address, browser name or picture.
-- [ ] The built Worker has no development sign-in.
-- [ ] A test proves that no log line contains a name, an email address, a password, a cookie or Google's code.
+- [x] After signing out, the old cookie no longer works.
+- [x] A session that is renewed also sends a new cookie.
+- [x] The database holds no Google token, IP address, browser name or picture.
+- [x] The built Worker has no development sign-in.
+- [x] A test proves that no log line contains a name, an email address, a password, a cookie or Google's code.
 
 **Setup**
 
@@ -355,7 +358,7 @@ Google shows the address of the app instead of its name until the brand is verif
 
 - [ ] The four pages work in light, dark and right to left, with a keyboard, and without a mistake found by axe.
 - [ ] The back button still closes only the newest overlay, with the router in place.
-- [ ] The 11th sign-in request within a minute from one address is refused.
+- [x] The 11th sign-in request within a minute from one address is refused.
 - [ ] The computing time of signing in, `/api/me` and creating a home is read in Cloudflare and written here.
 - [ ] The compressed size of the live page is written here. Before this phase: about 116 KB JavaScript.
 - [ ] `system_checks` is gone, and a new backup passes the restore check.
@@ -366,12 +369,11 @@ To be made during the phase, after the owner's yes to this file:
 
 | Document | Change |
 | --- | --- |
-| `docs/plan.md` | `APP_URL` is a secret; the router in "Stack"; close the question about the currency; passwords and open registration from Phase 3 in "Screens", "Stack" and Phases 3, 16 and 17; the password hash in the table `account` |
+| `docs/plan.md` | The router in "Stack"; close the question about the currency |
 | `AGENTS.md` | TanStack Router and `apps/web` pages in "Stack" |
 | `docs/phases/phase-02.md` | `ListRow` becomes a link in Phase 5, because no row of Phase 3 leads to another page |
 | `docs/phases/phase-04.md` | An invited person can also register with a password. The invite must survive registering |
 | `docs/phases/phase-16.md` | Confirming addresses, resetting passwords, and joining Google with a password, once email can be sent |
 | `docs/phases/phase-17.md` | Registration is open since Phase 3, so account deletion and the privacy policy may be needed earlier |
 | `docs/design/README.md` | The register page and the email fields, after the owner's look |
-| `.env.example`, `README.md` | The new names, and how to sign in locally |
 | `docs/agent-notes.md` | Remove the note about `useHealth` |

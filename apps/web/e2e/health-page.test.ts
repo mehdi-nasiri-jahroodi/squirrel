@@ -1,16 +1,14 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { createTestServer } from "@cloudflare/test-server";
+import { createApiServer, migrateDatabase } from "@squirrel/api/testing";
 import { type Browser, chromium } from "playwright";
 
-const server = createTestServer({ workers: [{ projectDir: `${import.meta.dir}/..` }] });
+const server = createApiServer();
 let browser: Browser;
 let address: string;
 
 beforeAll(async () => {
   address = (await server.listen()).url.href;
-  await server
-    .getWorker()
-    .applyD1Migrations("DB", { dir: `${import.meta.dir}/../../api/migrations` });
+  await migrateDatabase(server);
   browser = await chromium.launch();
 }, 30_000);
 afterAll(async () => {

@@ -1,11 +1,15 @@
 import { z } from "zod";
 
 const errorCodeSchema = z.enum([
+  "invalid_input",
   "not_signed_in",
+  "wrong_credentials",
+  "wrong_origin",
   "no_household",
   "not_found",
   "member_not_found",
   "category_not_found",
+  "email_taken",
   "too_many_requests",
   "internal_error",
 ]);
@@ -14,5 +18,7 @@ export type ErrorCode = z.infer<typeof errorCodeSchema>;
 export const apiErrorSchema = z.object({
   code: errorCodeSchema,
   requestId: z.string(),
+  // Only for invalid_input: the field that is wrong, never what was typed.
+  field: z.string().optional(),
 });
 export type ApiError = z.infer<typeof apiErrorSchema>;

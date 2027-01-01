@@ -4,8 +4,11 @@ import type { ErrorCode } from "@squirrel/schemas";
 export class AppError extends Error {
   override name = "AppError";
 
-  // Not internal_error: that one is for failures nobody expected, and the log treats them differently.
-  constructor(readonly code: Exclude<ErrorCode, "internal_error">) {
+  constructor(
+    // Not internal_error: that one is for failures nobody expected.
+    readonly code: Exclude<ErrorCode, "internal_error">,
+    readonly field?: string,
+  ) {
     super(code);
   }
 }

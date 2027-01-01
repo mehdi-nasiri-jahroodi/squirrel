@@ -1,11 +1,8 @@
 import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
-import { createTestServer } from "@cloudflare/test-server";
 import { apiErrorSchema } from "@squirrel/schemas";
+import { createApiServer, migrateDatabase } from "../../testing/api-server";
 
-const migrations = { dir: `${import.meta.dir}/../../../migrations` };
-const server = createTestServer({
-  workers: [{ projectDir: `${import.meta.dir}/../../../../web` }],
-});
+const server = createApiServer();
 
 beforeAll(async () => {
   await server.listen();
@@ -18,7 +15,7 @@ afterAll(async () => {
 });
 
 test("the health address answers ok when the database answers", async () => {
-  await server.getWorker().applyD1Migrations("DB", migrations);
+  await migrateDatabase(server);
 
   const response = await server.fetch("/api/health");
 
