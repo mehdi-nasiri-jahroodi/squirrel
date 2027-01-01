@@ -7,6 +7,7 @@ import {
   Outlet,
 } from "@tanstack/react-router";
 import { HomePage } from "./features/home/home-page";
+import { PeoplePage } from "./features/people/people-page";
 import { SetupPage } from "./features/setup/setup-page";
 import { RegisterPage } from "./features/sign-in/register-page";
 import { SignInPage } from "./features/sign-in/sign-in-page";
@@ -87,11 +88,20 @@ const homeRoute = createRoute({
   path: "/",
   component: HomePage,
 });
+const peopleRoute = createRoute({
+  getParentRoute: () => oneHomePages,
+  path: "/people",
+  component: PeoplePage,
+});
 
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
     signedOutPages.addChildren([signInRoute, registerRoute]),
-    signedInPages.addChildren([startRoute, setupRoute, oneHomePages.addChildren([homeRoute])]),
+    signedInPages.addChildren([
+      startRoute,
+      setupRoute,
+      oneHomePages.addChildren([homeRoute, peopleRoute]),
+    ]),
   ]),
 });
 

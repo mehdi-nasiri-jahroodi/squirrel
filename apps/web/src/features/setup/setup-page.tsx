@@ -2,11 +2,12 @@ import { useMe } from "@squirrel/api-client";
 import { describeCurrency, listTimeZones, useTranslation } from "@squirrel/i18n";
 import { currencySchema } from "@squirrel/schemas";
 import { ListGroup, PageHeader, SectionHeader } from "@squirrel/ui";
-import { useCanGoBack, useRouter } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useId, useMemo, useState } from "react";
 import { Page } from "../../shared/page";
 import { SignOutButton } from "../../shared/sign-out-button";
 import { useErrorText } from "../../shared/use-error-text";
+import { useGoBack } from "../../shared/use-go-back";
 import { MemberList } from "./member-list";
 import { readDeviceTimeZone } from "./starting-values";
 import { useSetupForm } from "./use-setup-form";
@@ -31,14 +32,13 @@ export function SetupPage() {
   const formId = useId();
   const deviceTimeZone = readDeviceTimeZone();
   const { currencies, timeZones } = useChoices(deviceTimeZone);
-  const { history, navigate } = useRouter();
-  const canGoBack = useCanGoBack();
+  const navigate = useNavigate();
   const { data: me } = useMe();
   // As it was on opening, because saving changes it while this page is still shown.
   const [hasHome] = useState(Boolean(me?.households.length));
   const form = useSetupForm(deviceTimeZone, hasHome);
   // Back to the home this was opened from. The start could choose one that another tab used last.
-  const goBack = () => (canGoBack ? history.back() : void navigate({ to: "/" }));
+  const goBack = useGoBack(() => navigate({ to: "/" }));
   const title = hasHome ? t("setup.another_home.title") : t("setup.page.title");
 
   return (

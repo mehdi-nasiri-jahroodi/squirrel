@@ -187,6 +187,7 @@ Taken from a review of all screens in `docs/design/`. "Seen in" names one or two
 | `FieldGroup` | Error text and focus for a choice made of chips | Add expense |
 | `Switch` | On, off | Refund |
 | `PickerField` | Shows a value and opens a picker | Date, starts, ends |
+| `CopyField` | Shows a link or code, with a button to copy it | Invite link |
 
 ### Surfaces and overlays
 

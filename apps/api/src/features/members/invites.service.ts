@@ -47,7 +47,9 @@ export async function createInvite(
 }
 
 export async function cancelInvite(db: Db, householdId: string, memberId: string) {
-  await findOwnMember(db, householdId, memberId);
+  const { userId } = await findOwnMember(db, householdId, memberId);
+  // Too late. Without this, the owner would believe that nobody has joined.
+  if (userId) throw new AppError("member_has_login");
   await deleteUnusedInvite(db, householdId, memberId);
 }
 

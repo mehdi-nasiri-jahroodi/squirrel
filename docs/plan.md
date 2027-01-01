@@ -28,6 +28,7 @@ Not in the MVP: several currencies, receipt scanning, native apps, a second lang
 | --- | --- | --- |
 | Sign in, register | Google, or email with password | 3 |
 | Household setup | Name, currency and members, on first use | 3 |
+| People | Who is in the home. The owner invites, adds and removes access | 4 |
 | Switching homes | Lists the homes of the person, and creates another one | 4 |
 | Accept invite | Shows the household and member being joined | 4 |
 | Add expense | Records an expense or refund | 5 |
@@ -799,7 +800,7 @@ The style follows [Material 3 Expressive](https://m3.material.io/), in the proje
 | Part | Phone | Web |
 | --- | --- | --- |
 | Navigation | Floating bar at the bottom: Month, Expenses, Budgets, More and an add button inside the bar | Top bar: Month, Expenses, Budgets, Recurring, Report; “Add expense” on the right |
-| Members, categories, settings | Under More, with Recurring and Report. More opens a panel from the bottom, not a page | Under the profile icon |
+| People, categories, settings | Under More, with Recurring and Report. More opens a panel from the bottom, not a page | Under the profile icon |
 | Switching homes | The name of the home above the page title, from the second home on. It opens a panel from the bottom | The name of the home at the start of the top bar. It opens a list under it |
 | Month panel | Card at the top; tapping it opens the calculation and chart | Panel on the left, always showing the chart |
 | Changing month | Month name switches the month panel to twelve months; in Expenses it opens a calendar with days | Same, plus arrows for one month back or forward |

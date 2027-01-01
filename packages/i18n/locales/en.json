@@ -16,6 +16,10 @@
     "utilities": "Utilities"
   },
   "common": {
+    "add_member": {
+      "action": "Add",
+      "title": "Add a person or pet"
+    },
     "app": {
       "error": "Squirrel could not be loaded. Check your connection, or try again in a minute."
     },
@@ -25,6 +29,12 @@
     "google": {
       "action": "Continue with Google",
       "error": "Signing in with Google did not work. Please try again."
+    },
+    "member_name": {
+      "label": "Name"
+    },
+    "member_type": {
+      "label": "Who is it?"
     },
     "or": {
       "label": "or"
@@ -88,6 +98,9 @@
     "page": {
       "error": "Your home could not be loaded. Check your connection, or try again in a minute."
     },
+    "people": {
+      "action": "People"
+    },
     "soon": {
       "text": "Adding expenses comes soon."
     }
@@ -122,6 +135,73 @@
       "action": "Go to the start"
     }
   },
+  "people": {
+    "add": {
+      "action": "Add without an invite",
+      "help": "For a child, a pet, or someone who will not use the app."
+    },
+    "cancel_invite": {
+      "action": "Cancel invite",
+      "text": "The invite for {{name}} is cancelled."
+    },
+    "create_link": {
+      "action": "Create link"
+    },
+    "editor": {
+      "label": "Editor"
+    },
+    "invite": {
+      "action": "Invite",
+      "help": "Invite {{name}}",
+      "text": "They can see and edit everything in {{home}}. You get a link to send them.",
+      "title": "Invite {{name}}"
+    },
+    "invite_someone": {
+      "action": "Invite someone",
+      "title": "Invite someone"
+    },
+    "invited": {
+      "label": "Invited, until {{day}}",
+      "text": "The link works once, until {{day}}. It was shown only when it was created. If it got lost, create a new one. The old link then stops working.",
+      "title": "{{name}} is invited"
+    },
+    "link": {
+      "help": "Works once, until {{day}}",
+      "label": "Invite link",
+      "text": "Send this link in any messaging app. {{name}} signs in and can then see and edit everything in {{home}}."
+    },
+    "me_editor": {
+      "label": "You, editor"
+    },
+    "me_owner": {
+      "label": "You, owner"
+    },
+    "more": {
+      "label": "More for {{name}}"
+    },
+    "new_link": {
+      "action": "Create a new link"
+    },
+    "no_login": {
+      "label": "{{type}}, no login"
+    },
+    "owner": {
+      "label": "Owner"
+    },
+    "page": {
+      "error": "The people of this home could not be loaded. Check your connection, or try again in a minute.",
+      "title": "People"
+    },
+    "remove_access": {
+      "action": "Remove access",
+      "text": "{{name}} can no longer open {{home}}. The name and everything they entered stay. You can invite them again.",
+      "title": "Remove access for {{name}}?"
+    },
+    "share": {
+      "action": "Share link",
+      "error": "The link could not be shared. Copy it instead."
+    }
+  },
   "register": {
     "form": {
       "action": "Create account",
@@ -143,8 +223,10 @@
   },
   "setup": {
     "add_member": {
-      "action": "Add a person or pet",
-      "title": "Add a person or pet"
+      "action": "Add a person or pet"
+    },
+    "another_home": {
+      "title": "Create another home"
     },
     "currency": {
       "help": "The currency cannot be changed after the first entry.",
@@ -165,22 +247,12 @@
       "help": "You, owner",
       "title": "Your name"
     },
-    "member": {
-      "action": "Add",
-      "label": "Name"
-    },
-    "member_type": {
-      "label": "Who is it?"
-    },
     "members": {
       "help": "You can invite adults to sign in later.",
       "title": "Who is in it?"
     },
     "my_name": {
       "action": "Done"
-    },
-    "another_home": {
-      "title": "Create another home"
     },
     "page": {
       "title": "Set up your home"
@@ -226,6 +298,11 @@
     },
     "close": {
       "action": "Close"
+    },
+    "copy": {
+      "action": "Copy",
+      "error": "This could not be copied. It is selected, so you can copy it yourself.",
+      "text": "Copied"
     },
     "hide": {
       "action": "Hide {{title}}"
