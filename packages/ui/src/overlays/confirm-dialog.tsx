@@ -34,7 +34,7 @@ export function ConfirmDialog({
       actions={
         <>
           <Button size="large" variant="tonal" onClick={onClose}>
-            {cancelLabel ?? t("ui.cancel")}
+            {cancelLabel ?? t("ui.cancel.action")}
           </Button>
           <Button
             size="large"

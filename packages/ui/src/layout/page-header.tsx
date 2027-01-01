@@ -33,7 +33,7 @@ export function PageHeader({
       <div className="flex min-w-0 items-center gap-3">
         {onBack && (
           <span className="-ms-3">
-            <IconButton icon="arrow_back" label={t("ui.back")} onClick={onBack} />
+            <IconButton icon="arrow_back" label={t("ui.back.action")} onClick={onBack} />
           </span>
         )}
         <h1 className="min-w-0 text-3xl font-bold tracking-tight font-stretch-112% wrap-anywhere md:text-4xl">

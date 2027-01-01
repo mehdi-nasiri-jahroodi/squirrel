@@ -1,4 +1,5 @@
 import { useTranslation } from "@squirrel/i18n";
+import { MIN_PASSWORD_LENGTH } from "@squirrel/schemas";
 import {
   AmountInput,
   type AmountInputProps,
@@ -23,7 +24,9 @@ function useFieldError() {
   const field = useFieldContext<unknown>();
   const issue: unknown = useSelector(field.store, ({ meta }) => meta.errors.at(0));
 
-  return issue === undefined ? undefined : t(`form.${readFormError(issue) ?? "invalid"}`);
+  return issue === undefined
+    ? undefined
+    : t(`form.${readFormError(issue) ?? "invalid"}`, { minLength: MIN_PASSWORD_LENGTH });
 }
 
 // The type check cannot see that a Switch stands on a text, so this says it at once.
@@ -35,15 +38,26 @@ function useValueField<Value extends string | boolean>(kind: "string" | "boolean
   return field;
 }
 
-export function FormTextField(props: Omit<TextFieldProps, FromForm>) {
-  const { state, handleChange, handleBlur } = useValueField<string>("string");
+// Omit alone would merge the kinds of a TextField into one.
+type WithoutForm<Props> = Props extends unknown ? Omit<Props, FromForm> : never;
+
+type FormTextFieldProps = WithoutForm<TextFieldProps> & {
+  // What only the API can know, such as an email address that is taken.
+  answerError?: string | undefined;
+};
+
+export function FormTextField({ answerError, ...props }: FormTextFieldProps) {
+  const { name, state, handleChange, handleBlur } = useValueField<string>("string");
+  const error = useFieldError() ?? answerError;
   return (
     <TextField
+      // Also helps a password manager to recognize the field.
+      name={name}
       {...props}
       value={state.value}
       onChange={handleChange}
       onBlur={handleBlur}
-      error={useFieldError()}
+      error={error}
     />
   );
 }

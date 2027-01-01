@@ -6,9 +6,9 @@
 
 Last updated: 2027-01-01.
 
-- **Done:** step 1, tables and household check. Step 2, sign-in in the API, online since 2027-01-01; signing in with Google works on the laptop and on the public address. Step 3, household setup in the API and `packages/api-client`.
-- **Next step:** step 4, the sign-in and register pages.
-- **Moved:** the text of each error code in `en.json` is added in the step that first shows it. `useHealth` stays in `apps/web` until step 5 deletes it.
+- **Done:** step 1, tables and household check. Step 2, sign-in in the API, online since 2027-01-01; signing in with Google works on the laptop and on the public address. Step 3, household setup in the API and `packages/api-client`. Step 4, the sign-in and register pages.
+- **Next step:** step 5, the setup and home pages.
+- **Moved:** `HealthPage` and `useHealth` are already gone, because `/` now shows a small temporary page with the name and "Sign out".
 
 **Goal:** a person registers with Google or with email and password, sets up their home once, and from then on every request can see and change only that home.
 
@@ -135,7 +135,7 @@ The free plan allows 10 ms of computing time for each request, with some toleran
 - It exists beside the normal ways, so a test of a screen needs no password hashing.
 - It stands behind `import.meta.env.DEV`, so the build leaves it out. A test proves that the built Worker answers 404.
 - It loads Better Auth's `testUtils` plugin only there. The live setup never contains it.
-- The sign-in page shows these choices only in development.
+- The sign-in page has no buttons for it (owner, 2027-01-01). Call the address from the browser console or a test.
 
 ### The household check
 
@@ -165,7 +165,7 @@ No route of this phase receives a category or member ID yet. The tests therefore
 
 ### Setting up the household
 
-`GET /api/me` is the first request of the app and decides the page. It answers with the person's name and their household, or `null`. The household holds its name, currency, time zone, members and categories.
+`GET /api/me` is the first request of the app and decides the page. It answers with the person's ID, name and their household, or `null`. The household holds its name, currency, time zone, members and categories.
 
 `POST /api/household` takes the name, currency, time zone, own display name, and the other members with name and type.
 
@@ -197,19 +197,20 @@ Opening an address that does not fit leads to the one that does. An unknown addr
 **Sign in**
 
 - Built from `SplitLayout` with `full_screen`; the sample is in `apps/web/src/dev/layout/sample-page.tsx`.
+- **Before the brand is verified by Google** (Phase 17), compare font, fill and border with its guidelines; they differ on purpose now.
 - The button is our outlined `Button` with Google's official colored "G" as an image file. It is the only picture that does not come from `Icon`, because Google forbids changing its colors.
 - Below it, after the word "or": email, password, and "Sign in". At the end: "New here? Create an account".
-- The space for the logo stays empty.
+- The space for the logo stays empty. On a phone, the colored panel is smaller than in the picture, so the form fits an iPhone without scrolling (owner, 2027-01-01).
 - After a failed sign-in, Google or Better Auth sends the person back with a code in the address. Two get their own text: `account_not_linked`, as above, and `access_denied` ("Sign-in was cancelled."). All others say that it did not work and to try again. The code is removed from the address afterwards. Its text is never shown, because anyone can write it into a link.
 
 **Register**
 
-- The same layout as the sign-in page, with "Continue with Google" first. Google needs no more fields: the name and email come from there.
+- The same layout as the sign-in page, with "Continue with Google" first. On a phone, the panel is lower still. Once the logo exists, it stands at the start of the headline there (owner, 2027-01-01). Google needs no more fields: the name and email come from there.
 - Fields: **name**, **email**, **password**, **repeat password**. The button says "Create account". At the end: "Already have an account? Sign in".
 - Name is what the setup page suggests as the own display name. Everything about the home, such as its name, currency and members, is asked on the next page, because Google users need it too.
 - `TextField` gets a kind: text, email or password. A password has a button to show it. This is an extension of the base component, with its states in the kitchen sink and two new icons, `visibility` and `visibility_off`.
 - The right `autoComplete` values let a password manager save and fill in: `email`, `new-password`, `current-password`.
-- New form messages: `too_short` and `passwords_differ`. "Email already has a login" appears at the email field.
+- New form messages: `password_too_short` and `passwords_differ`. "Email already has a login" appears at the email field.
 
 **Household setup**
 
@@ -227,7 +228,9 @@ Opening an address that does not fit leads to the one that does. An unknown addr
 
 - The first loading shows `Skeleton`, a failure `ErrorState`.
 - **The open point from Phase 2, decided:** once a load has failed, `ErrorState` stays until data arrives, with `isRetrying` while it tries again. TanStack Query sets the status back to pending on a retry, so the hook also looks at `errorUpdateCount`. "Try again" then keeps its focus.
-- **Step 4 builds this:** `not_signed_in` in any answer clears the loaded data and leads to `/sign-in`. Signing out clears it too, so the next person on the device sees nothing.
+- `not_signed_in` in any answer clears the loaded data and leads to `/sign-in`. Signing out clears it too, so the next person on the device sees nothing. `createQueryClient` in `packages/api-client` does this for every request.
+- **Two tabs:** `/api/me` is asked again whenever a tab gets the focus. It holds the ID of the person, and if that changed, everything else loaded is removed. A tab that never lost the focus can still show the person before. Phase 5 decides whether saving must then be refused.
+- **`useMe` answers `null` when nobody is signed in,** and not an error. Asking again in the background then never replaces the sign-in page while someone types.
 
 ### API client
 
@@ -338,7 +341,7 @@ Google shows the address of the app instead of its name until the brand is verif
 - [ ] Registering and signing in work both ways, with Google and with a password, on the laptop and on the public address. So does signing out.
 - [ ] A person nobody has added before can register with only the link, and gets an own, empty home.
 - [x] Tests cover a wrong password, an unknown address, a taken address, and Google with an address that has a password.
-- [ ] A request that Cloudflare stops shows the "busy" text and keeps what was typed. Tested with an invented 503.
+- [x] A request that Cloudflare stops shows the "busy" text and keeps what was typed. Tested with an invented 503.
 - [ ] The password trial is done, its numbers are written here, and the owner has decided.
 - [x] After signing out, the old cookie no longer works.
 - [x] A session that is renewed also sends a new cookie.

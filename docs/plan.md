@@ -287,6 +287,7 @@ TypeScript runs everywhere, so types and business rules are written once. One Cl
 | Component behavior on web | Radix | No look of its own; handles focus, keyboard and screen readers; small and widely used |
 | Calendars on web | React DayPicker | Radix has no calendar; covers one day and date ranges |
 | Icons | `@material-symbols/svg-500` | Google’s Material Symbols as SVG; one package for web and mobile, only used icons are shipped |
+| Pages with addresses | TanStack Router | Same family as Query and Form; routes are written in code, and links are checked |
 | Forms on web | TanStack Form | Our fields are registered once for all forms; works with Zod and checks field names |
 | Mobile | React Native + Expo | One codebase for Android and later iOS |
 | Tests | bun test for everything | API tests use Cloudflare’s test server, which runs the real Worker with a local D1. Playwright opens the real page in a browser for end-to-end tests |
@@ -990,6 +991,7 @@ Translations live in the repo as one JSON file per language, shared by web and m
 
 - **Library:** i18next, which works in React and React Native.
 - **Location:** `packages/i18n/locales/`. If a file grows too large, split each language by area, such as `expenses` and `settings`.
+- **Keys:** `page.component.element`, such as `sign_in.form.title` (owner, 2027-01-01). The rules are in `docs/coding-standards.md`, section "Text keys".
 - **API errors:** the API returns codes such as `invite_expired`, never sentences. The app translates them.
 - **Checks:** a missing key fails the type check or CI.
 - **Right to left:** the MVP is in English, but every component is built so that a language such as Persian needs only its translations and the direction setting. The rules are in “Right to left” in [phase-02.md](phases/phase-02.md).

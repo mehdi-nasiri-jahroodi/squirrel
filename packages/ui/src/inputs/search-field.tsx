@@ -35,7 +35,7 @@ export function SearchField({ label, value, onChange }: SearchFieldProps) {
       />
       {value && (
         <span className="absolute inset-e-0 top-0">
-          <IconButton icon="close" label={t("ui.clear")} onClick={clear} />
+          <IconButton icon="close" label={t("ui.clear.action")} onClick={clear} />
         </span>
       )}
     </div>

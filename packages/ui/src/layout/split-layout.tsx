@@ -10,8 +10,8 @@ const KIND_CLASSES = {
   },
   // The whole window, without navigation, such as signing in.
   full_screen: {
-    layout:
-      "min-h-dvh grid-rows-[minmax(auto,11fr)_minmax(auto,9fr)] lg:grid-cols-2 lg:grid-rows-1 lg:p-6",
+    // On a phone, the panel is as high as its content, so a form below it stays in view.
+    layout: "min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-2 lg:grid-rows-1 lg:p-6",
     // The color behind the card fills its upper corners, where a phone has no margin.
     panel: "rounded-b-2xl bg-brand lg:rounded-2xl",
     content: "w-full max-w-lg justify-self-center p-6 lg:self-center",

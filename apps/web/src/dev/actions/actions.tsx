@@ -1,4 +1,4 @@
-import { Button, Chip, IconButton, SegmentedControl } from "@squirrel/ui";
+import { Button, Chip, IconButton, SegmentedControl, TextLink } from "@squirrel/ui";
 import { useState } from "react";
 
 const CATEGORIES = [
@@ -34,6 +34,9 @@ export function Buttons() {
           Count
         </Button>
         <output>Clicks: {clicks}</output>
+        <p>
+          New here? <TextLink href="#actions">Create an account</TextLink>
+        </p>
       </div>
       <div className="grid items-center gap-3 md:grid-cols-2">
         <Button size="large" isFullWidth>

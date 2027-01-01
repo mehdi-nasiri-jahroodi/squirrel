@@ -32,7 +32,7 @@ export function Skeleton({ kind = "row", count = 3 }: SkeletonProps) {
 
   return (
     <div role="status">
-      <span className="sr-only">{t("ui.loading")}</span>
+      <span className="sr-only">{t("ui.loading.label")}</span>
       <div aria-hidden className="animate-pulse motion-reduce:animate-none">
         {kind === "card" ? (
           <CardShape />

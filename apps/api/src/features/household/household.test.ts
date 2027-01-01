@@ -62,7 +62,11 @@ const countRows = () =>
     .first();
 
 test("a new person has a name and no household", async () => {
-  expect(await readMe(await signInAs("new"))).toEqual({ name: NAME, household: null });
+  expect(await readMe(await signInAs("new"))).toEqual({
+    id: expect.any(String),
+    name: NAME,
+    household: null,
+  });
 });
 
 test("setting up a home saves its members and the starting categories in order", async () => {
@@ -89,7 +93,11 @@ test("setting up a home saves its members and the starting categories in order",
       icon: null,
     })),
   });
-  expect(await readMe(cookie)).toEqual({ name: NAME, household: created });
+  expect(await readMe(cookie)).toEqual({
+    id: expect.any(String),
+    name: NAME,
+    household: created,
+  });
 });
 
 test("a home can have as many members as allowed", async () => {

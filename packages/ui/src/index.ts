@@ -2,6 +2,7 @@ export { Button, type ButtonProps } from "./actions/button";
 export { Chip, type ChipProps } from "./actions/chip";
 export { IconButton, type IconButtonProps } from "./actions/icon-button";
 export { SegmentedControl } from "./actions/segmented-control";
+export { TextLink, type TextLinkProps } from "./actions/text-link";
 export { Amount, type AmountProps } from "./data/amount";
 export { Avatar, type AvatarProps } from "./data/avatar";
 export { Badge, type BadgeProps } from "./data/badge";

@@ -1,10 +1,20 @@
+import { createQueryClient } from "@squirrel/api-client";
 import { setUpTranslations } from "@squirrel/i18n";
-import { DirectionProvider } from "@squirrel/ui";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { DirectionProvider, ToastProvider } from "@squirrel/ui";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./app.css";
-import { HealthPage } from "./features/health/health-page";
+import { router } from "./router";
+
+function App() {
+  return (
+    <ToastProvider>
+      <RouterProvider router={router} />
+    </ToastProvider>
+  );
+}
 
 // Vite replaces DEV with false in the live build and then leaves the whole import out.
 async function choosePage() {
@@ -14,7 +24,7 @@ async function choosePage() {
   if (import.meta.env.DEV && window.location.pathname === "/dev/kitchen-sink/page") {
     return (await import("./dev/layout/sample-page")).SamplePage;
   }
-  return HealthPage;
+  return App;
 }
 
 const root = document.getElementById("root");
@@ -28,7 +38,7 @@ const Page = await choosePage();
 createRoot(root).render(
   <StrictMode>
     <DirectionProvider direction={direction}>
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createQueryClient()}>
         <Page />
       </QueryClientProvider>
     </DirectionProvider>

@@ -6,6 +6,8 @@ export function TextFields() {
   const [name, setName] = useState("Our home");
   const [shop, setShop] = useState("");
   const [note, setNote] = useState("");
+  const [email, setEmail] = useState("alex@example.com");
+  const [password, setPassword] = useState("invented-password");
 
   return (
     <div className="grid gap-4">
@@ -25,6 +27,15 @@ export function TextFields() {
           onChange={setShop}
         />
         <TextField label="Note" isMultiline value={note} onChange={setNote} />
+        <TextField label="Email" kind="email" value={email} onChange={setEmail} />
+        <TextField
+          label="Password"
+          kind="password"
+          autoComplete="off"
+          value={password}
+          onChange={setPassword}
+          error={password ? undefined : "Enter a password"}
+        />
         <TextField label="Disabled" isDisabled value="Cannot be changed" onChange={() => {}} />
       </div>
     </div>

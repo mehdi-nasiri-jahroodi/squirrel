@@ -156,3 +156,15 @@ test("everything that can be tapped is at least 44 px high and wide", async () =
   );
   expect(tooSmall).toEqual([]);
 }, 30_000);
+
+test("the button that shows a password keeps what was typed and is 44 px or more", async () => {
+  const page = getPage();
+  const password = page.getByRole("textbox", { name: "Password", exact: true });
+  const show = page.getByRole("button", { name: "Show Password" });
+  const box = await show.boundingBox();
+  expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
+
+  await show.click();
+  expect(await password.getAttribute("type")).toBe("text");
+  expect(await password.inputValue()).toBe("invented-password");
+}, 30_000);

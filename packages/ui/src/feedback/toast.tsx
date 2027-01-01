@@ -42,7 +42,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   return (
     <ToastContext value={showToast}>
-      <Toast.Provider duration={8000} swipeDirection="down" label={t("ui.message")}>
+      <Toast.Provider duration={8000} swipeDirection="down" label={t("ui.message.label")}>
         {children}
         {toast && (
           <Toast.Root
@@ -72,7 +72,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               </Toast.Action>
             )}
             <Toast.Close
-              aria-label={t("ui.hide", { title: toast.title })}
+              aria-label={t("ui.hide.action", { title: toast.title })}
               className="pressable focus-ring grid size-11 shrink-0 place-items-center rounded-full"
             >
               <Icon name="close" />
@@ -82,7 +82,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         <div ref={region}>
           {/* On a phone above the navigation bar, on the web in the corner, beside an open dialog. */}
           <Toast.Viewport
-            label={t("ui.messages")}
+            label={t("ui.messages.label")}
             className="fixed inset-x-4 bottom-28 z-60 mx-auto max-w-md outline-none md:inset-s-6 md:inset-e-auto md:bottom-6 md:mx-0 md:w-80"
           />
         </div>

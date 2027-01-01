@@ -40,6 +40,8 @@ import ShoppingCart from "@material-symbols/svg-500/rounded/shopping_cart.svg?re
 import SouthWest from "@material-symbols/svg-500/rounded/south_west.svg?react";
 import Speed from "@material-symbols/svg-500/rounded/speed.svg?react";
 import Undo from "@material-symbols/svg-500/rounded/undo.svg?react";
+import VisibilityOff from "@material-symbols/svg-500/rounded/visibility_off.svg?react";
+import Visibility from "@material-symbols/svg-500/rounded/visibility.svg?react";
 
 // Every icon in use. Only these reach the app. A new icon is one import and one line here, and a
 // line in MIRRORED_ICONS if it points along the text.
@@ -82,6 +84,8 @@ export const ICONS = {
   south_west: SouthWest,
   speed: Speed,
   undo: Undo,
+  visibility: Visibility,
+  visibility_off: VisibilityOff,
 };
 
 export type IconName = keyof typeof ICONS;

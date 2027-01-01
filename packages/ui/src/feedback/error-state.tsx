@@ -22,7 +22,7 @@ export function ErrorState({ text, onRetry, isRetrying = false }: ErrorStateProp
         <span aria-hidden={isRetrying}>{text}</span>
       </p>
       <Button variant="tonal" icon="refresh" isLoading={isRetrying} onClick={onRetry}>
-        {t("ui.try_again")}
+        {t("ui.try_again.action")}
       </Button>
     </div>
   );

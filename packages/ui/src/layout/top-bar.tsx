@@ -19,7 +19,7 @@ export function TopBar({ title, items, Link, actions }: TopBarProps) {
     <header className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-8 gap-y-2 px-8 py-4 lg:flex-nowrap">
       <span className="min-w-0 flex-1 truncate text-lg font-bold lg:flex-initial">{title}</span>
       <nav
-        aria-label={t("ui.main_navigation")}
+        aria-label={t("ui.navigation.label")}
         className="order-last w-full lg:order-none lg:w-auto lg:shrink-0"
       >
         <ul className="flex flex-wrap gap-1">

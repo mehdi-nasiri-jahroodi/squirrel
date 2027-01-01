@@ -79,7 +79,7 @@ Never create or change a cost, such as a plan, subscription, payment method, dom
 
 ## Stack
 
-TypeScript everywhere. Bun 1.5 (pinned), Turborepo, Hono on Cloudflare Workers, Cloudflare D1, Drizzle, Zod, Better Auth, React, Vite, TanStack Query, TanStack Form, Tailwind, Radix, React DayPicker (from Phase 5), i18next. Do not replace any of these or add an overlapping library without asking.
+TypeScript everywhere. Bun 1.5 (pinned), Turborepo, Hono on Cloudflare Workers, Cloudflare D1, Drizzle, Zod, Better Auth, React, Vite, TanStack Query, TanStack Form, TanStack Router, Tailwind, Radix, React DayPicker (from Phase 5), i18next. Do not replace any of these or add an overlapping library without asking.
 
 - Use Bun for install, scripts, tests, type check, lint and format. Do not add ESLint, Prettier, Jest or Vitest.
 - Keep Node LTS installed: the Cloudflare CLI needs it.
@@ -173,7 +173,7 @@ The full rules are in `docs/coding-standards.md`. The most important ones:
 - Validate every API input with Zod.
 - The API returns error codes such as `invite_expired`, never sentences. The app translates them. Every failure uses the one shared shape with `code` and `requestId`.
 - Log only IDs, route patterns, status and duration. Never log amounts, notes, names, emails, IP addresses, tokens or request contents.
-- No interface text in components; use translation keys.
+- No interface text in components; use translation keys in the form `page.component.element`, such as `sign_in.form.title`.
 - Every layout must also work right to left. Use start and end classes such as `ms-*` and `pe-*`, never left and right ones. The rules are in `docs/phases/phase-02.md`, section "Right to left".
 - Components use design tokens, never color codes.
 - Write a test for every money rule and every access rule.

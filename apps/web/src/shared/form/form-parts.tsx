@@ -11,35 +11,45 @@ function readRuleError(errors: unknown) {
   return readFormError(Array.isArray(issues) ? issues.at(0) : undefined);
 }
 
-type Problem = FormError | "form_invalid" | "save_failed";
-
 // Above the fields: what belongs to the whole form and not to one field.
-function FormProblem({ problem }: { problem: Problem }) {
-  const { t } = useTranslation();
+function FormProblem({ text }: { text: string }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => box.current?.focus(), []);
 
   return (
     <div ref={box} role="alert" tabIndex={-1} className="focus-ring rounded-lg">
-      <Banner icon="error" title={t(`form.${problem}`)} />
+      <Banner icon="error" title={text} />
     </div>
   );
+}
+
+function focusWrongField(form: HTMLFormElement, name?: string) {
+  const ofName = name ? `[name="${name}"]` : "";
+  const field = form.querySelector<HTMLElement>(
+    `${ofName}[aria-invalid=true], ${ofName}[data-invalid]`,
+  );
+  field?.focus();
+  return field !== null;
 }
 
 type FormProps = {
   // Connects the form with its save button, which often stands outside of it.
   id: string;
+  // The text for a failed save. Without one, the form says that it could not be saved.
+  describeFailure?: (cause: unknown) => string | undefined;
+  // The name of the field that shows a failed save itself, such as an email address that is taken.
+  findFailedField?: (cause: unknown) => string | undefined;
   children: ReactNode;
 };
 
-export function Form({ id, children }: FormProps) {
+export function Form({ id, describeFailure, findFailedField, children }: FormProps) {
   const { t } = useTranslation();
   const showToast = useToast();
   const form = useFormContext();
   const isValid = useSelector(form.store, (state) => state.isValid);
-  const [problem, setProblem] = useState<Problem | null>(null);
+  const [problem, setProblem] = useState<{ text: string; isFailedSave: boolean } | null>(null);
   // An error leaves as soon as it is corrected.
-  const isShown = problem === "save_failed" || !isValid;
+  const isShown = problem?.isFailedSave || !isValid;
 
   async function submit(element: HTMLFormElement) {
     // Also for a form with two save buttons.
@@ -47,18 +57,23 @@ export function Form({ id, children }: FormProps) {
     setProblem(null);
     try {
       await form.handleSubmit();
-    } catch {
-      if (element.isConnected) setProblem("save_failed");
+    } catch (cause) {
+      const text = describeFailure?.(cause) ?? t("form.save_failed");
+      const failedField = findFailedField?.(cause);
       // The form was closed while it was saving.
-      else showToast({ title: t("form.save_failed") });
+      if (!element.isConnected) showToast({ title: text });
+      // Any other wrong field was changed while waiting and does not explain the failure.
+      else if (!failedField || !focusWrongField(element, failedField)) {
+        setProblem({ text, isFailedSave: true });
+      }
       return;
     }
-    if (form.state.isValid) return;
+    if (form.state.isValid || focusWrongField(element)) return;
 
-    const field = element.querySelector<HTMLElement>("[aria-invalid=true], [data-invalid]");
-    if (field) field.focus();
     // Saving never fails without a word.
-    else setProblem(readRuleError(form.state.errorMap.onDynamic) ?? "form_invalid");
+    const error: FormError | "form_invalid" =
+      readRuleError(form.state.errorMap.onDynamic) ?? "form_invalid";
+    setProblem({ text: t(`form.${error}`), isFailedSave: false });
   }
 
   return (
@@ -74,7 +89,7 @@ export function Form({ id, children }: FormProps) {
       }}
       className="grid gap-5"
     >
-      {problem && isShown && <FormProblem problem={problem} />}
+      {problem && isShown && <FormProblem text={problem.text} />}
       {children}
     </form>
   );

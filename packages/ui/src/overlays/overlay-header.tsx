@@ -12,7 +12,7 @@ export function OverlayHeader({ shape, title, hasClose }: OverlayHeaderProps) {
     return (
       <header className="-mx-2 grid grid-cols-[3rem_1fr_3rem] items-center">
         <Dialog.Close asChild>
-          <IconButton icon="close" label={t("ui.close")} />
+          <IconButton icon="close" label={t("ui.close.action")} />
         </Dialog.Close>
         <Dialog.Title className="text-center text-lg font-bold">{title}</Dialog.Title>
       </header>
@@ -24,7 +24,7 @@ export function OverlayHeader({ shape, title, hasClose }: OverlayHeaderProps) {
       <header className="grid">
         {/* The short line at the top of a sheet is also its close button. */}
         <Dialog.Close
-          aria-label={t("ui.close")}
+          aria-label={t("ui.close.action")}
           className="focus-ring grid h-11 w-24 cursor-pointer place-items-center justify-self-center rounded-md"
         >
           <span className="h-1 w-9 rounded-full bg-text-muted" />
@@ -39,7 +39,7 @@ export function OverlayHeader({ shape, title, hasClose }: OverlayHeaderProps) {
       <Dialog.Title className="py-2 text-2xl font-bold">{title}</Dialog.Title>
       {hasClose && (
         <Dialog.Close asChild>
-          <IconButton icon="close" label={t("ui.close")} />
+          <IconButton icon="close" label={t("ui.close.action")} />
         </Dialog.Close>
       )}
     </header>
