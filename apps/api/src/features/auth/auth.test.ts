@@ -5,6 +5,7 @@ import {
   beforeEach,
   expect,
   type Mock,
+  mock,
   spyOn,
   test,
 } from "bun:test";
@@ -206,15 +207,55 @@ test.each(["https://other.example", ""])(
   },
 );
 
-test("the built Worker registers a person", async () => {
-  const response = await server.fetch("/api/auth/register", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Origin: TEST_SETTINGS.APP_URL },
-    body: JSON.stringify({ name: "Kim", email: "built@example.com", password: PASSWORD }),
-  });
+test("the built Worker registers a person, who can then sign in only with the password", async () => {
+  const send = (path: string, body: object) =>
+    server.fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: TEST_SETTINGS.APP_URL },
+      body: JSON.stringify(body),
+    });
+  const email = "built@example.com";
 
-  expect(response.status).toBe(204);
-  expect(await client.countUsers("built@example.com")).toBe(1);
+  const registered = await send("/api/auth/register", { name: "Kim", email, password: PASSWORD });
+  const signedIn = await send("/api/auth/sign-in", { email, password: PASSWORD });
+  const wrong = await send("/api/auth/sign-in", { email, password: "another-password" });
+
+  expect(registered.status).toBe(204);
+  expect(signedIn.status).toBe(204);
+  expect(await readFailure(wrong)).toMatchObject({ status: 401, code: "wrong_credentials" });
+});
+
+// A request that hashes the password itself is stopped by the limit of the free plan.
+test("on the public address, a Durable Object in the EU hashes and checks every password", async () => {
+  const APP_URL = "https://squirrel.example";
+  const hash = mock(async (_password: string) => "invented-hash");
+  const verify = mock(async (_attempt: object) => true);
+  const jurisdiction = mock((_region: string) => ({ getByName: () => ({ hash, verify }) }));
+  const getByName = mock((_name: string) => ({ hash, verify }));
+  const bindings = buildBindings({
+    DB: database,
+    APP_URL,
+    PASSWORD_HASHER: { getByName, jurisdiction },
+  });
+  const send = (path: string, body: object) =>
+    createApp().request(
+      path,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: APP_URL },
+        body: JSON.stringify(body),
+      },
+      bindings,
+    );
+  const email = "hashed@example.com";
+
+  await send("/api/auth/register", { name: "Kim", email, password: PASSWORD });
+  await send("/api/auth/sign-in", { email, password: PASSWORD });
+
+  expect(hash).toHaveBeenCalledWith(PASSWORD);
+  expect(verify).toHaveBeenCalledWith({ hash: "invented-hash", password: PASSWORD });
+  expect(jurisdiction.mock.calls).toEqual([["eu"], ["eu"]]);
+  expect(getByName).not.toHaveBeenCalled();
 });
 
 test.each([

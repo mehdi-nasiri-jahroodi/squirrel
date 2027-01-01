@@ -7,8 +7,8 @@
 Last updated: 2027-01-01.
 
 - **Done:** step 1, tables and household check. Step 2, sign-in in the API, online since 2027-01-01; signing in with Google works on the laptop and on the public address. Step 3, household setup in the API and `packages/api-client`. Step 4, the sign-in and register pages. Step 5, the setup and home pages.
-- **Step 6, in progress:** the password trial is done and its numbers are under "The password trial". `system_checks` is removed in the code; the table goes with the next deploy.
-- **Remains:** the owner's decision about passwords, the computing time of a Google sign-in, a new backup after the deploy, and the four screens on a real phone.
+- **Step 6, in progress:** the password trial is done, and passwords stay, hashed in a Durable Object. See "The password trial". `system_checks` is gone, and a new backup passes the restore check.
+- **Remains:** repeat the trial on the public address once the Durable Object is online, the computing time of a Google sign-in, and the four screens on a real phone.
 - **Moved:** `HealthPage` and `useHealth` are already gone since step 4.
 
 **Goal:** a person registers with Google or with email and password, sets up their home once, and from then on every request can see and change only that home.
@@ -110,9 +110,9 @@ Each step is one pull request.
 
 The free plan allows 10 ms of computing time for each request, with some tolerance for rare ones. Hashing one password took about 35 to 45 ms on the laptop. Published tests on Cloudflare measured 70 to 260 ms: the first ten or so sign-ins worked, then some of those that followed quickly were stopped.
 
-**What to expect:** a family signs in rarely, so it will mostly work. Many people registering in a short time will see failures. Only registering and signing in are affected, not using the app afterwards.
+**What was expected:** a family signs in rarely, so it would mostly work. The trial showed otherwise: once Cloudflare starts to stop requests, even one a minute fails. Only registering and signing in were affected, not using the app afterwards.
 
-- **When Cloudflare stops a request,** it answers 503 with its own text and not in our error shape. The API client turns every such answer into `service_busy`: "Signing in is busy right now. Try again in a minute, or use Google." What was typed stays.
+- **When Cloudflare stops a request,** it answers 503 with its own text and not in our error shape. The API client turns every such answer into `service_busy`: "Signing in is busy right now. Try again in a minute, or use Google." What was typed stays. The API sends the same code itself when the Durable Object below fails.
 - **Stopped while registering,** either the login exists and signing in works, or only the person was saved. `deleteUnfinishedUsers` removes such a person when someone tries again after a minute, with a password or with Google.
 - **Measure in step 6,** on the public address with invented logins that are deleted afterwards: 5 registrations and 20 sign-ins, one every 10 seconds, then 20 sign-ins, one every 60 seconds. Write the computing time and the number of failures here.
 
@@ -132,16 +132,20 @@ The free plan allows 10 ms of computing time for each request, with some toleran
 - **Everything else kept working** during that time.
 - `/api/me` stays below 8 ms, so the session needs no query of our own.
 - **Not measured yet:** signing in with Google.
-- **Being tested since then:** the same calculation in a Durable Object, which has its own limit of computing time and is part of the free plan.
 
-**Then the owner decides:**
+**Decided by the owner on 2027-01-01:** passwords stay. They are hashed in a Durable Object, a part of our own Worker that Cloudflare runs separately, with its own limit of 30 seconds of computing time for each request. It is in the free plan.
 
-| Result | Suggestion |
-| --- | --- |
-| No failure at one a minute | Keep it, and look at Cloudflare's metrics once a month |
-| Failures at one a minute | Turn passwords off and keep Google, or use Workers Paid from $5 a month, which needs the owner's cost approval |
+| Tried in a separate Worker on 2027-01-01 | Sent | Failed | Computing time in ms: lowest, median, highest |
+| --- | --- | --- | --- |
+| In the Durable Object, 60 every 10 seconds and 20 every 60 seconds | 80 | 0 | 70, 115, 189 |
+| In the request that asks for it | 80 | 0 | 0, 0, 1 |
 
-- Turning it off is one setting and hides the fields. People who have only a password could then not sign in, so decide **before** sharing the link widely.
+- **The trial differed from what was built:** it used five objects, called `node:crypto` directly with the numbers of Better Auth, and only made hashes, without checking a password. So it is repeated on the public address.
+- **How:** `password-hasher.ts` calls Better Auth's own functions, so the hash is unchanged. `index.ts` passes the object on to the API, and `auth.ts` uses it. It stores and logs nothing.
+- **One object for all passwords** (owner, 2027-01-01). It works through them one after another, about nine a second by calculation. It cannot use up the free daily time, even if it never rests. The price: requests from about 50 addresses at once could slow down signing in with a password for everyone. Google and people who are signed in are not affected.
+- **It runs in the EU,** like the database (owner, 2027-01-01). The API itself still runs near the user and sees the password for a moment.
+- **If it fails,** the answer is `service_busy`, and the log names `PasswordHashingError` without the real error, which could repeat the password.
+- **Not chosen:** Google alone, because people need a second way; hashing in the browser, because we would maintain our own security code; Workers Paid, because it costs money. Passkeys come in Phase 16.
 
 ### Open to everyone
 
@@ -283,7 +287,8 @@ New in `packages/schemas`, each with a text in `en.json`:
 | `no_household`, `wrong_origin` | 403 |
 | `member_not_found`, `category_not_found` | 404 |
 | `household_exists`, `email_taken` | 409 |
-| `service_busy`, `no_connection` | Only in `packages/api-client`, because the API itself never sends them |
+| `service_busy` | 503. Also used by `packages/api-client` when Cloudflare stops a request |
+| `no_connection` | Only in `packages/api-client`, because the API itself never sends it |
 
 Services throw one shared `AppError` with a code. `error-answers.ts` turns it into the answer. The request log treats it as a normal answer, so an expected refusal does not appear in Cloudflare's Issues.
 
@@ -339,9 +344,9 @@ On 2026-12-31, in a copy outside the repository, with the versions installed the
 
 **Later:**
 
-- [ ] Run `bun run db:backup` before the first merge with a migration, and before dropping `system_checks`.
+- [x] Run `bun run db:backup` before the first merge with a migration, and before dropping `system_checks`.
 - [ ] Look at the four screens on a real phone.
-- [ ] Decide about passwords after the trial, before sharing the link widely.
+- [x] Decide about passwords after the trial, before sharing the link widely.
 - [ ] Sign in on the public address and set up the real home.
 
 Google shows the address of the app instead of its name until the brand is verified. That needs a domain of our own, so it belongs to Phases 16 and 17. Google also asks for separate projects for testing and live use once the app is public.
@@ -362,7 +367,7 @@ Google shows the address of the app instead of its name until the brand is verif
 - [ ] A person nobody has added before can register with only the link, and gets an own, empty home.
 - [x] Tests cover a wrong password, an unknown address, a taken address, and Google with an address that has a password.
 - [x] A request that Cloudflare stops shows the "busy" text and keeps what was typed. Tested with an invented 503.
-- [ ] The password trial is done, its numbers are written here, and the owner has decided.
+- [x] The password trial is done, its numbers are written here, and the owner has decided.
 - [x] After signing out, the old cookie no longer works.
 - [x] A session that is renewed also sends a new cookie.
 - [x] The database holds no Google token, IP address, browser name or picture.
@@ -383,7 +388,7 @@ Google shows the address of the app instead of its name until the brand is verif
 - [x] The 11th sign-in request within a minute from one address is refused.
 - [ ] The computing time of signing in, `/api/me` and creating a home is read in Cloudflare and written here.
 - [x] The compressed size of the live page is written here: about 237 KB JavaScript and 9 KB CSS on 2027-01-01. Before this phase: about 116 KB JavaScript.
-- [ ] `system_checks` is gone, and a new backup passes the restore check.
+- [x] `system_checks` is gone, and a new backup passes the restore check.
 
 ## Changes to other documents
 

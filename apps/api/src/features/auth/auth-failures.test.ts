@@ -13,12 +13,14 @@ import { createApp } from "../../app";
 import {
   buildBindings,
   createApiServer,
+  createPasswordHasher,
   migrateDatabase,
   TEST_SETTINGS,
 } from "../../testing/api-server";
 import {
   createSignInClient,
   failOnQuery,
+  PASSWORD,
   readCookies,
   readFailure,
 } from "../../testing/sign-in-client";
@@ -150,6 +152,60 @@ test("after an interrupted registration, Google works at the second try", async 
   expect(first.headers.get("Location")).toBe("/sign-in?error=try_again");
   expect(second.headers.get("Location")).toBe("/");
   expect(await client.countUsers("finished@example.com")).toBe(1);
+});
+
+test.each(["register", "sign-in"])(
+  "when passwords cannot be hashed, %s answers service_busy and saves nothing",
+  async (path) => {
+    // The failure repeats the password, to prove that the log does not.
+    const fail = async () => {
+      throw new Error(`Failed for ${PASSWORD}`);
+    };
+    const email = `busy-${path}@example.com`;
+
+    const response = await createApp().request(
+      `/api/auth/${path}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: TEST_SETTINGS.APP_URL },
+        body: JSON.stringify({ name: "Kim", email, password: PASSWORD }),
+      },
+      buildBindings({
+        DB: database,
+        PASSWORD_HASHER: createPasswordHasher({ hash: fail, verify: fail }),
+      }),
+    );
+
+    expect(await readFailure(response)).toMatchObject({ status: 503, code: "service_busy" });
+    expect(await client.countUsers(email)).toBe(0);
+    expect(errorLog.mock.calls).toEqual([
+      [expect.objectContaining({ cause: "PasswordHashingError" })],
+    ]);
+    expect(JSON.stringify([...log.mock.calls, ...errorLog.mock.calls])).not.toContain(PASSWORD);
+  },
+);
+
+test("a password that cannot be checked is not taken for a wrong one", async () => {
+  await client.register("unchecked@example.com");
+  const verify = async () => {
+    throw new Error();
+  };
+
+  const response = await createApp().request(
+    "/api/auth/sign-in",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: TEST_SETTINGS.APP_URL },
+      body: JSON.stringify({ email: "unchecked@example.com", password: PASSWORD }),
+    },
+    buildBindings({
+      DB: database,
+      PASSWORD_HASHER: createPasswordHasher({ hash: async () => "", verify }),
+    }),
+  );
+
+  expect(await readFailure(response)).toMatchObject({ status: 503, code: "service_busy" });
+  expect(response.headers.getSetCookie()).toBeEmpty();
 });
 
 test("signing out fails loudly when the session cannot be deleted", async () => {
