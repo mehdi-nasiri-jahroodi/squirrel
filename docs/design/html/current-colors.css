@@ -1,0 +1,3 @@
+/* The colors since Phase 2, from packages/tokens. Load it after design.css. */
+:root{--pc:#d2cff9;--surface:#f7f6fd;--low:#f1effa;--c:#eae8f6;--high:#e2dff1}
+[data-t=dark]{--pc:#312f5c;--surface:#15141c;--low:#1c1a25;--c:#23212d;--high:#2d2a38}

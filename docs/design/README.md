@@ -24,6 +24,7 @@ The `html/` folder holds most of these screens as plain HTML, for exact sizes, s
 | Month and day pickers | `month-picker-web`, `month-picker-phone`, `expenses-calendar-web`, `expenses-calendar-phone` |
 | Recurring | `recurring-web`, `recurring-phone`, `recurring-add-income-phone`, `recurring-add-cost-phone`, `recurring-scheduled-phone`, `recurring-edit-web`, `recurring-edit-phone` |
 | Sign in and invite | `sign-in-web`, `sign-in-phone`, `invite-accept-phone`, `invite-ended-phone`, `invite-send-phone` |
+| Homes and people | `homes-closed-phone`, `homes-phone`, `homes-web`, `people-phone`, `invite-someone-phone`, `invite-open-phone`, `invite-join-phone` |
 | Household setup | `household-setup-web`, `household-setup-phone` |
 | Budgets | `budgets-web`, `budgets-phone`, `budgets-savings-target-phone` |
 | Report | `report-6-months-web`, `report-year-web`, `report-custom-web`, `report-across-years-web`, `report-12-months-across-years-web`, `report-several-years-web`, `report-trend-web`, `report-ranking-web`, `report-6-months-phone`, `report-trend-phone`, `report-ranking-phone`, `report-period-phone`, `report-custom-phone` |
@@ -126,11 +127,18 @@ The screens below were drawn after the ones above, in the same style. The owner 
 
 [Phone](images/household-setup-phone-both.png), [web](images/household-setup-web-both.png). One screen after the first sign-in: name, currency, time zone and members. The time zone is filled in from the device. Sam and Mia are members without a login; the owner can invite adults later. The note about the currency is true until Phase 12.
 
-### Invite, Phase 4
+### Homes and invites, Phase 4
 
-- **Sending:** [phone](images/invite-send-phone-both.png). Opens from a member who has not joined. Share or copy the link, or cancel the invite. On the web it is a dialog. The address in the picture is an example. The real link has its secret after a `#`.
-- **Receiving:** [phone](images/invite-accept-phone-both.png). Says who invited, to which home, and as which member, before signing in. On the web it uses the sign-in layout. After Google sign-in, one confirmation, "Join Our home", then the month screen.
-- **Ended or used link:** [phone](images/invite-ended-phone-both.png). The same layout explains when a login already belongs to another home.
+Drawn on 2027-01-01 for several homes, in the current colors. The rules are in [phase-04.md](../phases/phase-04.md).
+
+- **Switching homes:** phone [closed](images/homes-closed-phone-both.png) and [open](images/homes-phone-both.png), [web](images/homes-web-both.png). The name of the home stands above the page title on a phone and at the start of the top bar on the web.
+- **People:** [phone](images/people-phone-both.png). Replaces the Members page behind the older picture below.
+- **Inviting someone new:** [phone](images/invite-someone-phone-both.png). Then the link appears as in the next picture.
+- **The link:** [phone](images/invite-send-phone-both.png). Share or copy it. On the web it is a dialog. The address in the picture is an example. The real link has its secret after a `#`.
+- **An open invite:** [phone](images/invite-open-phone-both.png). A new link, or cancel.
+- **Receiving, not signed in:** [phone](images/invite-accept-phone-both.png). Says who invited, to which home, and as whom. Ways to sign in with email are added below Google. On the web it uses the sign-in layout.
+- **Receiving, signed in:** [phone](images/invite-join-phone-both.png).
+- **Ended or used link:** [phone](images/invite-ended-phone-both.png). The built page does not name the inviter.
 
 ### Expenses on a phone, Phase 5
 
@@ -174,4 +182,4 @@ Web: [list and suggestions on one page](images/categories-web-both.png). Phone: 
 
 ## Not drawn
 
-The medium-width layout and the logo. Error, loading and empty states follow the components from Phase 2.
+The medium-width layout, the logo, and the web versions of People and the invite screens of Phase 4. Error, loading and empty states follow the components from Phase 2.
