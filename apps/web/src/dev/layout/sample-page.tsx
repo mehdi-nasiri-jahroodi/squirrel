@@ -147,7 +147,7 @@ function SignInPage() {
       <SplitLayout
         kind="full_screen"
         panel={
-          <div className="flex h-full flex-col justify-end gap-3 lg:p-6">
+          <div className="flex h-full min-h-80 flex-col justify-end gap-3 lg:p-6">
             <h1 className="text-4xl font-bold font-stretch-112%">Know where the month is going</h1>
             <p>One calm place for your family’s spending.</p>
           </div>

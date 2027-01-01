@@ -20,6 +20,7 @@ export {
 } from "./money";
 export {
   MAX_PASSWORD_LENGTH,
+  MAX_USER_NAME_LENGTH,
   MIN_PASSWORD_LENGTH,
   registerSchema,
   signInSchema,

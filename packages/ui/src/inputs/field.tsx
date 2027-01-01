@@ -22,6 +22,8 @@ export type FieldControl = {
 type FieldProps = Omit<FieldBasics, "isDisabled"> & {
   // The arrow of a field that opens something.
   trailingIcon?: IconName;
+  // A button at the end, such as showing a password.
+  trailingAction?: ReactNode;
   children: (control: FieldControl) => ReactNode;
 };
 
@@ -29,12 +31,20 @@ type FieldProps = Omit<FieldBasics, "isDisabled"> & {
 const CONTROL_CLASSES =
   "focus-ring block min-h-16 transition-colors w-full joined-corners border-2 border-transparent bg-surface pt-7 pb-2 text-start font-medium text-text placeholder:font-normal placeholder:text-text-muted aria-invalid:border-status-over disabled:cursor-not-allowed disabled:text-text-muted";
 
-export function Field({ label, help, error, icon, trailingIcon, children }: FieldProps) {
+export function Field({
+  label,
+  help,
+  error,
+  icon,
+  trailingIcon,
+  trailingAction,
+  children,
+}: FieldProps) {
   const id = useId();
   const labelId = `${id}-label`;
   const messageId = `${id}-message`;
   const start = icon ? "ps-13" : "ps-4";
-  const end = trailingIcon ? "pe-12" : "pe-4";
+  const end = trailingIcon || trailingAction ? "pe-13" : "pe-4";
 
   return (
     <div className="grid content-start gap-1.5">
@@ -65,6 +75,7 @@ export function Field({ label, help, error, icon, trailingIcon, children }: Fiel
             <Icon name={trailingIcon} />
           </span>
         )}
+        {trailingAction && <span className="absolute inset-e-1 top-2">{trailingAction}</span>}
       </div>
       <FieldMessage id={messageId} help={help} error={error} />
     </div>

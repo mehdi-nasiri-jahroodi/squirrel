@@ -1,4 +1,6 @@
-import type { ComponentProps } from "react";
+import { useTranslation } from "@squirrel/i18n";
+import { type ComponentProps, useState } from "react";
+import { IconButton } from "../actions/icon-button";
 import { Field, type FieldBasics } from "./field";
 
 export type TextFieldProps = FieldBasics &
@@ -6,11 +8,13 @@ export type TextFieldProps = FieldBasics &
     value: string;
     onChange: (value: string) => void;
     onBlur?: () => void;
-    // Lets the browser offer a known value, such as "name".
+    // Lets the browser or a password manager offer a known value, such as "name".
     autoComplete?: string;
+  } & (
+    | { kind?: "text" | "email" | "password"; isMultiline?: false }
     // Several lines; the field grows with its text.
-    isMultiline?: boolean;
-  };
+    | { kind?: "text"; isMultiline: boolean }
+  );
 
 export function TextField({
   label,
@@ -18,12 +22,32 @@ export function TextField({
   error,
   icon,
   isDisabled,
+  kind = "text",
   isMultiline = false,
   onChange,
   ...rest
 }: TextFieldProps) {
+  const { t } = useTranslation();
+  const [isShown, setIsShown] = useState(false);
+  const isPassword = kind === "password";
+
   return (
-    <Field label={label} help={help} error={error} icon={icon}>
+    <Field
+      label={label}
+      help={help}
+      error={error}
+      icon={icon}
+      trailingAction={
+        isPassword && (
+          <IconButton
+            icon={isShown ? "visibility_off" : "visibility"}
+            label={t(isShown ? "ui.hide.action" : "ui.show.action", { title: label })}
+            disabled={isDisabled}
+            onClick={() => setIsShown(!isShown)}
+          />
+        )
+      }
+    >
       {({ id, className, description }) => {
         const shared = { ...rest, ...description, id, disabled: isDisabled };
 
@@ -37,7 +61,7 @@ export function TextField({
         ) : (
           <input
             {...shared}
-            type="text"
+            type={isPassword && isShown ? "text" : kind}
             onChange={(event) => onChange(event.target.value)}
             className={className}
           />

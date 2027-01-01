@@ -2,15 +2,16 @@ import { afterEach, beforeEach, expect, type Mock, spyOn, test } from "bun:test"
 import {
   MutationObserver,
   type MutationOptions,
-  QueryClient,
+  type QueryClient,
   QueryObserver,
 } from "@tanstack/react-query";
 import { createHouseholdMutation, type Me, meQuery } from "./me";
-import type { RequestError } from "./request-error";
+import { createQueryClient } from "./query-client";
+import { type RequestError, sendRequest } from "./request-error";
 import { registerMutation, signInMutation, signOutMutation } from "./sign-in";
 
-const ALEX: Me = { name: "Alex", household: null };
-const ROBIN: Me = { name: "Robin", household: null };
+const ALEX: Me = { id: "alex", name: "Alex", household: null };
+const ROBIN: Me = { id: "robin", name: "Robin", household: null };
 const LOGIN = { name: "Robin", email: "robin@example.com", password: "invented-password" };
 
 let queryClient: QueryClient;
@@ -18,8 +19,7 @@ let request: Mock<typeof fetch>;
 let answers: (() => Response)[];
 
 beforeEach(() => {
-  // Three more tries is the default in a browser. Outside one, as here, it is none.
-  queryClient = new QueryClient({ defaultOptions: { queries: { retry: 3 } } });
+  queryClient = createQueryClient();
   queryClient.setQueryData(meQuery.queryKey, ALEX);
   queryClient.setQueryData(["expenses"], ["of Alex"]);
   answers = [];
@@ -53,7 +53,7 @@ test.each([
 
   await start();
 
-  expect(queryClient.getQueryData(meQuery.queryKey)).toBeUndefined();
+  expect(queryClient.getQueryData(meQuery.queryKey) ?? null).toBeNull();
   expect(queryClient.getQueryData(["expenses"])).toBeUndefined();
 });
 
@@ -91,18 +91,99 @@ test("setting up a home loads the person again, also when the answer was lost", 
   expect(queryClient.getQueryState(meQuery.queryKey)?.isInvalidated).toBe(true);
 });
 
-// Watched as a screen does it, because fetchQuery never tries again by itself.
-test("someone who is not signed in gets the answer without waiting for more tries", async () => {
+test("someone who is not signed in is asked only once, and that is no failure", async () => {
   queryClient.clear();
   answers = [refuse("not_signed_in", 401)];
 
-  const observer = new QueryObserver(queryClient, meQuery);
-  const { promise, resolve } = Promise.withResolvers<unknown>();
-  const stop = observer.subscribe((result) => {
-    if (result.failureCount > 0) resolve(result);
-  });
-
-  expect(await promise).toMatchObject({ status: "error", error: { code: "not_signed_in" } });
+  expect(await queryClient.query(meQuery)).toBeNull();
   expect(request).toHaveBeenCalledTimes(1);
-  stop();
+});
+
+test("a question about the person that fails is not taken for a sign-out", async () => {
+  answers = [refuse("internal_error", 500)];
+
+  await queryClient.query({ ...meQuery, staleTime: 0, retry: false }).catch(() => {});
+
+  expect(queryClient.getQueryData(meQuery.queryKey)).toEqual(ALEX);
+  expect(queryClient.getQueryData(["expenses"])).toEqual(["of Alex"]);
+});
+
+const askForSomething = () => sendRequest(fetch("/api/something"));
+
+test.each([
+  {
+    answerTo: "loading something",
+    start: () => queryClient.query({ queryKey: ["something"], queryFn: askForSomething }),
+  },
+  {
+    answerTo: "saving something",
+    start: () => run({ mutationFn: askForSomething }, undefined),
+  },
+  {
+    answerTo: "asking who is signed in",
+    start: () => queryClient.query({ ...meQuery, staleTime: 0 }),
+  },
+])("when $answerTo shows that the session ended, everything is removed", async ({ start }) => {
+  answers = [refuse("not_signed_in", 401)];
+
+  await start().catch(() => {});
+  await Bun.sleep(0);
+
+  expect(queryClient.getQueryData(meQuery.queryKey)).toBeNull();
+  expect(queryClient.getQueryCache().getAll()).toHaveLength(1);
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+test("an answer that arrives after signing out does not bring the person back", async () => {
+  const late = Promise.withResolvers<Me>();
+  const loading = queryClient
+    .query({ ...meQuery, queryFn: () => late.promise, staleTime: 0 })
+    .catch(() => {});
+  answers = [done];
+
+  await run(signOutMutation(queryClient), undefined);
+  late.resolve(ALEX);
+  await loading;
+  await Bun.sleep(0);
+
+  expect(queryClient.getQueryData(meQuery.queryKey)).toBeNull();
+});
+
+test("loading tries again after a failure that can pass, and not after any other", async () => {
+  const load = { queryKey: ["something"], queryFn: askForSomething, retryDelay: 0 };
+  answers = [refuse("internal_error", 500), done];
+  await queryClient.query(load);
+  expect(request).toHaveBeenCalledTimes(2);
+
+  answers = [refuse("not_found", 404), done];
+  await queryClient.query({ ...load, queryKey: ["other"] }).catch(() => {});
+  expect(request).toHaveBeenCalledTimes(3);
+});
+
+test("when another tab signed in someone else, nothing of the person before stays", async () => {
+  answers = [() => Response.json(ALEX), () => Response.json(ALEX), () => Response.json(ROBIN)];
+  const askAgain = () => queryClient.query({ ...meQuery, staleTime: 0 });
+
+  await askAgain();
+  await askAgain();
+  expect(queryClient.getQueryData(["expenses"])).toEqual(["of Alex"]);
+
+  await askAgain();
+  expect(queryClient.getQueryData(["expenses"])).toBeUndefined();
+  expect(queryClient.getQueryData(meQuery.queryKey)).toEqual(ROBIN);
+});
+
+test.each([
+  { action: "registering", options: () => registerMutation(queryClient) },
+  { action: "signing in", options: () => signInMutation(queryClient) },
+])("after $action, the password does not stay in memory", async ({ options }) => {
+  answers = [done];
+  const page = new MutationObserver(queryClient, options());
+  const leavePage = page.subscribe(() => {});
+
+  await page.mutate(LOGIN);
+  leavePage();
+  await Bun.sleep(5);
+
+  expect(queryClient.getMutationCache().getAll()).toEqual([]);
 });

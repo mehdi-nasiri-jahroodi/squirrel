@@ -1,6 +1,6 @@
 # Notes for the next session
 
-**Last step (2027-01-01):** Phase 3, step 3: household setup in the API and the typed client. Next: step 4, the sign-in and register pages. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
+**Last step (2027-01-01):** Phase 3, step 4: sign-in and register pages with the router. Next: step 5, the setup and home pages. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
 
 Things an agent needs to know that fit in no other document. The rule is in `AGENTS.md`, section "Keep the docs up to date". Correct or delete a note that is no longer true.
 
@@ -20,3 +20,4 @@ Things an agent needs to know that fit in no other document. The rule is in `AGE
 - **Development routes (2027-01-01):** keep everything inside a function that `app.ts` calls behind `import.meta.env.DEV`. Code at the top level of such a file stayed in the live build.
 - **A second dev server (2027-01-01):** `bun run dev` refuses to start twice for the same folder. Ask before stopping the owner's. It reads `.env` only when it starts.
 - **cf deploy after a dashboard change (2027-01-01):** in CI, cf 1.4.0 stops when our settings seem to conflict with those in Cloudflare, and always after a change through the API. Keep the name of the database out of `cloudflare.config.ts`, and set secrets in the dashboard.
+- **Browser tests of the real app (2027-01-01):** `openApp` opens `http://localhost` without a port and lets Chromium map it to the test server, because the API accepts changes only from `APP_URL`. All tests of one file share two limits a minute: 10 requests to `/api/auth`, and 30 others without a sign-in, such as `/api/me` on every page load. Invent answers where the real one does not matter, or start another file, which gets its own server.

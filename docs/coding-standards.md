@@ -76,6 +76,27 @@ A request always takes the same path, so every feature reads the same way:
 - Do not use an effect for something that can be calculated while rendering or done in the event itself.
 - More than about seven props usually means two components, or content that should be passed in.
 
+## Text keys
+
+Every key in `packages/i18n/locales/` has three parts: **`page.component.element`**, such as `sign_in.form.title`.
+
+- **Page:** where the text is shown. `common` if several pages use it, `ui` for the base components.
+- **Component:** the part of the page, such as `form`, `email` or `sign_out`.
+- **Element:** only one of these:
+
+| Element | For |
+| --- | --- |
+| `title` | A heading |
+| `text` | A sentence or description |
+| `label` | The name of a field or icon, or a short word |
+| `help` | A hint for a field or button |
+| `action` | A button or link |
+| `error` | Something went wrong |
+
+- **A heading and a button never share a key,** even with the same English word. Other languages may need two.
+- **Texts chosen by a code have two parts,** because the second is the code: `error.email_taken`, `form.required`. A new list of this kind is added to `CODE_LISTS` in `text-keys.test.ts`.
+- All parts are in lower case with underscores. `text-keys.test.ts` refuses every other form. A new element needs the owner's yes.
+
 ## Code that reads as if a person wrote it
 
 - **Comments say why, not what.** No comment that repeats the line below it, no banners, no notes about the change itself such as "added new function" or "as requested".

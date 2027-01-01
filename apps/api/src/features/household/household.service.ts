@@ -6,6 +6,8 @@ import { findHousehold, findUserName, hasHousehold, insertHousehold } from "./ho
 
 export async function getMe(db: Db, userId: string, householdId?: string) {
   return {
+    // Tells the app when another person has signed in, for example in a second tab.
+    id: userId,
     name: await findUserName(db, userId),
     household: householdId ? await findHousehold(db, householdId) : null,
   };

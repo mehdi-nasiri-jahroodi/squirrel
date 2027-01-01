@@ -40,7 +40,7 @@ export function BottomBar({ items, Link, addLabel, onAdd }: BottomBarProps) {
 
   return (
     <div className="mx-auto flex w-full max-w-md items-center gap-2 rounded-full bg-surface-high p-1.5 shadow-xl">
-      <nav aria-label={t("ui.main_navigation")} className="min-w-0 flex-1">
+      <nav aria-label={t("ui.navigation.label")} className="min-w-0 flex-1">
         <ul className="flex items-center justify-between">
           {items.map((item) => (
             <li key={item.label} className={item.isOpen ? "min-w-0" : ""}>

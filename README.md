@@ -24,7 +24,7 @@ bun run dev
 | `packages/schemas`    | Zod schemas and types shared by both      |
 | `packages/core`       | Calculations with money and months        |
 | `packages/api-client` | Typed requests to the API and their hooks |
-| `packages/i18n`       | Showing amounts                           |
+| `packages/i18n`       | Texts and showing amounts                 |
 | `docs/plan.md`        | The full plan                             |
 | `docs/phases`         | One file for each phase                   |
 | `docs/design`         | Screen designs, with invented data        |

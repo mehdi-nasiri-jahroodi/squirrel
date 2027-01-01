@@ -168,6 +168,7 @@ Taken from a review of all screens in `docs/design/`. "Seen in" names one or two
 | Component | Variants | Seen in |
 | --- | --- | --- |
 | `Button` | Filled, tonal, outlined, text, on brand, destructive; with icon; full width; loading | Save, Add expense, Continue with Google |
+| `TextLink` | A link between words | Create an account |
 | `IconButton` | Plain, neutral, tonal, filled | Close, month arrows, profile, copy link |
 | `Chip` | Choice, filter, opens a menu, removable, add with one tap | Categories, expense filters, "Show all of January", suggested categories |
 | `SegmentedControl` | Two or more options, with or without icons | Income or Cost, theme, report charts |
@@ -177,7 +178,7 @@ Taken from a review of all screens in `docs/design/`. "Seen in" names one or two
 | Component | Variants | Seen in |
 | --- | --- | --- |
 | `Field` | Label, help text, error; wraps every input below | All forms |
-| `TextField` | One line, several lines | Home name, shop or note |
+| `TextField` | One line, several lines; text, email, password with a button to show it | Home name, shop or note, signing in |
 | `AmountInput` | Large, and small inside a row | Add expense, budgets on the web |
 | `SearchField` | With clear button | Expenses |
 | `Select` | Menu on the web, bottom sheet on a phone | Paid by, currency, time zone |

@@ -31,7 +31,7 @@ export function Banner({ icon, title, text, action, onClose }: BannerProps) {
       </div>
       {onClose && (
         <span className="-me-2">
-          <IconButton icon="close" label={t("ui.hide", { title })} onClick={onClose} />
+          <IconButton icon="close" label={t("ui.hide.action", { title })} onClick={onClose} />
         </span>
       )}
     </div>

@@ -1,28 +1,147 @@
 {
-  "health": {
-    "pending": "Checking the API…",
-    "error": "The API does not answer.",
-    "success": "The API says OK."
+  "common": {
+    "app": {
+      "error": "Squirrel could not be loaded. Check your connection, or try again in a minute."
+    },
+    "email": {
+      "label": "Email"
+    },
+    "google": {
+      "action": "Continue with Google",
+      "error": "Signing in with Google did not work. Please try again."
+    },
+    "or": {
+      "label": "or"
+    },
+    "panel": {
+      "text": "One calm place for your family’s spending.",
+      "title": "Know where the month is going"
+    },
+    "password": {
+      "label": "Password"
+    },
+    "sign_in": {
+      "error": "Signing in is busy right now. Try again in a minute, or use Google."
+    }
+  },
+  "error": {
+    "category_not_found": "This category does not exist any more.",
+    "email_taken": "This email already has a login. Sign in instead, or use Google.",
+    "household_exists": "You already have a home.",
+    "internal_error": "Something went wrong. Please try again.",
+    "invalid_input": "Something is not right. Please check what you entered.",
+    "member_not_found": "This member does not exist any more.",
+    "no_connection": "There is no connection. Check your internet and try again.",
+    "no_household": "Set up your home first.",
+    "not_found": "This does not exist.",
+    "not_signed_in": "You are not signed in any more. Please sign in again.",
+    "service_busy": "Squirrel is busy right now. Try again in a minute.",
+    "too_many_requests": "Too many tries. Wait a minute and try again.",
+    "wrong_credentials": "The email or the password is wrong.",
+    "wrong_origin": "Please reload the page and try again."
   },
   "form": {
     "form_invalid": "Something in this form is not right. Please check it.",
     "invalid": "This is not valid.",
+    "password_too_short": "Use at least {{minLength}} characters.",
+    "passwords_differ": "The two passwords are not the same.",
     "required": "This is needed.",
     "save_failed": "This could not be saved. Please try again.",
     "too_large": "This amount is too large.",
     "too_long": "This text is too long.",
     "too_many_decimals": "Too many digits after the decimal point."
   },
+  "home": {
+    "page": {
+      "title": "Home"
+    },
+    "setup": {
+      "text": "You are signed in. Setting up your home comes soon."
+    },
+    "sign_out": {
+      "action": "Sign out"
+    }
+  },
+  "not_found": {
+    "page": {
+      "text": "This address does not lead anywhere.",
+      "title": "Page not found"
+    },
+    "start": {
+      "action": "Go to the start"
+    }
+  },
+  "register": {
+    "form": {
+      "action": "Create account",
+      "title": "Create account"
+    },
+    "name": {
+      "label": "Name"
+    },
+    "password": {
+      "help": "At least {{count}} characters. A forgotten password cannot be reset yet, so save it well."
+    },
+    "repeat_password": {
+      "label": "Repeat password"
+    },
+    "sign_in": {
+      "action": "Sign in",
+      "text": "Already have an account?"
+    }
+  },
+  "sign_in": {
+    "form": {
+      "action": "Sign in",
+      "title": "Sign in"
+    },
+    "google": {
+      "help": "Your name and email are used only to sign you in."
+    },
+    "google_cancelled": {
+      "error": "Sign-in was cancelled."
+    },
+    "google_has_password": {
+      "error": "This email already has a password. Sign in with it."
+    },
+    "register": {
+      "action": "Create an account",
+      "text": "New here?"
+    }
+  },
   "ui": {
-    "back": "Back",
-    "cancel": "Cancel",
-    "clear": "Clear",
-    "close": "Close",
-    "hide": "Hide {{title}}",
-    "loading": "Loading",
-    "main_navigation": "Main",
-    "message": "Message",
-    "messages": "Messages, {hotkey}",
-    "try_again": "Try again"
+    "back": {
+      "action": "Back"
+    },
+    "cancel": {
+      "action": "Cancel"
+    },
+    "clear": {
+      "action": "Clear"
+    },
+    "close": {
+      "action": "Close"
+    },
+    "hide": {
+      "action": "Hide {{title}}"
+    },
+    "loading": {
+      "label": "Loading"
+    },
+    "message": {
+      "label": "Message"
+    },
+    "messages": {
+      "label": "Messages, {hotkey}"
+    },
+    "navigation": {
+      "label": "Main"
+    },
+    "show": {
+      "action": "Show {{title}}"
+    },
+    "try_again": {
+      "action": "Try again"
+    }
   }
 }

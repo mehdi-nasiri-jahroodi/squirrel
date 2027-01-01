@@ -10,6 +10,7 @@
     "test:e2e": "bun test e2e"
   },
   "dependencies": {
+    "@squirrel/api-client": "workspace:*",
     "@squirrel/core": "workspace:*",
     "@squirrel/i18n": "workspace:*",
     "@squirrel/schemas": "workspace:*",
@@ -17,6 +18,7 @@
     "@squirrel/ui": "workspace:*",
     "@tanstack/react-form": "1.33.6",
     "@tanstack/react-query": "5.109.0",
+    "@tanstack/react-router": "1.172.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"
