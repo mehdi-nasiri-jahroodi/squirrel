@@ -28,6 +28,8 @@ export function openApp() {
       baseURL: TEST_SETTINGS.APP_URL,
       colorScheme: "light",
       reducedMotion: "reduce",
+      // The same on every computer, and a place for which setup suggests no currency.
+      timezoneId: "Asia/Tehran",
     });
     context.setDefaultTimeout(5000);
     page = await context.newPage();

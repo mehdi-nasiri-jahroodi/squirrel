@@ -7,6 +7,7 @@ import {
   Outlet,
 } from "@tanstack/react-router";
 import { HomePage } from "./features/home/home-page";
+import { SetupPage } from "./features/setup/setup-page";
 import { RegisterPage } from "./features/sign-in/register-page";
 import { SignInPage } from "./features/sign-in/sign-in-page";
 import { AppStart } from "./shared/app-start";
@@ -14,12 +15,21 @@ import { NotFoundPage } from "./shared/not-found-page";
 
 const rootRoute = createRootRoute({ component: AppStart, notFoundComponent: NotFoundPage });
 
-// Both follow the person: after signing in or out, they lead to the page that fits.
+// They follow the person: after signing in, creating a home or signing out, each leads to the page
+// that fits.
 function SignedOutOnly() {
   return useMe().data ? <Navigate to="/" replace /> : <Outlet />;
 }
-function SignedInOnly() {
-  return useMe().data ? <Outlet /> : <Navigate to="/sign-in" replace />;
+function WithoutHomeOnly() {
+  const { data: me } = useMe();
+  if (!me) return <Navigate to="/sign-in" replace />;
+  // With a key, because what one person typed must not stay for the next one.
+  return me.household ? <Navigate to="/" replace /> : <Outlet key={me.id} />;
+}
+function WithHomeOnly() {
+  const { data: me } = useMe();
+  if (!me) return <Navigate to="/sign-in" replace />;
+  return me.household ? <Outlet /> : <Navigate to="/setup" replace />;
 }
 
 const signedOutPages = createRoute({
@@ -27,10 +37,15 @@ const signedOutPages = createRoute({
   id: "signed-out",
   component: SignedOutOnly,
 });
-const signedInPages = createRoute({
+const withoutHomePages = createRoute({
   getParentRoute: () => rootRoute,
-  id: "signed-in",
-  component: SignedInOnly,
+  id: "without-home",
+  component: WithoutHomeOnly,
+});
+const withHomePages = createRoute({
+  getParentRoute: () => rootRoute,
+  id: "with-home",
+  component: WithHomeOnly,
 });
 
 const signInRoute = createRoute({
@@ -46,8 +61,13 @@ const registerRoute = createRoute({
   path: "/register",
   component: RegisterPage,
 });
+const setupRoute = createRoute({
+  getParentRoute: () => withoutHomePages,
+  path: "/setup",
+  component: SetupPage,
+});
 const homeRoute = createRoute({
-  getParentRoute: () => signedInPages,
+  getParentRoute: () => withHomePages,
   path: "/",
   component: HomePage,
 });
@@ -55,7 +75,8 @@ const homeRoute = createRoute({
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
     signedOutPages.addChildren([signInRoute, registerRoute]),
-    signedInPages.addChildren([homeRoute]),
+    withoutHomePages.addChildren([setupRoute]),
+    withHomePages.addChildren([homeRoute]),
   ]),
 });
 

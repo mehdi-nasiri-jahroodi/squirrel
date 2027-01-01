@@ -19,7 +19,7 @@ export function SignInLayout({ title, isCompact = false, problem, children }: Si
   const { t } = useTranslation();
 
   return (
-    <Page title={title} isFullScreen>
+    <Page title={title} width="full_screen">
       <SplitLayout
         kind="full_screen"
         panel={

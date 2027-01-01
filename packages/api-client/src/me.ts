@@ -52,8 +52,17 @@ export async function forgetPerson(queryClient: QueryClient) {
 export const createHouseholdMutation = (queryClient: QueryClient) =>
   mutationOptions({
     mutationFn: (household: NewHousehold) => loadAnswer(api.household.$post({ json: household })),
-    // Also after a failure: if the first answer was lost, the household exists already.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: meQuery.queryKey }),
+    // Both stop a request that is still on its way, because its answer may not know the home yet.
+    onSuccess: async (household) => {
+      await queryClient.cancelQueries({ queryKey: meQuery.queryKey });
+      queryClient.setQueryData(meQuery.queryKey, (me) => me && { ...me, household });
+    },
+    // If only the answer was lost, the household exists already. Asked once, so a person without a
+    // connection does not wait for the message.
+    onError: async () => {
+      await queryClient.cancelQueries({ queryKey: meQuery.queryKey });
+      await queryClient.query({ ...meQuery, staleTime: 0, retry: false }).catch(() => {});
+    },
   });
 
 export const useMe = () => useQuery(meQuery);

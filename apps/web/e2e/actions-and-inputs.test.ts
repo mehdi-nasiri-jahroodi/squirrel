@@ -168,3 +168,15 @@ test("the button that shows a password keeps what was typed and is 44 px or more
   expect(await password.getAttribute("type")).toBe("text");
   expect(await password.inputValue()).toBe("invented-password");
 }, 30_000);
+
+test("on a phone, a wrong field that opens something has a red border", async () => {
+  const page = getPage();
+  await page.setViewportSize({ width: 360, height: 740 });
+  const readBorder = (label: string) =>
+    page
+      .getByLabel(label, { exact: true })
+      .first()
+      .evaluate((control) => getComputedStyle(control).borderTopColor);
+
+  expect(await readBorder("For whom")).not.toBe(await readBorder("Paid by"));
+}, 30_000);

@@ -4,6 +4,8 @@ import { currencySchema } from "./money";
 import { nameSchema } from "./name";
 
 export const MAX_MEMBERS = 20;
+export const MAX_HOME_NAME_LENGTH = 40;
+export const MAX_MEMBER_NAME_LENGTH = 30;
 
 // Asked and not looked up in a list, because browsers and servers use different names for some
 // places. Only names of places and UTC: an offset such as +01:00 does not follow summer time, and
@@ -18,17 +20,18 @@ function isTimeZone(name: string) {
   }
 }
 
-const memberNameSchema = nameSchema(30);
+const memberNameSchema = nameSchema(MAX_MEMBER_NAME_LENGTH);
+
+export const newMemberSchema = z.object({ displayName: memberNameSchema, type: memberTypeSchema });
+export type NewMember = z.infer<typeof newMemberSchema>;
 
 export const newHouseholdSchema = z.object({
-  name: nameSchema(40),
+  name: nameSchema(MAX_HOME_NAME_LENGTH),
   displayCurrency: currencySchema,
   timeZone: z.string().max(64).refine(isTimeZone),
   // The name of the person who sets it up.
   displayName: memberNameSchema,
   // Everyone else. None of them has a login yet.
-  otherMembers: z
-    .array(z.object({ displayName: memberNameSchema, type: memberTypeSchema }))
-    .max(MAX_MEMBERS - 1),
+  otherMembers: z.array(newMemberSchema).max(MAX_MEMBERS - 1),
 });
 export type NewHousehold = z.infer<typeof newHouseholdSchema>;

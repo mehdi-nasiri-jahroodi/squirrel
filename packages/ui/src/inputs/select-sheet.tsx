@@ -4,6 +4,9 @@ import { BottomSheet } from "../overlays/bottom-sheet";
 import { PickerField } from "./picker-field";
 import type { SelectProps } from "./select";
 
+// A long list, such as the time zones, opens at the chosen entry.
+const scrollIntoView = (chosen: HTMLElement | null) => chosen?.scrollIntoView({ block: "center" });
+
 // Select on a phone.
 export function SelectSheet<Value extends string>({
   value,
@@ -34,6 +37,7 @@ export function SelectSheet<Value extends string>({
           {options.map((option) => (
             <button
               key={option.value}
+              ref={option.value === value ? scrollIntoView : undefined}
               type="button"
               aria-pressed={option.value === value}
               onClick={() => {

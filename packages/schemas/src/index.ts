@@ -8,7 +8,15 @@ export {
 } from "./calendar";
 export { STARTING_CATEGORY_KEYS, type CategoryKey } from "./category";
 export { healthSchema, type Health } from "./health";
-export { MAX_MEMBERS, newHouseholdSchema, type NewHousehold } from "./household";
+export {
+  MAX_HOME_NAME_LENGTH,
+  MAX_MEMBER_NAME_LENGTH,
+  MAX_MEMBERS,
+  newHouseholdSchema,
+  newMemberSchema,
+  type NewHousehold,
+  type NewMember,
+} from "./household";
 export { memberRoleSchema, memberTypeSchema, type MemberRole, type MemberType } from "./member";
 export {
   CURRENCY_DECIMALS,

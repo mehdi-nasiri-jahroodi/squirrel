@@ -6,9 +6,9 @@
 
 Last updated: 2027-01-01.
 
-- **Done:** step 1, tables and household check. Step 2, sign-in in the API, online since 2027-01-01; signing in with Google works on the laptop and on the public address. Step 3, household setup in the API and `packages/api-client`. Step 4, the sign-in and register pages.
-- **Next step:** step 5, the setup and home pages.
-- **Moved:** `HealthPage` and `useHealth` are already gone, because `/` now shows a small temporary page with the name and "Sign out".
+- **Done:** step 1, tables and household check. Step 2, sign-in in the API, online since 2027-01-01; signing in with Google works on the laptop and on the public address. Step 3, household setup in the API and `packages/api-client`. Step 4, the sign-in and register pages. Step 5, the setup and home pages.
+- **Next step:** step 6, live.
+- **Moved:** `HealthPage` and `useHealth` are already gone since step 4.
 
 **Goal:** a person registers with Google or with email and password, sets up their home once, and from then on every request can see and change only that home.
 
@@ -30,7 +30,7 @@ Made by the owner on 2026-12-31.
 | Ways to sign in | Google, and email with password | The plan had only Google until Phase 16, because checking a password takes more computing time than the free plan allows. The owner wants to try it now and see what happens. See "The password trial" |
 | Router | TanStack Router, with the routes written in code | Same family as Query and Form. It adds about 25 KB compressed, without a generated file or another Vite plugin |
 | Page after setup | A simple "Our home" page: members, categories, sign out | Month and Expenses do not exist yet. The navigation bars come in Phase 5, with the first page they can lead to |
-| Currency chosen in advance | None, the person must choose | It cannot be changed after the first entry. This also answers the open question in the plan |
+| Currency chosen in advance | Suggested from the time zone of the device, empty if we do not support the currency of that place | Right for most people. Changed by the owner on 2027-01-01; before, the person had to choose. The form says that it cannot be changed after the first entry |
 | The app's address | `APP_URL` is a Worker secret | As a plain setting it would stand in the public repository |
 | How long a sign-in lasts | 30 days after the last use | The usual 7 days would sign out someone who enters costs only now and then |
 
@@ -216,7 +216,7 @@ Opening an address that does not fit leads to the one that does. An unknown addr
 
 - One form with `useAppForm`, `ListGroup`, `FormTextField` and `FormSelect`. "Create home" can always be pressed and shows what is missing, like every form.
 - **Name** starts as "Our home".
-- **Currency** shows the name and code, such as "Euro, EUR". The names come from the browser, through one new function in `packages/i18n`.
+- **Currency** shows the name and code, such as "Euro, EUR". The names come from the browser, through one new function in `packages/i18n`. It starts with the one of the device's time zone, from our own list in `suggest-currency.ts`. Choosing another time zone does not change it.
 - **Time zone** starts with the one of the device. The list has about 445 entries, shown as "Berlin, Central European Time" and sorted by city. On the web, typing jumps to a city. On a phone, the sheet opens at the chosen entry; this is a small extension of `Select`. Test the speed of the long list on a real phone.
 - **Own row:** the first word of the person's name, with "You, owner". Tapping it changes the name.
 - **Other members:** the cross removes one. "Add a person or pet" opens a small form with name and type: adult, child or pet. It is a dialog on the web and a sheet on a phone.
@@ -358,8 +358,8 @@ Google shows the address of the app instead of its name until the brand is verif
 
 **Screens and operation**
 
-- [ ] The four pages work in light, dark and right to left, with a keyboard, and without a mistake found by axe.
-- [ ] The back button still closes only the newest overlay, with the router in place.
+- [x] The four pages work in light, dark and right to left, with a keyboard, and without a mistake found by axe.
+- [x] The back button still closes only the newest overlay, with the router in place.
 - [x] The 11th sign-in request within a minute from one address is refused.
 - [ ] The computing time of signing in, `/api/me` and creating a home is read in Cloudflare and written here.
 - [ ] The compressed size of the live page is written here. Before this phase: about 116 KB JavaScript.
