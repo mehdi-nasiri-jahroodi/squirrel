@@ -1,6 +1,6 @@
 # Notes for the next session
 
-**Last step (2027-01-01):** Phase 3, step 5: setup and home pages. Next: step 6, live, with the password trial. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
+**Last step (2027-01-01):** Phase 3, step 6, in progress: password trial done, `system_checks` removed, backup fixed. Next: the owner's decision about passwords. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
 
 Things an agent needs to know that fit in no other document. The rule is in `AGENTS.md`, section "Keep the docs up to date". Correct or delete a note that is no longer true.
 
@@ -22,3 +22,5 @@ Things an agent needs to know that fit in no other document. The rule is in `AGE
 - **cf deploy after a dashboard change (2027-01-01):** in CI, cf 1.4.0 stops when our settings seem to conflict with those in Cloudflare, and always after a change through the API. Keep the name of the database out of `cloudflare.config.ts`, and set secrets in the dashboard.
 - **Browser tests of the real app (2027-01-01):** `openApp` opens `http://localhost` without a port and lets Chromium map it to the test server, because the API accepts changes only from `APP_URL`. All tests of one file share two limits a minute: 10 requests to `/api/auth`, and 30 others without a sign-in, such as `/api/me` on every page load. Invent answers where the real one does not matter, or start another file, which gets its own server.
 - **When the person changes (2027-01-01):** another tab can sign in someone else while a form is open. `WithoutHomeOnly` in `router.tsx` gives its `Outlet` the person's ID as a key, so the form starts again. `WithHomeOnly` has no key yet; add it with the first form behind it, in Phase 5.
+- **Backups (2027-01-01):** one `wrangler d1 export` writes rows before the tables they refer to, so it cannot be restored once there are people. `db:backup` therefore exports tables and rows separately. Backups from before this change may need their tables moved to the top. An export blocks the live database for a moment.
+- **Computing time of one request (2027-01-01):** `wrangler tail squirrel --format json` shows `cpuTime` and `outcome`; the login of `cf` has no access to logs. It needs several seconds to connect. Its output holds IP addresses, so keep only the times. Wrangler needs the owner's yes for this.

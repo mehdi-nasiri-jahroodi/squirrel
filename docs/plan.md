@@ -238,6 +238,7 @@ Phases 0 to 11 are the MVP. Phases 12 to 18 come later, in an order that can cha
 
 - Buy a domain and add email-code sign-in, linked to existing users by verified email.
 - Confirm email addresses, let people reset a password, and join Google and a password in one login. Passwords themselves exist since Phase 3, if the trial there went well.
+- Add passkeys: signing in with a face, a fingerprint or the PIN of the device, on the web and on phones. Only after the move to our own domain, because a passkey belongs to one web address and would stop working. Someone who loses the device needs another way in. Better Auth has a plugin for it.
 
 **Done when:** an existing Google user can sign in by email code and sees the same household.
 
