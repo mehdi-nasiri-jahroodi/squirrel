@@ -1,4 +1,4 @@
-import { bindings, defineConfig } from "cf/config";
+import { bindings, defineConfig, exports } from "cf/config";
 
 export default defineConfig({
   worker: {
@@ -28,6 +28,11 @@ export default defineConfig({
         namespace: "1001",
         simple: { limit: 30, period: 60 },
       }),
+    },
+    exports: {
+      // Hashes passwords outside the computing time of a normal request. It stores nothing, but the
+      // free plan offers only this kind of storage.
+      PasswordHasher: exports.durableObject({ storage: "sqlite" }),
     },
     observability: {
       // Cloudflare's own request logs hold full addresses and headers. Our log line replaces them.

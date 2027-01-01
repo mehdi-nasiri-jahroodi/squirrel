@@ -17,6 +17,7 @@ const STATUSES: Record<ErrorCode, ContentfulStatusCode> = {
   email_taken: 409,
   household_exists: 409,
   too_many_requests: 429,
+  service_busy: 503,
   internal_error: 500,
 };
 

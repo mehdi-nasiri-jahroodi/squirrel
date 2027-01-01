@@ -111,7 +111,7 @@ Phases 0 to 11 are the MVP. Phases 12 to 18 come later, in an order that can cha
 
 ### Phase 3: Sign-in and household
 
-- Add Better Auth with Google, and email with password as a trial. Everyone with the link can register. App tables reference the internal user ID, never the Google ID or email, so a new sign-in method changes no app table.
+- Add Better Auth with Google, and email with password. Everyone with the link can register. App tables reference the internal user ID, never the Google ID or email, so a new sign-in method changes no app table.
 - After a first sign-in without an invite, show household setup: name, currency, time zone and members. The currency is suggested from the time zone of the device and can be changed there. It stays empty for a place whose currency we do not support. Add the starting categories.
 - Add the household check to every API route, including every category, member and rule ID sent by the app.
 
@@ -237,7 +237,7 @@ Phases 0 to 11 are the MVP. Phases 12 to 18 come later, in an order that can cha
 ### Phase 16: More ways to sign in
 
 - Buy a domain and add email-code sign-in, linked to existing users by verified email.
-- Confirm email addresses, let people reset a password, and join Google and a password in one login. Passwords themselves exist since Phase 3, if the trial there went well.
+- Confirm email addresses, let people reset a password, and join Google and a password in one login. Passwords themselves exist since Phase 3.
 - Add passkeys: signing in with a face, a fingerprint or the PIN of the device, on the web and on phones. Only after the move to our own domain, because a passkey belongs to one web address and would stop working. Someone who loses the device needs another way in. Better Auth has a plugin for it.
 
 **Done when:** an existing Google user can sign in by email code and sees the same household.
@@ -279,7 +279,7 @@ TypeScript runs everywhere, so types and business rules are written once. One Cl
 | Database | Cloudflare D1 (SQLite) | Relational data, no server to run, exportable as SQL |
 | Database access | Drizzle ORM + migrations | Schema in TypeScript; eases a later move to Turso or Postgres |
 | Validation | Zod | The same schemas check forms and API input |
-| Sign-in | Better Auth, with Google and with email and password | Users stay in our own database; other sign-in methods can be added later |
+| Sign-in | Better Auth, with Google and with email and password. A Durable Object hashes the passwords | Users stay in our own database; other sign-in methods can be added later. Hashing takes about 100 ms, more than a request may use on the free plan |
 | Email | Resend | Not in the MVP; added with email codes |
 | Web | React + Vite, installable as a PWA | The app sits behind a login, so it needs no server rendering |
 | Server state | TanStack Query | Same caching approach in web and mobile |
@@ -304,6 +304,7 @@ Hosting is free for a household and for early users, but not at any scale. The f
 | Service | Free allowance | First paid step |
 | --- | --- | --- |
 | [Workers](https://developers.cloudflare.com/workers/platform/pricing/) | 100,000 requests a day, 10 ms CPU per request; static files unlimited | From $5 a month |
+| [Durable Objects](https://developers.cloudflare.com/durable-objects/platform/pricing/), for passwords | 100,000 requests and 13,000 GB-seconds a day; 30 seconds CPU per request | Included in Workers Paid, up to a limit |
 | [D1](https://developers.cloudflare.com/d1/platform/pricing/) | 5 million rows read and 100,000 written a day, 5 GB stored | Included in Workers Paid |
 | [Resend](https://resend.com/pricing) | 100 emails a day, 3,000 a month | $20 a month |
 | [Expo builds](https://expo.dev/pricing) | 15 Android and 15 iOS builds a month | $19 a month |
@@ -937,7 +938,7 @@ These start in Phase 0, because every later request builds on them.
 { "code": "category_not_found", "requestId": "a1b2c3" }
 ```
 
-- The codes are listed once in `packages/schemas`, so the app knows all of them and has a text for each. Two more exist only in `packages/api-client`, for when the API could not answer: `service_busy` and `no_connection`.
+- The codes are listed once in `packages/schemas`, so the app knows all of them and has a text for each. One more exists only in `packages/api-client`, for when the API could not be reached: `no_connection`. `service_busy` comes from the API when a password cannot be hashed, and from `packages/api-client` when Cloudflare stopped the request.
 - `field` names the wrong field of `invalid_input`. `details` is added only where the app needs more, such as the current entry for `edit_conflict`.
 - An unexpected failure is always `internal_error`. The real cause goes to the log, never to the app.
 - The app shows a plain sentence. For an unexpected error it also shows the request ID, which finds the log entry.
@@ -1010,7 +1011,7 @@ The project’s code name is **squirrel**. In English, to “squirrel away” mo
 
 | Risk | Response |
 | --- | --- |
-| A request exceeds 10 ms CPU on the free plan | Measure sign-in and the report in Phases 3 and 10; do sums in SQL; move to Workers Paid if needed |
+| A request exceeds 10 ms CPU on the free plan | Measure sign-in and the report in Phases 3 and 10; do sums in SQL; use a Durable Object, as for passwords; move to Workers Paid if needed |
 | Bun’s linter is new (version 1.5, December 18, 2026) and may have gaps | Try check, lint, fmt and test in Phase 0; if one fails, swap only that tool for ESLint, Prettier, tsc or Vitest |
 | Google Play blocks a quick launch | New personal accounts need [12 testers for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465); recruit them during Phase 13 |
 | Entry is still too much effort, so costs go missing | Test the quick-add form with both adults in Phase 5, before building reports |

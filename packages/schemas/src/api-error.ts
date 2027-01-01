@@ -12,6 +12,7 @@ const errorCodeSchema = z.enum([
   "email_taken",
   "household_exists",
   "too_many_requests",
+  "service_busy",
   "internal_error",
 ]);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;

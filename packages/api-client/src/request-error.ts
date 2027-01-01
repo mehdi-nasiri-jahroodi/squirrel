@@ -1,8 +1,7 @@
 import { apiErrorSchema, type ErrorCode } from "@squirrel/schemas";
 
-// The API could not answer in these cases, so the codes exist only here. Cloudflare stops a
-// request that needs too much computing time, such as checking a password.
-type RequestErrorCode = ErrorCode | "service_busy" | "no_connection";
+// Without a connection the API cannot answer, so this code exists only here.
+type RequestErrorCode = ErrorCode | "no_connection";
 
 export class RequestError extends Error {
   override name = "RequestError";
@@ -38,6 +37,7 @@ async function readError(response: Answer<unknown>) {
     const { code, requestId, field } = parsed.data;
     return new RequestError(code, requestId, field);
   }
+  // Cloudflare answers this itself when it stops a request that needs too much computing time.
   return new RequestError(response.status === 503 ? "service_busy" : "internal_error");
 }
 
