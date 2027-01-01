@@ -1,20 +1,332 @@
 # Phase 5: Everyday expenses
 
-**Status:** outline only. Do not build from this file yet.
+**Status:** not started. Approved by the owner on 2027-01-02.
 
-The first really useful version: adding an expense takes a few taps, and the month list allows editing, deleting, undo and filters. Refunds are supported. Both adults try the form for a week before the next phase starts.
+**Goal:** adding an expense takes three taps plus the amount. Everyone in the home sees the same list for the month, and can correct, delete and filter it.
 
-**Overview:** the section "Phase 5: Everyday expenses" in `docs/plan.md`.
+**Read first:** `AGENTS.md`, `docs/coding-standards.md`, `GLOSSARY.md`, and in `docs/plan.md` the sections "Dates and time zones", "Two people editing the same entry", the table `expense` under "Every field", and "Look and layout".
 
-**Design:** Add expense, category picker, Expenses and its calendar are drawn in `docs/design/README.md`. Until the month screen exists in Phase 9, saving returns to Expenses.
+**Started before Phase 4 was complete,** with the owner's yes. Open there: a real invite between two phones, and the computing times. Some phone checks of Phases 2 and 3 are open too. They change no code here, but **the real invite must work before the week of testing,** because both adults need a login in the same home.
 
-**Rules already decided:** "Dates and time zones" and "Two people editing the same entry" in `docs/plan.md`.
+**Based on** the code of `main` on 2027-01-02, after pull request 29.
 
-**From Phase 4:**
+**Design:** "Expenses, Phase 5", "Add expense, Phase 5", "Choosing a month, a day or a period", "Expenses on a phone, Phase 5" and "Switching homes" in `docs/design/README.md`. Not drawn: editing, the message about someone else's change, the filter panel, the profile menu, and "More" with only the pages that exist. Show the owner the first built version of these before finishing.
 
-- The navigation shows which home is open and opens the list of homes: in `TopBar` on the web, above the page title on a phone. The list is `HomeSwitcher`.
-- With more than one home, the form for a new expense names the home, so nothing is entered in the wrong one.
-- Pages go below `/homes/$householdId`.
-- "People" is opened from the list on "Our home", which this phase replaces. The navigation needs a way to it.
+## Decisions
 
-**Details:** to be written after Phase 4 is complete, based on the code that exists then and what was learned. Follow the format of `phase-01.md`, and let the owner approve it before building starts.
+Made by the owner on 2027-01-02:
+
+| Question | Decision | Why |
+| --- | --- | --- |
+| Whose use decides the four categories? | The whole home's, counted together | Both phones show the same, and it is easy to explain |
+| Who can be chosen in "Paid by"? | Adults only; the API refuses anyone else. "For whom" offers everyone | Shorter list. Children and pets do not pay |
+| What does search look through? | Only the month or day shown | Needs no new request and always fits the total beside it |
+
+Made in this plan, and approved with it:
+
+| Question | Decision | Why |
+| --- | --- | --- |
+| Fields for fixed costs | Not in the table yet. Phase 7 adds them | Tried: they can be added later without rebuilding the table |
+| How a refund remembers its kind | Nothing is stored in this phase: every expense entered by hand is an everyday cost, and so is its refund. From Phase 7, the API copies `recurring_rule_id` from the original | There are no fixed costs yet |
+| Archived categories and people | A new expense cannot use them. An edited one may keep what it already has | Old expenses stay correct, and hidden things do not come back |
+| Pages that do not exist yet | Not shown in the navigation | A link that leads nowhere helps nobody |
+| Future dates | Allowed | Something paid in advance is normal |
+| Amount of 0 | Refused | It is always a mistake |
+| Empty amount | Shows 0.00, as in `docs/plan.md`. The pictures show 0 | If a picture and a rule differ, the rule is correct |
+| First day of the week | Monday, as drawn | A setting can follow in Phase 11 |
+| Package for the calendar | `@daypicker/react`, the new name of React DayPicker since version 10 | Its authors advise it for new projects. The old name still works |
+
+## What this phase delivers
+
+1. **The expense table** and its addresses in the API.
+2. **The navigation:** bar at the bottom of a phone, bar at the top on the web, with switching homes, People and signing out.
+3. **Expenses:** the month as a list on a phone and as a table on the web, with totals, filters, search and a calendar.
+4. **Add expense,** with refund and "Undo".
+5. **Edit, refund and delete,** with a message when someone else was faster.
+6. **A week of use** by both adults.
+
+## Not in this phase
+
+Fixed costs and the chips "Everyday", "Fixed" and "All" (Phase 7), entering without a connection and "Waiting" (Phase 6), what is left of a budget in the message after saving (Phase 9), editing categories (Phase 11), other currencies (Phase 12), a list of deleted expenses, and sorting the table.
+
+The list of categories on "Our home" goes, and comes back with the editor in Phase 11. Until then, categories are seen in the form.
+
+## Steps
+
+Each step is one pull request on top of the one before, and they are merged in this order.
+
+| Step | Contains | The owner checks |
+| --- | --- | --- |
+| 1. Add and list in the API. **Migration** | Table, adding, loading a period, sample data | The tests that one home cannot reach another |
+| 2. Change and delete in the API | `edit_conflict`, delete, undo | The tests with two people |
+| 3. Navigation and month list | Both bars, switcher, People, "More"; the month as a list, with arrows and totals. Replaces "Our home" | Every way through the app, phone and web |
+| 4. Calendars in `packages/ui` | `@daypicker/react`, `DayCalendar`, `MonthGrid`, `DateField`, in the kitchen sink only | The calendars beside the drawings |
+| 5. Add expense | The form, the four categories, refund switch, "Undo" | Adding on phone and web |
+| 6. Edit, refund, delete | The form for an existing expense, and the message about another change | Two browsers change the same expense |
+| 7. Filters, search and calendar | Filters, search, choosing a month or day | Finding an expense |
+| 8. Table on the web | The table, with its first row for adding | Adding several in a row |
+| 9. Live. **With the owner** | Computing times, real phones, the week of testing, and what it shows | Both adults use it for a week |
+
+- **Before merging step 1:** `bun run db:backup`.
+- **Step 3 has no button for adding yet.** So the live app shows an empty month until step 5. Merging 3 to 5 on the same day avoids this.
+- **After step 3,** old bookmarks of "Our home" lead to Expenses.
+
+## How it is built
+
+### The table
+
+As in `docs/plan.md`, without the four fields for fixed costs:
+
+`id`, `household_id`, `date`, `amount_minor`, `currency`, `category_id`, `description`, `paid_by`, `for_whom`, `created_by`, `deleted_at`, `version`, `created_at`, `updated_at`
+
+- **Category and the three members refer to both columns,** `household_id` and `id`. So the database itself refuses a category or person of another home.
+- **One index** on `household_id` and `date`. It finds one month without reading the others.
+- **Deleting a household deletes its expenses.** A member or category with expenses cannot be deleted, only archived.
+
+**What Phase 7 adds:** `recurring_rule_id`, `recurring_series_id`, `recurring_month`, `manually_edited` and the unique key for posting. One thing will be weaker: a column added later can refer only to the ID of the rule, not to household and ID together. This is acceptable, because the app never sends this ID for an expense; the server copies it from a rule or an original it has already checked. Checking both in the database would need the rules table now, before its phase.
+
+### Addresses of the API
+
+All below `/api/households/:householdId`, so the household check covers them. Everyone with a login in the home may use them.
+
+| Address | Does |
+| --- | --- |
+| `GET /expenses?start=&end=` | The expenses of a period, newest day first. At most 366 days |
+| `POST /expenses` | Adds one |
+| `PUT /expenses/:expenseId` | Saves the whole form, with `version` |
+| `DELETE /expenses/:expenseId?version=` | Hides it, and answers with the new version |
+| `POST /expenses/:expenseId/restore` | Brings it back, with `version` |
+
+- `GET /api/households/:householdId` also answers with `monthStartDay` (step 3) and, for each category, `recentUses` (step 5).
+- **The app works out the period** with `budgetMonthPeriod` from `packages/core`. So the same address fits a month, a start day other than 1, and later the report.
+- **The amount comes with its currency.** Until Phase 12 the API refuses any other than the display currency.
+- **Every ID in a request is checked,** when adding and when changing: category, paid by, for whom, and the expense itself.
+- **Paid by must be an adult.** A child or pet of the home answers `invalid_input` for the field `paidBy`.
+
+### Saving twice
+
+The app creates the ID. The server inserts only if the ID is free, in one statement.
+
+| The ID exists | Answer |
+| --- | --- |
+| In this home, with the same content | As if just saved |
+| In this home, other content, never changed since (`version` is 1) | `edit_conflict`. The first try was saved, its answer was lost, and the person has corrected the form since. Without this, the correction would be lost silently |
+| In this home, changed or deleted since | As if just saved. The later change stays |
+| In another home | `invalid_input` for the field `id`. Reveals nothing |
+
+### Changing, deleting and undo
+
+- Each is one statement that names the household, the ID, the `version`, and whether the expense must be deleted or not. It raises the version.
+- If it changes nothing, the server reads the row and answers:
+
+| Found | Answer |
+| --- | --- |
+| Nothing in this home | `expense_not_found`, 404 |
+| A deleted one | `expense_deleted`, 410 |
+| Another version, but exactly the values that were sent | As if just saved. This covers a lost answer, and two people with the same correction |
+| Another version | `edit_conflict`, 409, with the current expense in `details` |
+
+- **Undo after adding** deletes with the version from the answer. **Undo after deleting** restores. If someone changed the expense in between, undo does nothing and says so.
+- **Deleting and restoring are not repeated automatically** after a failure. The list loads again and shows what is true.
+- `details` is new in the shared error shape, as planned in "Errors, logs, limits and monitoring". It never reaches the log.
+
+### The four categories
+
+- The server counts the categories of the **last 100 expenses** of the home, by date. It reads at most about 200 rows, however long the home exists, and needs no clock.
+- `rankCategories` in `packages/core` sorts: most used first, then Groceries, Dining out, Shopping and Car, then the order of the home.
+- **A new home** therefore shows exactly the four of the drawings.
+- "More" shows all categories in the same order. A category chosen there takes the place of the word "More".
+- The order is fixed while a form is open.
+
+### Navigation
+
+| Place | Phone | Web |
+| --- | --- | --- |
+| Expenses | Bar at the bottom | Bar at the top |
+| Add expense | In the bar (step 5) | Button at the end of the bar (step 5) |
+| Switching homes | Name above the page title, from the second home on | Name at the start of the bar, always |
+| People, signing out | "More" | Menu under the profile icon |
+| Creating another home | "More" while there is one home, then in the list of homes | In the list of homes |
+
+- `/homes/$householdId` leads to `/homes/$householdId/expenses` until the month screen of Phase 9.
+- The bars stand around every page of a home, also People. The form for adding belongs to this frame, so it opens from every page.
+- **Only one `main`:** both `AppFrame` and `Page` have one now. `AppFrame` gives its own up.
+
+### Expenses
+
+- **Month and day are in the address:** `?month=2027-01` or `?day=2027-01-15`. So reloading, the back button and two tabs work. Without either, it is the current month in the time zone of the home. Filters and search are not in the address, because a search can be private.
+- **All of a month is loaded at once.** Filters, search and totals are worked out on the device, in `packages/core`.
+- **Phone and narrow web, below 1024 px:** rows by day, with a total for each day. **From 1024 px:** the table, because six columns do not fit below.
+- **Title of a row:** the note, or the category if there is none. Second line: category and who paid.
+- **Total:** "Total spent in January". With a filter or search it adds "3 of 24 expenses", so nobody takes a part for the whole.
+- **Filters:** category, paid by, for whom; one value each. On the web three menus, on a phone one panel. Archived ones cannot occur before Phase 11.
+- **Search** ignores upper and lower case, and looks in the note and the name of the category.
+- **Nothing there:** an empty month offers "Add expense"; an empty result offers "Clear filters".
+
+### The calendar
+
+- `MonthGrid` shows twelve months, `DayCalendar` the days. Both take and give calendar dates as text, never a `Date`, so no time zone can move a day.
+- A dot marks days with expenses; today has an outline. Choosing a day shows only that day, and "Show all of January" leads back.
+- **If the month starts on another day,** the days of that budget month stand in one grid, such as 25 January to 24 February.
+- **Loaded only when opened,** because it is about 20 KB compressed.
+- Words for months and days come from `packages/i18n`.
+- `DateField` opens the same `DayCalendar` in a form.
+
+### Add expense
+
+- **Three taps plus the amount:** add, category, save. Date is today on this device, paid by is oneself, for whom is everyone.
+- **On a phone** these three stand in one line with "Change", which opens the details. On the web they are always visible.
+- **"Save" must stay above the phone's keyboard.** Safari before 27.3 lets the keyboard cover the bottom of the page, and newer versions still have [an open mistake](https://bugs.webkit.org/show_bug.cgi?id=332686) with the setting for it. So the full screen panel follows `visualViewport`, the part that can be seen.
+- **With more than one home,** the form names the home under its title.
+- **Typing an amount:** letters, spaces and a minus are not accepted. A second separator or too many decimals stay visible and are refused on saving, because removing them would turn 1,250 into 1.25 silently. The message says that thousands are written without a separator.
+- **Refund** is a switch and saves the amount as negative.
+- **After saving,** the form closes, Expenses opens, and a message offers "Undo". If the expense belongs to another month than the one shown, the message names its day.
+- **"Save and add another"** on the web empties the form, keeps the date, and uses a new ID.
+- **A failed save** keeps the form, its content and its ID.
+
+### Edit, refund and delete
+
+- **Tapping a row opens the same form** with its values. "Refund" and "Delete" stand below the fields.
+- **Deleting asks nothing,** because the message offers "Undo" for 8 seconds. After that, the app has no way back.
+- **"Refund"** opens the form for a new entry: the same amount, category, paid by, for whom and note, with today's date and the switch on. The original stays unchanged. A refund has no "Refund".
+- **When someone else was faster,** the form stays open and shows "This expense was changed while you were editing" with the current values. "Keep the current one" closes it; "Save mine" sends the new version, so a third change is noticed too.
+- **If it was deleted in the meantime,** the form says so and can only be closed.
+
+### The first row of the table
+
+Date, note, category, paid by, for whom, amount and a button. It uses the same schema and the same saving as the form. Enter saves, the row empties, and the focus returns to the note. A refund needs the form. When one day is shown, the row starts with that day.
+
+### Parts to reuse and to add
+
+| Reused | For |
+| --- | --- |
+| `AppFrame`, `TopBar`, `BottomBar`, `PageHeader`, `HomeSwitcher`, `BottomSheet`, `Menu` | Navigation |
+| `ListGroup`, `ListRow`, `SectionHeader`, `Amount`, `Table`, `EmptyState`, `LoadState`, `SearchField`, `Chip` | Expenses |
+| `AmountInput`, `OptionGrid`, `Select`, `Switch`, `TextField`, `PickerField`, `ResponsiveOverlay`, `ResponsivePopover`, `Banner`, `useToast` | Forms |
+| `useAppForm`, `useOpening`, `amountText`, `useErrorText`, `useFailureToast`, `CATEGORY_ICONS` | Forms |
+| `budgetMonthOf`, `budgetMonthPeriod`, `calendarDateIn`, `sumAmounts` | Months and totals |
+| `requireHousehold`, `findOwnMember`, `findOwnCategory`, `readBody`, `AppError` | API |
+| The sample form in `apps/web/src/dev/layout/expense-form.tsx` | Pattern only. It stays in the kitchen sink |
+
+| New or changed | Where | Why |
+| --- | --- | --- |
+| `newExpenseSchema`, `expenseChangeSchema`, `expenseSchema` | `packages/schemas` | Input, and the answer the app reads from `details` |
+| `rankCategories`, `filterExpenses`, `groupByDay` | `packages/core` | Rules with tests |
+| `formatCalendarDate`, `formatMonth`, `currencySymbol` | `packages/i18n` | "15 Jan", "January 2027", "€" |
+| Hooks for loading, adding, changing, deleting, restoring | `packages/api-client` | |
+| `readQuery`, beside `readBody` | `apps/api/src/shared` | Checks `start`, `end` and `version` |
+| `DayCalendar`, `MonthGrid`, `DateField` | `packages/ui` | Planned in `phase-02.md` |
+| `TopBar` and `PageHeader` take the button for switching homes; `BottomBar` works without adding until step 5 | `packages/ui` | Places planned in Phase 4 |
+| `Table` can open a row; `TextField`, `Select` and `PickerField` get a small size | `packages/ui` | Table and its first row |
+| `AmountInput` takes its placeholder from outside | `packages/ui` | 0.00, or 0 for yen |
+| `useIsPhone` gets a sibling for 1024 px | `packages/ui` | List or table. Showing both would create two forms |
+| `HomeSwitcher` moves to `apps/web/src/shared` | `apps/web` | Used by the frame |
+
+**New package:** `@daypicker/react` 10.0.3, in `packages/ui` only. It brings `date-fns` and `@date-fns/tz`. The lint rule that keeps React DayPicker inside `packages/ui` gets the new name.
+
+### Error codes
+
+| Code | Status |
+| --- | --- |
+| `edit_conflict` | 409, with `details` |
+| `expense_not_found` | 404 |
+| `expense_deleted` | 410 |
+
+## What was tried
+
+On 2027-01-02, in a copy outside the repository, with the local database:
+
+| Question | Result |
+| --- | --- |
+| Does the database refuse a category, payer or "for whom" of another home? | Yes, all three. An empty "for whom" is accepted |
+| The same ID three times at once | Saved once |
+| Two changes with the same version at once | One is saved, the other changes nothing |
+| Deleting a member with expenses; deleting a household | Refused; works and removes its expenses |
+| One month out of 3,000 expenses | Reads 187 rows for 93 results |
+| Categories of the last 100 expenses | Reads 200 rows |
+| Can Phase 7 add its fields later? | Yes, without a rebuild, and existing rows stay |
+| And a check of household and rule together? | Only with a rebuild. The migration written by drizzle-kit failed while copying the rows. `db:check` refuses it |
+| `@daypicker/react` 10 with React 19, Vite and our styles | Works. 20 KB compressed in a file of its own, loaded on opening |
+| Calendar from right to left, with arrow keys | Works |
+| 25 January to 24 February in one grid | Works, also with arrow keys across the two months |
+| axe on the calendar | Two mistakes from its own English labels. Our labels must replace them |
+| Known security problems | None of level high or above |
+
+**Not tried:** the phone's keyboard with "Save" above it, whether the keyboard opens by itself on an iPhone, the small fields in the table, and the computing time on Cloudflare. The first two need a real phone.
+
+## Tests
+
+- **Access:** the existing test of all addresses covers the new ones. In addition, for adding and changing: a category, payer and "for whom" of another home, and an expense of another home for changing, deleting and restoring. Each is refused like one that does not exist.
+- **Paid by:** a child and a pet of the same home are refused, when adding and when changing.
+- **Archived:** refused for a new expense, kept when editing, refused when changing to another archived one.
+- **Saving twice, changing, deleting and undo:** every row of the tables above, also at the same moment.
+- **Money:** a refund lowers the total of its category; 1,250 is refused with the explanation; yen without decimals; no other currency; 0.
+- **Dates:** the last evening of a month in another time zone; a start day of 25; 29 February.
+- **Log:** no amount, note or name, also for `edit_conflict`.
+- **Browser:** three taps plus the amount; two browsers with the same expense; undo after adding and deleting; "More"; filters; a day; the first row; switching homes with an open form; only the keyboard; axe in light, dark and right to left.
+
+## The owner's part
+
+- [x] Approve this file.
+- [ ] Run `bun run db:backup` before merging step 1.
+- [ ] Say yes to each merge. Each one puts the app online.
+- [ ] Look at the screens that are not drawn.
+- [ ] Finish the real invite of Phase 4, so both adults are in the same home.
+- [ ] Try adding on both phones: does the keyboard open by itself, and is "Save" visible above it?
+- [ ] Allow Wrangler once for measuring the computing times.
+- [ ] Use the app for a week, both adults.
+
+### The week of testing
+
+- **Needs:** steps 1 to 8 merged and online, and both adults in one home.
+- **Enter real everyday costs.** They stay; nothing is deleted after the week. To play around, create a second home.
+- **Leave out rent and other fixed costs** until Phase 7. Entered by hand, they count as everyday costs, and later against a budget.
+- **Write down** what was forgotten, what took too long, and which category was hard to find.
+- At the end, the owner decides what changes before Phase 6.
+
+## Done when
+
+**Adding**
+
+- [ ] On a phone, a normal expense takes three taps plus the amount.
+- [ ] A new home shows Groceries, Dining out, Shopping and Car; later the four used most.
+- [ ] A refund lowers the total of its category.
+- [ ] Sending the same expense twice saves it once, and a correction after a lost answer is not lost.
+- [ ] With two homes, the form names the home.
+
+**Changing**
+
+- [ ] Of two people who save the same expense, the second is told, sees the current values, and keeps what they typed.
+- [ ] Deleting and adding can be undone.
+- [ ] No category, person or expense of another home can be used or reached. A test proves it for every ID.
+
+**Finding**
+
+- [ ] The list shows the right month, also with a start day of 25, and its total fits the rows shown.
+- [ ] Filters, search and one day work together.
+- [ ] People, switching homes and signing out can be reached on phone and web.
+
+**Screens**
+
+- [ ] All pages work in light, dark and right to left, with a keyboard, and without a mistake found by axe.
+- [ ] On both real phones, "Save" is visible while the keyboard is open.
+
+**Live**
+
+- [ ] The computing time of loading a month, adding and changing is written here.
+- [ ] Both adults used it for a week, and the owner decided what changes.
+
+## Changes to other documents
+
+The decisions are in `docs/plan.md` since this file was approved: "Phase 5", "Entering expenses offline" and "Every field". The others are made in the step that builds them:
+
+| Document | Change |
+| --- | --- |
+| `AGENTS.md`, "Stack" | React DayPicker is installed as `@daypicker/react` |
+| `bunfig.toml`, lint rule | The new package name |
+| `docs/design/README.md` | The list below 1024 px, 0.00, and the first versions of what was not drawn |
+| `docs/phases/phase-02.md` | `DayCalendar`, `MonthGrid` and `DateField` in the component list |
+| `docs/phases/phase-06.md` | A waiting entry can come back with `edit_conflict` |
+| `docs/phases/phase-07.md` | The four fields, the refund of a fixed cost, the three chips, and leaving fixed costs out of `recentUses` |
+| `docs/phases/phase-11.md` | Names of archived people and categories in old expenses; showing the exact dates of a month |
+| `docs/agent-notes.md` | The note on archived rows is answered. drizzle-kit's rebuild fails when a new column is added in the same step |
