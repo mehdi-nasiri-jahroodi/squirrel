@@ -15,6 +15,7 @@ const errorCodeSchema = z.enum([
   "too_many_members",
   "member_has_login",
   "already_in_household",
+  "edit_conflict",
   "invite_ended",
   "too_many_requests",
   "service_busy",
@@ -27,5 +28,7 @@ export const apiErrorSchema = z.object({
   requestId: z.string(),
   // Only for invalid_input: the field that is wrong, never what was typed.
   field: z.string().optional(),
+  // Only where the app needs more, such as the current entry for edit_conflict. Never in a log.
+  details: z.unknown().optional(),
 });
 export type ApiError = z.infer<typeof apiErrorSchema>;

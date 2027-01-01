@@ -8,6 +8,8 @@ export class AppError extends Error {
     // Not internal_error: that one is for failures nobody expected.
     readonly code: Exclude<ErrorCode, "internal_error">,
     readonly field?: string,
+    // Goes to the app and never to the log, because it can hold amounts and notes.
+    readonly details?: object,
   ) {
     super(code);
   }

@@ -1,6 +1,13 @@
 # Phase 5: Everyday expenses
 
-**Status:** not started. Approved by the owner on 2027-01-02.
+**Status:** in progress. Approved by the owner on 2027-01-02.
+
+## Progress
+
+Last updated: 2027-01-02.
+
+- **Done:** step 1, adding and listing in the API, with the migration `0005_expenses.sql`. Its tests prove the rules of "Saving twice", adults as payers, archived rows, and every ID of another home when adding.
+- **Remains:** steps 2 to 9. No "Done when" item is complete yet, because each one also needs a screen or step 2.
 
 **Goal:** adding an expense takes three taps plus the amount. Everyone in the home sees the same list for the month, and can correct, delete and filter it.
 

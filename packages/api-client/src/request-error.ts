@@ -11,6 +11,8 @@ export class RequestError extends Error {
     // Finds the line in the log. Missing when the API itself could not answer.
     readonly requestId?: string,
     readonly field?: string,
+    // Not checked yet. Whoever needs it reads it with the schema that belongs to the code.
+    readonly details?: unknown,
   ) {
     super(code);
   }
@@ -34,8 +36,8 @@ const anyApiErrorSchema = apiErrorSchema.extend({
 async function readError(response: Answer<unknown>) {
   const parsed = anyApiErrorSchema.safeParse(await response.json().catch(() => null));
   if (parsed.success) {
-    const { code, requestId, field } = parsed.data;
-    return new RequestError(code, requestId, field);
+    const { code, requestId, field, details } = parsed.data;
+    return new RequestError(code, requestId, field, details);
   }
   // Cloudflare answers this itself when it stops a request that needs too much computing time.
   return new RequestError(response.status === 503 ? "service_busy" : "internal_error");

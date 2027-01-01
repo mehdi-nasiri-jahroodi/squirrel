@@ -26,7 +26,7 @@ let log: Mock<typeof console.log>;
 beforeAll(async () => {
   await server.listen();
   database = await migrateDatabase(server);
-  for (const insert of buildSampleData(createDb(database))) await insert;
+  for (const insert of buildSampleData(createDb(database), "2027-01")) await insert;
 });
 beforeEach(() => {
   log = spyOn(console, "log").mockImplementation(() => {});
@@ -38,7 +38,7 @@ afterAll(async () => {
   await server.close();
 });
 
-// Trial routes, because no real route takes the ID of a member or category yet.
+// Trial routes, so the check is tested without the rules of a feature.
 async function request(path: string, userId?: string) {
   const app = createApp();
   app.use("/api/trial/*", async (context, next) => {

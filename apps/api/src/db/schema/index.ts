@@ -1,5 +1,6 @@
 export { account } from "./account";
 export { category } from "./category";
+export { expense } from "./expense";
 export { household } from "./household";
 export { invite } from "./invite";
 export { member } from "./member";

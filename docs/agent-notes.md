@@ -1,6 +1,6 @@
 # Notes for the next session
 
-**Last step (2027-01-01):** Phase 4, step 5: the page for an invited person. Next: step 6 with the owner, a real invite between two phones and the computing times. Still open from Phase 3: measure a Google sign-in. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
+**Last step (2027-01-02):** Phase 5, step 1: adding and listing expenses in the API. Next: step 2, changing and deleting. Still open from Phase 4: step 6 with the owner, a real invite between two phones and the computing times. Still open from Phase 3: measure a Google sign-in. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
 
 Things an agent needs to know that fit in no other document. The rule is in `AGENTS.md`, section "Keep the docs up to date". Correct or delete a note that is no longer true.
 
@@ -15,8 +15,8 @@ Things an agent needs to know that fit in no other document. The rule is in `AGE
 - **Radix in browser tests (2026-12-31):** hold an arrow key with `{ delay: 50 }`, or a radio button is focused but not chosen. Or wait until it is chosen before the next key. In an open select, wait for `[data-highlighted]` to move after each key.
 - **Dev server and new packages (2026-12-31):** restart `bun run dev` after installing packages. A server started before Tailwind was installed answered `app.css` with 500 after every CSS change; a fresh one did not.
 - **cf d1 raw (2026-12-31):** its `--batch` accepts only text as parameters and answers "Invalid input" for a number. `reset-local-database.ts` therefore sends numbers as text.
-- **Changing a column (2026-12-31):** SQLite cannot change most column rules, so drizzle-kit rebuilds the table with `PRAGMA foreign_keys=OFF`. D1 ignores that, and dropping the old table deletes or unlinks the rows that refer to it. `db:check` refuses such a migration. Add a new column instead, or ask the owner.
-- **Archived rows (2026-12-31):** `findOwnMember` and `findOwnCategory` also return archived rows, which old expenses need. Phase 5 decides whether a new expense may use them.
+- **Changing a column (2026-12-31):** SQLite cannot change most column rules, so drizzle-kit rebuilds the table with `PRAGMA foreign_keys=OFF`. D1 ignores that, and dropping the old table deletes or unlinks the rows that refer to it. `db:check` refuses such a migration. Add a new column instead, or ask the owner. The rebuild also fails while copying the rows when the same migration adds a column (tried 2027-01-02).
+- **Archived rows (2027-01-02):** `findOwnMember` and `findOwnCategory` also return archived rows. A new expense refuses them in `expenses.service.ts`; an edited one may keep what it has.
 - **Development routes (2027-01-01):** keep everything inside a function that `app.ts` calls behind `import.meta.env.DEV`. Code at the top level of such a file stayed in the live build.
 - **A second dev server (2027-01-01):** `bun run dev` refuses to start twice for the same folder. Ask before stopping the owner's. It reads `.env` only when it starts.
 - **cf deploy after a dashboard change (2027-01-01):** in CI, cf 1.4.0 stops when our settings seem to conflict with those in Cloudflare, and always after a change through the API. Keep the name of the database out of `cloudflare.config.ts`, and set secrets in the dashboard.

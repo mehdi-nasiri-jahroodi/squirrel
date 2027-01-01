@@ -17,6 +17,14 @@ test("a failure holds the code, the request ID and the wrong field", async () =>
   expect(error).toMatchObject(answer);
 });
 
+test("a conflict holds the current entry", async () => {
+  const answer = { code: "edit_conflict", requestId: "a1b2", details: { version: 2 } };
+
+  const error = await fail(sendRequest(answerWith(Response.json(answer, { status: 409 }))));
+
+  expect(error).toMatchObject(answer);
+});
+
 test("a code this version does not know keeps its request ID", async () => {
   const answer = { code: "from_the_future", requestId: "a1b2" };
 

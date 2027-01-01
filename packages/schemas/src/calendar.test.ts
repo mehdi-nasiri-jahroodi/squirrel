@@ -1,5 +1,10 @@
 import { expect, test } from "bun:test";
-import { budgetMonthSchema, calendarDateSchema, monthStartDaySchema } from "./calendar";
+import {
+  budgetMonthSchema,
+  calendarDateSchema,
+  monthStartDaySchema,
+  periodSchema,
+} from "./calendar";
 
 test.each([
   { day: 0, accepted: false },
@@ -36,4 +41,14 @@ test.each([
   { date: "2027-01-31T23:30Z", accepted: false },
 ])("calendar date $date is accepted: $accepted", ({ date, accepted }) => {
   expect(calendarDateSchema.safeParse(date).success).toBe(accepted);
+});
+
+test.each([
+  { name: "one day", start: "2027-01-15", end: "2027-01-15", accepted: true },
+  { name: "a leap year", start: "2028-01-01", end: "2028-12-31", accepted: true },
+  { name: "one day more", start: "2028-01-01", end: "2029-01-01", accepted: false },
+  { name: "an end before the start", start: "2027-01-15", end: "2027-01-14", accepted: false },
+  { name: "a day that does not exist", start: "2027-02-01", end: "2027-02-29", accepted: false },
+])("a period of $name is accepted: $accepted", ({ start, end, accepted }) => {
+  expect(periodSchema.safeParse({ start, end }).success).toBe(accepted);
 });

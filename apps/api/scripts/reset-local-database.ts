@@ -21,7 +21,8 @@ await rm(`${webDirectory}/.cloudflare/state/v3/d1`, { recursive: true, force: tr
 await runOnLocalDatabase(databaseId, ["migrations", "apply"], ["--dir", migrationsDirectory]);
 
 // Safe assertion: the statements are only turned into SQL here; cf runs them.
-const sampleData = buildSampleData(createDb({} as D1Database));
+const thisMonth = new Date().toISOString().slice(0, 7);
+const sampleData = buildSampleData(createDb({} as D1Database), thisMonth);
 const statements = sampleData.map((insert) => {
   const { sql, params } = insert.toSQL();
   if (params.includes(null)) throw new Error("cf cannot send an empty value. Leave the field out.");
