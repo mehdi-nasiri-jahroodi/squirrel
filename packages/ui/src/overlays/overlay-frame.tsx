@@ -30,6 +30,13 @@ const SHAPE_CLASSES = {
 
 export type OverlayShape = keyof typeof SHAPE_CLASSES;
 
+// A menu that opens an overlay closes at the same moment. Its button is still there afterwards.
+function findOpener() {
+  const active = document.activeElement;
+  const buttonId = active?.closest("[role=menu]")?.getAttribute("aria-labelledby");
+  return buttonId ? document.getElementById(buttonId) : active;
+}
+
 type OverlayFrameProps = OverlayProps & {
   shape: OverlayShape;
   // A question that needs an answer: a tap outside does not close it, and its first button has the
@@ -51,14 +58,14 @@ export function OverlayFrame({
 }: OverlayFrameProps) {
   const panel = useRef<HTMLDivElement>(null);
   // Read here for an overlay that is created open: its field takes the focus before any effect.
-  const [firstOpener] = useState(() => (isOpen ? document.activeElement : null));
+  const [firstOpener] = useState(() => (isOpen ? findOpener() : null));
   const opener = useRef(firstOpener);
   const isDialog = shape === "small_dialog" || shape === "wide_dialog";
   useBackToClose(isOpen, onClose);
 
   // Radix gives the focus back only to a button of its own. This runs before the panel takes it.
   useLayoutEffect(() => {
-    if (isOpen) opener.current ??= document.activeElement;
+    if (isOpen) opener.current ??= findOpener();
   }, [isOpen]);
 
   return (
@@ -77,7 +84,11 @@ export function OverlayFrame({
           }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
-            if (opener.current instanceof HTMLElement) opener.current.focus();
+            // What was done here can have removed the button, such as the one for an invite.
+            const next = opener.current?.isConnected
+              ? opener.current
+              : document.querySelector("main");
+            if (next instanceof HTMLElement) next.focus();
             opener.current = null;
           }}
           className={`overlay-motion fixed z-50 flex flex-col gap-4 bg-page text-text outline-none ${SHAPE_CLASSES[shape]}`}

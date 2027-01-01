@@ -1,6 +1,7 @@
 import { type Household, useHousehold } from "@squirrel/api-client";
 import { useTranslation } from "@squirrel/i18n";
-import { Avatar, ListGroup, ListRow, PageHeader, SectionHeader } from "@squirrel/ui";
+import { Avatar, Button, ListGroup, ListRow, PageHeader, SectionHeader } from "@squirrel/ui";
+import { useNavigate } from "@tanstack/react-router";
 import { CATEGORY_ICONS } from "../../shared/category-icons";
 import { LoadState } from "../../shared/load-state";
 import { useOpenHome } from "../../shared/open-home";
@@ -8,12 +9,25 @@ import { Page } from "../../shared/page";
 import { SignOutButton } from "../../shared/sign-out-button";
 import { HomeSwitcher } from "./home-switcher";
 
-function Members({ members }: Pick<Household, "members">) {
+function Members({ id: householdId, members }: Pick<Household, "id" | "members">) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   return (
     <section className="grid content-start gap-2">
-      <SectionHeader title={t("home.members.title")} />
+      <SectionHeader
+        title={t("home.members.title")}
+        action={
+          <Button
+            variant="text"
+            onClick={() =>
+              void navigate({ to: "/homes/$householdId/people", params: { householdId } })
+            }
+          >
+            {t("home.people.action")}
+          </Button>
+        }
+      />
       <ListGroup>
         {members.map(({ id, displayName, type, role }) => (
           <ListRow
@@ -54,7 +68,7 @@ function HomeContent({ householdId }: { householdId: string }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
-      <Members members={home.data.members} />
+      <Members id={householdId} members={home.data.members} />
       <Categories categories={home.data.categories} />
     </div>
   );

@@ -12,7 +12,14 @@ import { Icons } from "./foundation/icons";
 import { Shapes } from "./foundation/shapes";
 import { Type } from "./foundation/type";
 import { FieldGroups, OptionGrids, RadioGroups, Switches } from "./inputs/choices";
-import { AmountInputs, PickerFields, SearchFields, Selects, TextFields } from "./inputs/fields";
+import {
+  AmountInputs,
+  CopyFields,
+  PickerFields,
+  SearchFields,
+  Selects,
+  TextFields,
+} from "./inputs/fields";
 import { AppFrames, Forms, PageHeaders, SplitLayouts } from "./layout/layouts";
 import { Menus, Popovers } from "./overlays/floating";
 import { BottomSheets, ConfirmDialogs, Dialogs, FullScreenPanels } from "./overlays/panels";
@@ -67,6 +74,7 @@ export const GROUPS: Group[] = [
       { name: "AmountInput", note: "Type a minus for an error.", Example: AmountInputs },
       { name: "SearchField", Example: SearchFields },
       { name: "Select", note: "A menu in a wide window, a sheet on a phone.", Example: Selects },
+      { name: "CopyField", note: "Copies the whole link.", Example: CopyFields },
       { name: "PickerField", note: "Opens a calendar from Phase 5.", Example: PickerFields },
       { name: "OptionGrid", Example: OptionGrids },
       { name: "RadioGroup", Example: RadioGroups },

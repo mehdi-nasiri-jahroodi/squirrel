@@ -10,6 +10,7 @@ import ChevronLeft from "@material-symbols/svg-500/rounded/chevron_left.svg?reac
 import ChevronRight from "@material-symbols/svg-500/rounded/chevron_right.svg?react";
 import ChildCare from "@material-symbols/svg-500/rounded/child_care.svg?react";
 import Close from "@material-symbols/svg-500/rounded/close.svg?react";
+import ContentCopy from "@material-symbols/svg-500/rounded/content_copy.svg?react";
 import Contrast from "@material-symbols/svg-500/rounded/contrast.svg?react";
 import DarkMode from "@material-symbols/svg-500/rounded/dark_mode.svg?react";
 import DirectionsBus from "@material-symbols/svg-500/rounded/directions_bus.svg?react";
@@ -66,6 +67,7 @@ export const ICONS = {
   chevron_right: ChevronRight,
   child_care: ChildCare,
   close: Close,
+  content_copy: ContentCopy,
   contrast: Contrast,
   dark_mode: DarkMode,
   directions_bus: DirectionsBus,

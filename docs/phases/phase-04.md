@@ -6,8 +6,8 @@
 
 Last updated: 2027-01-01.
 
-- **Done:** step 1, several homes in the API. Step 2, switching homes. Step 3, invites and people in the API.
-- **Remains:** steps 4 to 6.
+- **Done:** step 1, several homes in the API. Step 2, switching homes. Step 3, invites and people in the API. Step 4, the People page.
+- **Remains:** steps 5 and 6. Until step 5, a link leads to "Page not found".
 - **Started before Phase 3 was complete,** with the owner's yes. What is open there needs real accounts and a phone, and changes no code here.
 - **Each step is a pull request on top of the one before,** and they are merged in that order.
 
@@ -174,6 +174,8 @@ The role comes from the server and the name from the list. The Google name or em
 
 - An expired invite counts as none, so "Invite" is back.
 - An editor sees the list without the actions.
+- Until the navigation exists in Phase 5, "People" in the list on "Our home" leads here.
+- **"Invite"** first says what the person will be able to do, and creates the link after "Create link".
 - **"Invite someone"** asks only for a name. **"Add without an invite"** is the form of the setup page.
 - **After creating,** the sheet shows the link once, with a copy button and "Share link". Sharing uses the share window of the device; where the browser has none, only copying is offered. Closing that window is not an error.
 - **With an open invite,** the sheet offers "Create a new link" and "Cancel invite". Cancelling keeps the person in the list.
@@ -212,6 +214,7 @@ The role comes from the server and the name from the list. The Google name or em
 | `ResponsivePopover` in `packages/ui` | The list of homes: beside its button on the web, a sheet on a phone. The calendar of Phase 5 can use it too |
 | `AddRow` in `apps/web/src/shared` | The last row, "Create another home" or "Add a person or pet" |
 | `CopyField` in `packages/ui` | The link with its copy button |
+| `useGoBack` and `useFailureToast` in `apps/web/src/shared` | The way back from a page, and a failed button without a form. Both were written once before, in one page each |
 | `formatDay` in `packages/i18n` | "23 January" |
 | Icon `content_copy` | Copy button |
 

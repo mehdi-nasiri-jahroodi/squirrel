@@ -25,6 +25,7 @@ export { Icon, type IconProps } from "./icons/icon";
 export { ICON_NAMES, type FilledIconName, type IconName } from "./icons/icon-list";
 export { AmountInput, type AmountInputProps } from "./inputs/amount-input";
 export type { Choice, ChoiceProps } from "./inputs/choice";
+export { CopyField, type CopyFieldProps } from "./inputs/copy-field";
 export { Field, type FieldBasics, type FieldControl } from "./inputs/field";
 export { FieldGroup, type FieldGroupProps } from "./inputs/field-group";
 export { OptionGrid, type OptionGridProps } from "./inputs/option-grid";

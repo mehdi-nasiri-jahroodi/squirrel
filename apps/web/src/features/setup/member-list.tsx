@@ -3,7 +3,7 @@ import { MAX_MEMBERS, type NewMember } from "@squirrel/schemas";
 import { Avatar, IconButton, ListGroup, ListRow } from "@squirrel/ui";
 import { type MouseEvent, useState } from "react";
 import { AddRow } from "../../shared/add-row";
-import { MemberForm } from "./member-form";
+import { MemberForm } from "../../shared/member-form";
 
 type MemberListProps = {
   myName: string;

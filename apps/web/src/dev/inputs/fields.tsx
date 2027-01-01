@@ -1,5 +1,5 @@
 import { listTimeZones } from "@squirrel/i18n";
-import { AmountInput, PickerField, SearchField, Select, TextField } from "@squirrel/ui";
+import { AmountInput, CopyField, PickerField, SearchField, Select, TextField } from "@squirrel/ui";
 import { useState } from "react";
 import { MEMBERS, type Member } from "../sample-data";
 
@@ -103,6 +103,16 @@ export function Selects() {
       />
       <Select label="Not now" isDisabled value="sam" onChange={() => {}} options={MEMBERS} />
     </div>
+  );
+}
+
+export function CopyFields() {
+  return (
+    <CopyField
+      label="Invite link"
+      value="https://example.com/invite#invented-link-that-is-too-long-for-a-phone"
+      help="Works once, until 23 January"
+    />
   );
 }
 

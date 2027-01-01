@@ -1,6 +1,13 @@
 import type { Page } from "playwright";
 
-type HomeOfPerson = { name: string; role?: "owner" | "editor" };
+type OtherMember = {
+  id: string;
+  displayName: string;
+  type: "adult" | "child" | "pet";
+  role?: "owner" | "editor";
+  invitedUntil?: string;
+};
+type HomeOfPerson = { name: string; role?: "owner" | "editor"; others?: OtherMember[] };
 
 // An ID the address can hold, such as home-of-alex.
 export const homeId = (name: string) => name.toLowerCase().replaceAll(" ", "-");
@@ -16,16 +23,25 @@ export async function signInAs(
     id: homeId(home.name),
     name: home.name,
     role: home.role ?? "owner",
-    memberCount: 1,
+    memberCount: 1 + (home.others?.length ?? 0),
+    others: home.others ?? [],
   }));
-  for (const { id, name: homeName, role } of households) {
+  for (const { id, name: homeName, role, others } of households) {
     const household = {
       id,
       name: homeName,
       displayCurrency: "EUR",
       timeZone: "Europe/Berlin",
       members: [
-        { id: `me-${id}`, displayName: `${name} in ${homeName}`, type: "adult", role, isMe: true },
+        {
+          id: `me-${id}`,
+          displayName: `${name} in ${homeName}`,
+          type: "adult",
+          role,
+          isMe: true,
+          invitedUntil: null,
+        },
+        ...others.map((other) => ({ role: null, invitedUntil: null, ...other, isMe: false })),
       ],
       categories: [{ id: "rent", defaultKey: "rent", name: null }],
     };

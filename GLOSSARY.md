@@ -7,7 +7,7 @@ The words Squirrel uses for people, money and time. Code, docs and screens use t
 | Word          | In code     | Meaning                                                                                                                         |
 | ------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | **Household** | `household` | The people and pets who share one list of costs. The screen says "home"                                                         |
-| **Member**    | `member`    | One adult, child or pet of a household. Not every member has a login                                                            |
+| **Member**    | `member`    | One adult, child or pet of a household. Not every member has a login. The screen says "person" or "people"                      |
 | **Owner**     | `owner`     | The role of the member who set up the household. Only the owner invites people and removes their access                         |
 | **Editor**    | `editor`    | The role of every other member with a login. Sees and changes everything in the household, but does not invite or remove anyone |
 | **Invite**    | `invite`    | A link with which an adult gets a login in a household. It works once, for seven days                                           |

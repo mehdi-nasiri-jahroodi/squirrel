@@ -1,15 +1,12 @@
 import { useSignOut } from "@squirrel/api-client";
 import { useTranslation } from "@squirrel/i18n";
-import { Button, useToast } from "@squirrel/ui";
-import { useErrorText } from "./use-error-text";
+import { Button } from "@squirrel/ui";
+import { useFailureToast } from "./use-failure-toast";
 
 export function SignOutButton() {
   const { t } = useTranslation();
   const { mutate: signOut, isPending } = useSignOut();
-  const showToast = useToast();
-  const readErrorText = useErrorText();
-  const sayWhatFailed = (cause: unknown) =>
-    showToast({ title: readErrorText(cause) ?? t("error.internal_error") });
+  const sayWhatFailed = useFailureToast();
 
   return (
     <Button

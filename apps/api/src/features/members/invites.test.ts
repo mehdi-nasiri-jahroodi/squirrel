@@ -143,6 +143,19 @@ test.each([
   expect(await readFailure(answer)).toEqual({ status, code, field });
 });
 
+test("an invite cannot be cancelled after the person has joined", async () => {
+  const home = await homes.createSharedHome();
+  const { id } = await home.findMember("Sam");
+
+  const answer = await client.post(`${home.path}/invites/${id}`, {
+    method: "DELETE",
+    cookie: home.owner,
+  });
+
+  expect(await readFailure(answer)).toMatchObject({ status: 409, code: "member_has_login" });
+  expect((await client.get(home.path, home.sam)).status).toBe(200);
+});
+
 test("a person of another home is refused like one that does not exist", async () => {
   const home = await homes.createHome();
   const other = await homes.createHome();
