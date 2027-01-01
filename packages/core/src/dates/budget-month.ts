@@ -1,6 +1,6 @@
-import type { BudgetMonth, CalendarDate } from "@squirrel/schemas";
+import type { BudgetMonth, CalendarDate, Period } from "@squirrel/schemas";
 
-export type Period = { start: CalendarDate; end: CalendarDate };
+export type { Period };
 
 // A later start day names the period after the next month: pay from 25 January is for February.
 const LAST_START_DAY_OF_SAME_MONTH = 15;

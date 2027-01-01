@@ -56,6 +56,7 @@
   "error": {
     "already_in_household": "You are already in this home.",
     "category_not_found": "This category does not exist any more.",
+    "edit_conflict": "This was changed in the meantime. Please check it again.",
     "email_taken": "This email already has a login. Sign in instead, or use Google.",
     "household_not_found": "This home does not exist, or you are not in it any more.",
     "internal_error": "Something went wrong. Please try again.",

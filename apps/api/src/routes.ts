@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { authRoutes } from "./features/auth/auth.routes";
+import { expenseRoutes } from "./features/expenses/expenses.routes";
 import { healthRoutes } from "./features/health/health.routes";
 import { householdRoutes, newHouseholdRoutes } from "./features/household/household.routes";
 import { meRoutes } from "./features/household/me.routes";
@@ -13,6 +14,7 @@ import { type HouseholdEnv, requireHousehold } from "./shared/household-check";
 const oneHouseholdRoutes = new Hono<HouseholdEnv>()
   .use(requireHousehold)
   .route("/", householdRoutes)
+  .route("/expenses", expenseRoutes)
   .route("/members", memberRoutes)
   .route("/invites", householdInviteRoutes);
 

@@ -3,10 +3,19 @@ export {
   budgetMonthSchema,
   calendarDateSchema,
   monthStartDaySchema,
+  periodSchema,
   type BudgetMonth,
   type CalendarDate,
+  type Period,
 } from "./calendar";
 export { STARTING_CATEGORY_KEYS, type CategoryKey } from "./category";
+export {
+  MAX_DESCRIPTION_LENGTH,
+  expenseSchema,
+  newExpenseSchema,
+  type Expense,
+  type NewExpense,
+} from "./expense";
 export { healthSchema, type Health } from "./health";
 export {
   MAX_HOME_NAME_LENGTH,
