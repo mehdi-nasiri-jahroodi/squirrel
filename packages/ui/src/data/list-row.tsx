@@ -17,7 +17,13 @@ type ListRowBasics = {
 
 export type ListRowProps = ListRowBasics &
   (
-    | { onClick?: never; hasArrow?: never; isCommand?: never; action?: ReactNode }
+    | {
+        onClick?: never;
+        hasArrow?: never;
+        isCommand?: never;
+        isChosen?: never;
+        action?: ReactNode;
+      }
     // The whole row is one button, so it cannot hold a second one. The types cannot check this
     // for leading, value and badge.
     | {
@@ -25,6 +31,8 @@ export type ListRowProps = ListRowBasics &
         hasArrow?: boolean;
         // Does something instead of opening its content, such as "Add a person".
         isCommand?: boolean;
+        // The one of several that is open now, such as a home. It gets a check.
+        isChosen?: boolean;
         action?: never;
       }
   );
@@ -58,6 +66,7 @@ export function ListRow({
   onClick,
   hasArrow = false,
   isCommand = false,
+  isChosen = false,
 }: ListRowProps) {
   const color = isCommand ? "text-brand-text" : "text-text";
   const look = `joined-corners flex min-h-16 w-full items-center gap-3.5 bg-surface px-4 py-2.5 text-start ${color}`;
@@ -71,13 +80,23 @@ export function ListRow({
       <RowEnd value={value} isValueMuted={isValueMuted} badge={badge} />
       {action && <span className="-me-3">{action}</span>}
       {hasArrow && <Icon name="chevron_right" />}
+      {isChosen && (
+        <span className="text-brand-text">
+          <Icon name="check" />
+        </span>
+      )}
     </>
   );
 
   return (
     <li>
       {onClick ? (
-        <button type="button" onClick={onClick} className={`pressable focus-ring ${look}`}>
+        <button
+          type="button"
+          onClick={onClick}
+          aria-current={isChosen}
+          className={`pressable focus-ring ${look}`}
+        >
           {content}
         </button>
       ) : (

@@ -1,12 +1,18 @@
 import { useTranslation } from "@squirrel/i18n";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { IconButton } from "../actions/icon-button";
 import { Icon } from "../icons/icon";
 
 type TitleButton =
-  | { onTitleClick?: never; isTitleOpen?: never }
+  | { onTitleClick?: never; isTitleOpen?: never; titleMenu?: never }
   // The title opens something, such as the choice of a month.
-  | { onTitleClick: () => void; isTitleOpen: boolean };
+  | { onTitleClick: () => void; isTitleOpen: boolean; titleMenu?: never }
+  // The same for something placed beside the title. It gets the title as its button.
+  | {
+      titleMenu: (button: ReactElement) => ReactNode;
+      onTitleClick?: never;
+      isTitleOpen?: never;
+    };
 
 export type PageHeaderProps = TitleButton & {
   title: string;
@@ -22,10 +28,22 @@ export function PageHeader({
   onBack,
   onTitleClick,
   isTitleOpen,
+  titleMenu,
   titleActions,
   actions,
 }: PageHeaderProps) {
   const { t } = useTranslation();
+  const titleButton = (
+    <button
+      type="button"
+      // Left out for a titleMenu, which adds its own. An undefined value here would replace it.
+      {...(onTitleClick && { onClick: onTitleClick, "aria-expanded": isTitleOpen })}
+      className="pressable focus-ring flex min-h-11 items-center gap-1 rounded-md text-start"
+    >
+      {title}
+      <Icon name="arrow_drop_down" size={32} />
+    </button>
+  );
 
   return (
     // With a long title, the actions move into a row of their own.
@@ -37,19 +55,7 @@ export function PageHeader({
           </span>
         )}
         <h1 className="min-w-0 text-3xl font-bold tracking-tight font-stretch-112% wrap-anywhere md:text-4xl">
-          {onTitleClick ? (
-            <button
-              type="button"
-              aria-expanded={isTitleOpen}
-              onClick={onTitleClick}
-              className="pressable focus-ring flex min-h-11 items-center gap-1 rounded-md text-start"
-            >
-              {title}
-              <Icon name="arrow_drop_down" size={32} />
-            </button>
-          ) : (
-            title
-          )}
+          {titleMenu?.(titleButton) ?? (onTitleClick ? titleButton : title)}
         </h1>
       </div>
       {titleActions}

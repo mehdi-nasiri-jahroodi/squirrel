@@ -1,10 +1,12 @@
-import { type Household, useHousehold, useMe } from "@squirrel/api-client";
+import { type Household, useHousehold } from "@squirrel/api-client";
 import { useTranslation } from "@squirrel/i18n";
 import { Avatar, ListGroup, ListRow, PageHeader, SectionHeader } from "@squirrel/ui";
 import { CATEGORY_ICONS } from "../../shared/category-icons";
 import { LoadState } from "../../shared/load-state";
+import { useOpenHome } from "../../shared/open-home";
 import { Page } from "../../shared/page";
 import { SignOutButton } from "../../shared/sign-out-button";
+import { HomeSwitcher } from "./home-switcher";
 
 function Members({ members }: Pick<Household, "members">) {
   const { t } = useTranslation();
@@ -61,13 +63,17 @@ function HomeContent({ householdId }: { householdId: string }) {
 // Shows what was created. Phase 5 replaces it with the expenses.
 export function HomePage() {
   const { t } = useTranslation();
-  const home = useMe().data?.households[0];
+  const home = useOpenHome();
   // For the moment between signing out and the sign-in page.
   if (!home) return null;
 
   return (
     <Page title={home.name} width="wide">
-      <PageHeader title={home.name} actions={<SignOutButton />} />
+      <PageHeader
+        title={home.name}
+        titleMenu={(button) => <HomeSwitcher openHomeId={home.id} trigger={button} />}
+        actions={<SignOutButton />}
+      />
       <p className="text-text-muted">{t("home.soon.text")}</p>
       <HomeContent householdId={home.id} />
     </Page>

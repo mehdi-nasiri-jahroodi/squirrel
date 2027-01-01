@@ -87,6 +87,22 @@
       "text": "Adding expenses comes soon."
     }
   },
+  "homes": {
+    "editor": {
+      "text_one": "Editor, {{count}} person",
+      "text_other": "Editor, {{count}} people"
+    },
+    "list": {
+      "title": "Your homes"
+    },
+    "new": {
+      "action": "Create another home"
+    },
+    "owner": {
+      "text_one": "Owner, {{count}} person",
+      "text_other": "Owner, {{count}} people"
+    }
+  },
   "member_type": {
     "adult": "Adult",
     "child": "Child",
@@ -157,6 +173,9 @@
     },
     "my_name": {
       "action": "Done"
+    },
+    "another_home": {
+      "title": "Create another home"
     },
     "page": {
       "title": "Set up your home"

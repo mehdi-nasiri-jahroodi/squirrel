@@ -8,4 +8,6 @@ The web app can be installed on a phone. New expenses can be entered without a c
 
 **Rules already decided:** "Entering expenses offline" in `docs/plan.md`.
 
+**From Phase 4:** one login can have several homes, so a waiting entry remembers its home.
+
 **Details:** to be written after Phase 5 is complete, based on the code that exists then and what was learned. Follow the format of `phase-01.md`, and let the owner approve it before building starts.

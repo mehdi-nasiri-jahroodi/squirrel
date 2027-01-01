@@ -26,7 +26,7 @@ async function register(email: string) {
 
 async function openWithoutApi() {
   const page = getPage();
-  await signInAs(page, "Alex", { hasHome: false });
+  await signInAs(page, "Alex", []);
   await page.goto("/setup");
   await heading(page, "Set up your home").waitFor();
   return page;
@@ -65,7 +65,8 @@ test("a new person sets up a home, sees it, and finds it again", async () => {
   await button(page, "Create home").click();
 
   await heading(page, "Oak Street").waitFor();
-  expect(await readPath(page)).toBe("/");
+  const address = await readPath(page);
+  expect(address).toStartWith("/homes/");
   const rows = page.getByRole("list").first().getByRole("listitem");
   expect(await rows.allInnerTexts()).toEqual(
     ["L\nLex\nOwner", "S\nSam\nAdult", "M\nMomo\nPet"].map((text) => expect.stringContaining(text)),
@@ -74,9 +75,9 @@ test("a new person sets up a home, sees it, and finds it again", async () => {
   expect(await categories.count()).toBe(14);
   expect(await categories.last().innerText()).toBe("Other");
 
-  await page.goto("/setup");
+  await page.goto("/");
   await heading(page, "Oak Street").waitFor();
-  expect(await readPath(page)).toBe("/");
+  expect(await readPath(page)).toBe(address);
 }, 30_000);
 
 test("setting up a home works with only the keyboard", async () => {
@@ -148,13 +149,13 @@ test("when the answer is lost, the home opens and no error is shown", async () =
 test("a home that cannot be loaded says so and can try again", async () => {
   const page = getPage();
   await signInAs(page, "Alex");
-  await page.route("**/api/households/home-alex", (route) =>
-    route.fulfill({ status: 404, json: { code: "household_not_found", requestId: "a1b2" } }),
+  await page.route("**/api/households/home-of-alex", (route) =>
+    route.fulfill({ status: 429, json: { code: "too_many_requests", requestId: "a1b2" } }),
   );
   await page.goto("/");
   await page.getByText("Your home could not be loaded.").waitFor();
 
-  await page.unroute("**/api/households/home-alex");
+  await page.unroute("**/api/households/home-of-alex");
   await signInAs(page, "Alex");
   await button(page, "Try again").click();
   await page.getByText("Rent", { exact: true }).waitFor();
@@ -220,7 +221,7 @@ test("when another tab signed in someone else, nothing that was typed stays", as
   await field(page, "Name").fill("Home of Alex");
   await addMember(page, "Sam");
 
-  await signInAs(page, "Robin", { hasHome: false });
+  await signInAs(page, "Robin", []);
   await page.evaluate(() =>
     document.dispatchEvent(new Event("visibilitychange", { bubbles: true })),
   );

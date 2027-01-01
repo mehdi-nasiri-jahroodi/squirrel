@@ -87,7 +87,7 @@ const NEW_HOME = {
   otherMembers: [],
 };
 const HOME = { ...NEW_HOME, members: [{ id: "member" }], categories: [] };
-const KNOWN_HOME = { id: "home", name: "Our home", role: "owner", memberCount: 1 };
+const KNOWN_HOME = { id: "home", name: "Our home", role: "owner" as const, memberCount: 1 };
 const createHome = () => run(createHouseholdMutation(queryClient), NEW_HOME);
 
 test("a new home is known at once, without another request", async () => {
@@ -179,6 +179,20 @@ test.each([
   expect(queryClient.getQueryData(meQuery.queryKey)).toBeNull();
   expect(queryClient.getQueryCache().getAll()).toHaveLength(1);
   expect(request).toHaveBeenCalledTimes(1);
+});
+
+test("when a home can no longer be reached, the list of homes is loaded again", async () => {
+  const stop = new QueryObserver(queryClient, { ...meQuery, staleTime: Infinity }).subscribe(
+    () => {},
+  );
+  queryClient.setQueryData(meQuery.queryKey, { ...ALEX, households: [KNOWN_HOME] });
+  answers = [refuse("household_not_found", 404), () => Response.json(ALEX)];
+
+  await queryClient.query(householdQuery("home")).catch(() => {});
+  await Bun.sleep(5);
+
+  expect(queryClient.getQueryData(meQuery.queryKey)).toEqual(ALEX);
+  stop();
 });
 
 test("an answer that arrives after signing out does not bring the person back", async () => {

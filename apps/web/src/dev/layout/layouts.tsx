@@ -1,4 +1,11 @@
-import { Button, IconButton, PageHeader } from "@squirrel/ui";
+import {
+  Button,
+  IconButton,
+  ListGroup,
+  ListRow,
+  PageHeader,
+  ResponsivePopover,
+} from "@squirrel/ui";
 import { useState } from "react";
 import { ExpenseForm } from "./expense-form";
 
@@ -44,6 +51,7 @@ export function SplitLayouts() {
 
 export function PageHeaders() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
     <div className="grid gap-6">
@@ -65,6 +73,28 @@ export function PageHeaders() {
         actions={<IconButton variant="tonal" icon="add" label="Add a category" />}
       />
       <PageHeader title="Budgets" />
+      <PageHeader
+        title="Our home"
+        titleMenu={(button) => (
+          <ResponsivePopover
+            title="Your homes"
+            trigger={button}
+            isOpen={isMenuOpen}
+            onOpenChange={setIsMenuOpen}
+          >
+            <ListGroup>
+              {["Our home", "Beach house"].map((name) => (
+                <ListRow
+                  key={name}
+                  title={name}
+                  isChosen={name === "Our home"}
+                  onClick={() => setIsMenuOpen(false)}
+                />
+              ))}
+            </ListGroup>
+          </ResponsivePopover>
+        )}
+      />
     </div>
   );
 }

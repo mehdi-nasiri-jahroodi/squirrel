@@ -1,5 +1,5 @@
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
-import { forgetPerson, isAboutPerson, isAboutSomethingElse, type Me } from "./me";
+import { forgetPerson, isAboutPerson, isAboutSomethingElse, type Me, meQuery } from "./me";
 import { type RequestError, shouldRetry } from "./request-error";
 
 // Without "always", a request without a connection would wait silently instead of failing.
@@ -9,9 +9,13 @@ const networkMode = "always";
 export function createQueryClient() {
   let personId: string | undefined;
 
-  const leaveWhenSignedOut = async ({ code }: RequestError) => {
+  async function checkAccess({ code }: RequestError) {
     if (code === "not_signed_in") await forgetPerson(queryClient);
-  };
+    // Someone removed the access. With the new list of homes, the app leaves this one.
+    if (code === "household_not_found") {
+      await queryClient.invalidateQueries({ queryKey: meQuery.queryKey });
+    }
+  }
 
   function checkPerson(me: Me | null) {
     const isSomeoneElse = personId !== undefined && personId !== me?.id;
@@ -28,13 +32,13 @@ export function createQueryClient() {
       mutations: { networkMode },
     },
     queryCache: new QueryCache({
-      onError: (error) => void leaveWhenSignedOut(error),
+      onError: (error) => void checkAccess(error),
       onSuccess: (answer, query) => {
         // Safe assertion: only meQuery has this key.
         if (isAboutPerson(query)) checkPerson(answer as Me | null);
       },
     }),
-    mutationCache: new MutationCache({ onError: leaveWhenSignedOut }),
+    mutationCache: new MutationCache({ onError: checkAccess }),
   });
   return queryClient;
 }

@@ -1,7 +1,8 @@
 import { useTranslation } from "@squirrel/i18n";
 import { MAX_MEMBERS, type NewMember } from "@squirrel/schemas";
-import { Avatar, Icon, IconButton, ListGroup, ListRow } from "@squirrel/ui";
+import { Avatar, IconButton, ListGroup, ListRow } from "@squirrel/ui";
 import { type MouseEvent, useState } from "react";
+import { AddRow } from "../../shared/add-row";
 import { MemberForm } from "./member-form";
 
 type MemberListProps = {
@@ -50,17 +51,7 @@ export function MemberList({ myName, onMyNameChange, others, onOthersChange }: M
           />
         ))}
         {others.length < MAX_MEMBERS - 1 && (
-          <ListRow
-            // As wide as an Avatar, so all names start at the same place.
-            leading={
-              <span className="grid w-10 shrink-0 place-items-center">
-                <Icon name="add" />
-              </span>
-            }
-            title={t("setup.add_member.action")}
-            isCommand
-            onClick={() => setOpenForm("new")}
-          />
+          <AddRow title={t("setup.add_member.action")} onClick={() => setOpenForm("new")} />
         )}
       </ListGroup>
       <MemberForm
