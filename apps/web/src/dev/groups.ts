@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { Buttons, Chips, IconButtons, SegmentedControls } from "./actions/actions";
+import { DateFields, DayCalendars, ExpenseCalendar, MonthGrids } from "./calendars/calendars";
 import { ExpenseTable } from "./data/expense-table";
 import { Avatars, Badges, IconBadges, Lists, SectionHeaders } from "./data/lists";
 import { Amounts, Cards, Stats, SummaryLists } from "./data/numbers";
@@ -75,11 +76,34 @@ export const GROUPS: Group[] = [
       { name: "SearchField", Example: SearchFields },
       { name: "Select", note: "A menu in a wide window, a sheet on a phone.", Example: Selects },
       { name: "CopyField", note: "Copies the whole link.", Example: CopyFields },
-      { name: "PickerField", note: "Opens a calendar from Phase 5.", Example: PickerFields },
+      { name: "PickerField", note: "Opens what comes from outside.", Example: PickerFields },
+      {
+        name: "DateField",
+        note: "Today is 16 January 2027 here. A calendar beside it in a wide window, a sheet on a phone.",
+        Example: DateFields,
+      },
       { name: "OptionGrid", Example: OptionGrids },
       { name: "RadioGroup", Example: RadioGroups },
       { name: "FieldGroup", note: "Gives a row of chips an error text.", Example: FieldGroups },
       { name: "Switch", note: "Tap anywhere on the row.", Example: Switches },
+    ],
+  },
+  {
+    id: "calendars",
+    title: "Calendars",
+    note: "Today is 16 January 2027 here. The arrow keys move between days.",
+    parts: [
+      {
+        name: "Month or day",
+        note: "Both together, as Expenses will open them.",
+        Example: ExpenseCalendar,
+      },
+      { name: "MonthGrid", Example: MonthGrids },
+      {
+        name: "DayCalendar",
+        note: "With arrows for the month, and with the days of a budget month that starts on day 25.",
+        Example: DayCalendars,
+      },
     ],
   },
   {

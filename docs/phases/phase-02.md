@@ -247,8 +247,9 @@ They also belong in `packages/ui`, but are built when a screen first needs them.
 
 | Component | Phase | Notes |
 | --- | --- | --- |
-| `MonthGrid` | 5 | Twelve months; optional second line, used for amounts from Phase 9 |
-| `DayCalendar` | 5 | One day; optional dots |
+| `MonthGrid` | 5, built | Twelve months with arrows for the year. Phase 9 adds a second line for amounts |
+| `DayCalendar` | 5, built | One day; optional dots; a month with arrows, or exactly the days of a budget month |
+| `DateField` | 5, built | `PickerField` that opens `DayCalendar` beside it on the web and in a sheet on a phone |
 | `LineChart` | 9 | Highlighted line, comparison line, colored zone |
 | `BarChart` | 10 | Stacked columns; dashed outline for a running month |
 | `RangeCalendar` | 10 | Two dates; shares its days with `DayCalendar` |
@@ -275,7 +276,7 @@ A form is content only: it never contains its own dialog. The same expense form 
 
 - **Forms: TanStack Form.** Its [form hook](https://tanstack.com/form/latest/docs/framework/react/guides/form-composition) registers our own fields once; every form then uses them, with type-checked field names. The Zod schemas from `packages/schemas` do the validation. The shared form setup is in `apps/web`, so `packages/ui` does not depend on it.
 - **Behavior: [Radix](https://www.radix-ui.com/primitives).** It has no look of its own. It handles focus, keyboard and screen readers; our components add the design. Use it for dialog, confirm dialog, popover, menu, select, radio group, switch, segmented control and toast. Do not write this behavior by hand, and do not add another headless library.
-- **Calendars: [React DayPicker](https://daypicker.dev/),** because Radix has none. It covers one day and a range of dates, and works right to left. It is added in Phase 5, with `DayCalendar`. `MonthGrid` is our own.
+- **Calendars: [React DayPicker](https://daypicker.dev/),** because Radix has none. It covers one day and a range of dates, and works right to left. It is installed as `@daypicker/react` since Phase 5, for `DayCalendar`. `MonthGrid` is our own.
 - **Only `packages/ui` imports Radix and React DayPicker.** Screens import our components, so a library can be replaced in one place.
 - **Bottom sheet:** Radix has none. Build it from the Radix dialog, placed at the bottom. It closes with a button, a tap outside, Escape and the back button. Swiping down to close is optional; ask before adding a library for it.
 - **Table:** a normal HTML table with our design.

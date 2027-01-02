@@ -170,7 +170,9 @@ test("an error is announced, and again when trying again fails", async () => {
 
 test("a skeleton says that something loads, and stands still with reduced motion", async () => {
   const page = getPage();
+  // Only in its own part: a calendar above shows one too, until it is loaded.
   const skeleton = page
+    .locator("[id='feedback/skeleton']")
     .getByRole("status")
     .filter({ hasText: /^Loading$/ })
     .first();
