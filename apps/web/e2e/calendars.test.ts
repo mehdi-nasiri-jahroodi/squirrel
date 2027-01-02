@@ -30,13 +30,13 @@ const findDay = (calendar: Locator | Page, name: string) =>
   calendar.getByRole("button", { name, exact: true });
 
 test("the calendar is downloaded only when a date field is opened", async () => {
-  const page = getPage();
+  // A page of its own: the first one shows every calendar, and its late requests would count too.
+  const page = await getPage().context().newPage();
   const downloads: string[] = [];
   page.on("request", (request) => downloads.push(request.url()));
   const isCalendar = (address: string) => /calendars\/day-grid|daypicker/.test(address);
 
-  await page.goto(page.url().replace("#all", "#inputs"));
-  await page.reload();
+  await page.goto(getPage().url().replace("#all", "#inputs"));
   await page.getByRole("button", { name: DATE_FIELD }).waitFor();
   await page.waitForLoadState("networkidle");
   expect(downloads.filter(isCalendar)).toEqual([]);
