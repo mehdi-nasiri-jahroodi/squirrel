@@ -31,6 +31,9 @@ export const month = (page: Page, name: string) =>
 export const readAddress = (page: Page) => page.evaluate(() => location.pathname + location.search);
 export const readPeriod = (address: string) => Object.fromEntries(new URL(address).searchParams);
 
+// The title is there before the expenses are. Needed after everything that loads another month.
+export const waitForExpenses = (page: Page) => page.getByText("Total spent").waitFor();
+
 export async function openExpenses(
   page: Page,
   now: string,
@@ -43,5 +46,6 @@ export async function openExpenses(
   const request = page.waitForRequest("**/api/**/expenses?*");
   await page.goto(PATH + search);
   await homePage(page, OAK).waitFor();
+  await waitForExpenses(page);
   return readPeriod((await request).url());
 }
