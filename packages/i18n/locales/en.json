@@ -77,6 +77,94 @@
     "wrong_credentials": "The email or the password is wrong.",
     "wrong_origin": "Please reload the page and try again."
   },
+  "expense_change": {
+    "changed": {
+      "error": "This expense was changed while you were editing. Which one do you want to keep?",
+      "title": "This expense was changed in the meantime"
+    },
+    "changed_delete": {
+      "error": "Someone changed this expense before you deleted it, so it is still here. Delete it anyway?",
+      "text": "It is still here."
+    },
+    "changed_save": {
+      "text": "Your change is not in the list."
+    },
+    "delete": {
+      "action": "Delete"
+    },
+    "delete_expense": {
+      "action": "Delete expense"
+    },
+    "delete_maybe": {
+      "text": "The list shows whether it is still there.",
+      "title": "This expense may have been deleted"
+    },
+    "delete_not_done": {
+      "title": "This expense was not deleted"
+    },
+    "delete_unclear": {
+      "error": "We could not find out whether this expense was deleted. Try again, or close and check the list."
+    },
+    "delete_unclear_wait": {
+      "error": "We could not find out whether this expense was deleted. Wait a minute, then try again."
+    },
+    "deleted": {
+      "error": "This expense was deleted while you were editing. It can no longer be changed.",
+      "text": "{{amount}} deleted"
+    },
+    "deleting": {
+      "label": "Deleting"
+    },
+    "earlier": {
+      "text": "was {{value}}"
+    },
+    "earlier_note": {
+      "text": "was empty"
+    },
+    "form": {
+      "title": "Edit expense"
+    },
+    "keep_expense": {
+      "action": "Keep expense"
+    },
+    "keep_saved": {
+      "action": "Keep what is saved"
+    },
+    "no_note": {
+      "label": "No note"
+    },
+    "restore": {
+      "error": "This expense was changed in the meantime, so it was not brought back."
+    },
+    "restore_unclear": {
+      "title": "We could not find out whether {{amount}} is back"
+    },
+    "restored": {
+      "text": "{{amount}} is back"
+    },
+    "save_maybe": {
+      "text": "The list shows what is saved.",
+      "title": "Your change may have been saved"
+    },
+    "save_my_change": {
+      "action": "Save my change"
+    },
+    "save_not_done": {
+      "title": "Your change was not saved"
+    },
+    "save_unclear": {
+      "error": "We could not find out whether your change was saved. Try again: nothing is saved twice."
+    },
+    "save_unclear_wait": {
+      "error": "We could not find out whether your change was saved. Wait a minute, then try again."
+    },
+    "saved_now": {
+      "title": "Saved now"
+    },
+    "your_change": {
+      "title": "Your change"
+    }
+  },
   "expense_form": {
     "add": {
       "action": "Add expense",
@@ -84,6 +172,10 @@
     },
     "add_another": {
       "action": "Save and add another"
+    },
+    "add_refund": {
+      "action": "Add refund",
+      "title": "Add refund"
     },
     "all_categories": {
       "title": "Choose a category"
@@ -98,8 +190,8 @@
       "action": "Change"
     },
     "changed_since": {
-      "title": "Your expense was saved",
-      "text": "Someone has changed or deleted it since."
+      "text": "Someone has changed or deleted it since.",
+      "title": "Your expense was saved"
     },
     "close": {
       "action": "Close"
@@ -120,8 +212,8 @@
       "text": "In {{home}}"
     },
     "may_be_saved": {
-      "title": "This expense may have been saved",
-      "text": "Check the list before you add it again."
+      "text": "Check the list before you add it again.",
+      "title": "This expense may have been saved"
     },
     "more": {
       "action": "More"
@@ -169,8 +261,17 @@
       "action": "Undo",
       "error": "This expense was changed in the meantime, so it was not removed."
     },
+    "undo_again": {
+      "text": "Check the list, or try again."
+    },
+    "undo_unclear": {
+      "title": "We could not find out whether {{amount}} was removed"
+    },
     "undone": {
       "text": "{{amount}} removed"
+    },
+    "unlisted": {
+      "label": "Not listed"
     }
   },
   "expenses": {
@@ -204,6 +305,7 @@
     "form_invalid": "Something in this form is not right. Please check it.",
     "invalid": "This is not valid.",
     "invalid_amount": "This is not an amount. Write thousands without a separator, such as 1250.",
+    "minus_hint": "For money back, turn on Refund.",
     "password_too_short": "Use at least {{minLength}} characters.",
     "passwords_differ": "The two passwords are not the same.",
     "required": "This is needed.",

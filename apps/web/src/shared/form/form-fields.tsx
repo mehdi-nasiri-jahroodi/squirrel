@@ -16,7 +16,7 @@ import {
 } from "@squirrel/ui";
 import { useSelector } from "@tanstack/react-form";
 import { useState } from "react";
-import { changeAmountText } from "./change-amount-text";
+import { type AmountRefusal, changeAmountText } from "./change-amount-text";
 import { useFieldContext } from "./form-context";
 import { readFormError } from "./form-error";
 
@@ -69,20 +69,26 @@ export function FormTextField({ answerError, ...props }: FormTextFieldProps) {
 type FormAmountInputProps = Omit<
   AmountInputProps,
   FromForm | "currencySymbol" | "placeholder" | "hint"
-> & { currency: Currency };
+> & {
+  currency: Currency;
+  // Whether the switch for money back is on. Without it, a pasted minus is refused.
+  isRefund: boolean;
+};
 
-export function FormAmountInput({ currency, ...props }: FormAmountInputProps) {
+export function FormAmountInput({ currency, isRefund, ...props }: FormAmountInputProps) {
   const { t, i18n } = useTranslation();
   const { state, handleChange, handleBlur } = useValueField<string>("string");
-  // Someone who means 1,250 must learn why the last digit does not appear.
-  const [hasHint, setHasHint] = useState(false);
+  // Someone who means 1,250 or -25 must learn why it does not appear.
+  const [refusal, setRefusal] = useState<AmountRefusal>();
+  // Turning the switch on answers the hint about it.
+  const shownRefusal = refusal === "minus" && isRefund ? undefined : refusal;
 
-  function change(typed: string) {
-    const { text, isRefused } = changeAmountText(state.value, typed, currency);
-    if (isRefused) setHasHint(true);
-    else if (text !== state.value) {
-      setHasHint(false);
-      handleChange(text);
+  function changeText(typed: string) {
+    const change = changeAmountText(state.value, typed, currency, isRefund);
+    if (change.refusal) setRefusal(change.refusal);
+    else if (change.text !== state.value) {
+      setRefusal(undefined);
+      handleChange(change.text);
     }
   }
 
@@ -92,8 +98,8 @@ export function FormAmountInput({ currency, ...props }: FormAmountInputProps) {
       currencySymbol={currencySymbol(currency, i18n.language)}
       placeholder={emptyAmount(currency, i18n.language)}
       value={state.value}
-      onChange={change}
-      hint={hasHint ? t("form.thousands_hint") : undefined}
+      onChange={changeText}
+      hint={shownRefusal && t(`form.${shownRefusal}_hint`)}
       onBlur={handleBlur}
       error={useFieldError()}
     />

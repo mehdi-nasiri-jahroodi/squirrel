@@ -213,7 +213,7 @@ Taken from a review of all screens in `docs/design/`. "Seen in" names one or two
 | `ListGroup` | Grouped rows, grouped fields | Expenses, recurring, settings |
 | `ListRow` | Icon, title, help text, value, action, arrow or check | Same |
 | `Table` | Sort, sticky first column, total row, input row | Expenses, report |
-| `SummaryList` | Label and value, with a total | Calculation, "Does it fit?" |
+| `SummaryList` | Label and value, with a total | Calculation, "Does it fit?", two versions of an expense |
 | `Stat` | Label and large value | Income, fixed, everyday |
 | `Amount` | Sizes, minus sign, digits of equal width | Everywhere |
 | `SectionHeader` | Title, value or action | Budgets, Latest |

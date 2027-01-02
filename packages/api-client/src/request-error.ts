@@ -1,4 +1,4 @@
-import { apiErrorSchema, type ErrorCode } from "@squirrel/schemas";
+import { apiErrorSchema, type ErrorCode, type Expense } from "@squirrel/schemas";
 
 // Without a connection the API cannot answer, so this code exists only here.
 type RequestErrorCode = ErrorCode | "no_connection";
@@ -21,6 +21,19 @@ export class RequestError extends Error {
 // Saving failed, and nobody knows whether it was saved anyway.
 export class UnclearSaveError extends RequestError {
   override name = "UnclearSaveError";
+}
+
+// Someone else was faster, and nothing was saved.
+export class EditConflictError extends RequestError {
+  override name = "EditConflictError";
+
+  constructor(
+    // What is saved now.
+    readonly current: Expense,
+    requestId?: string,
+  ) {
+    super("edit_conflict", requestId);
+  }
 }
 
 // Every query and mutation fails with this error, so a screen can read its code.

@@ -139,8 +139,8 @@ Phases 0 to 11 are the MVP. Phases 12 to 18 come later, in an order that can cha
 - Add “Refund” to an existing expense. It opens the form for a new entry with the same amount and category and today’s date; for a part refund the person lowers the amount. The original stays unchanged, so earlier months keep their totals.
 - A refund is the same kind of cost as the original: money back from a car loan lowers the fixed costs and leaves the Car budget as it is. The app takes the kind from the original, so nobody has to choose it.
 - The amount field shows 0.00 as a placeholder and takes only digits and a decimal separator. A digit beyond the decimals of the currency does not appear (owner, 2027-01-02).
-- At that moment, a quiet hint says that thousands are written without a separator, because someone who means 1,250 would otherwise save 1.25. Pasted text never becomes another amount without a word.
-- While a new expense is being saved, and after a lost answer, the form is locked until the app knows whether the expense is saved. “Try again” sends exactly the same (owner, 2027-01-02).
+- At that moment, a quiet hint says that thousands are written without a separator, because someone who means 1,250 would otherwise save 1.25. Pasted text never becomes another amount without a word. A pasted minus is refused with its own hint, and never turns on the refund switch by itself (owner, 2027-01-02).
+- While a new expense is being saved, and after a lost answer, the form is locked until the app knows whether the expense is saved. “Try again” sends exactly the same (owner, 2027-01-02). The same holds for changing and deleting one.
 - Check dates with the shared schema, which accepts only the years 2000 to 2099. It catches typos such as 0207-01-10.
 - Build the month list with edit, delete, undo, filters by category and member, and a search that looks only through the month or day shown (owner, 2027-01-02). On the web it is a table whose first row adds an expense.
 - Build the calendar that opens from the month name in Expenses, to jump to a month or see the expenses of one day.
@@ -429,9 +429,9 @@ Everything people can edit has a `version` number. It stops one person from over
 2. Saving sends that number. The server saves only if the row still has version 3, and makes it 4. Check and save are one database command, so nobody can slip in between.
 3. If the version has changed, nothing is saved and the server answers `edit_conflict` with the current entry.
 
-- **What the person sees:** “This expense was changed while you were editing.” The current values are shown, and what they typed is kept. They choose “Keep the current one” or “Save mine”. “Save mine” sends the new version number, so a third change is noticed too.
+- **What the person sees:** “This expense was changed while you were editing.” The current values are shown, and what they typed is kept. They choose “Keep what is saved” or “Save my change” (owner, 2027-01-02). “Save my change” sends the new version number, so a third change is noticed too.
 - **Time does not matter.** It works the same after five seconds or five hours.
-- **Deleting follows the same rule.** If the entry was already deleted, the app says so.
+- **Deleting follows the same rule.** If someone changed the entry before, it is not deleted. The app shows what is saved now and asks whether to delete it anyway: “Keep expense” or “Delete expense” (owner, 2027-01-02). If the entry was already deleted, the app says so.
 - **Automatic posting does not raise a rule’s version** when it moves `next_post_on` forward, so it never causes a conflict for someone editing the rent.
 - **New entries need no version,** including those added offline.
 

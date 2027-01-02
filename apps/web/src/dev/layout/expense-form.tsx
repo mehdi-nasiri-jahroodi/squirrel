@@ -1,5 +1,6 @@
 import { Chip, ListGroup, OptionGrid, ResponsiveOverlay, useToast } from "@squirrel/ui";
 import { formatMoney } from "@squirrel/i18n";
+import { useSelector } from "@tanstack/react-form";
 import { useId, useState } from "react";
 import { z } from "zod";
 import { amountText } from "../../shared/form/amount-text";
@@ -91,6 +92,7 @@ function OpenExpenseForm({ isOpen, onClose }: ExpenseFormProps) {
       onClose();
     },
   });
+  const isRefund = useSelector(form.store, ({ values }) => values.isRefund);
 
   return (
     <form.AppForm>
@@ -102,7 +104,9 @@ function OpenExpenseForm({ isOpen, onClose }: ExpenseFormProps) {
       >
         <form.Form id={formId}>
           <form.AppField name="amount">
-            {(field) => <field.AmountInput label="Amount" currency="EUR" autoFocus />}
+            {(field) => (
+              <field.AmountInput label="Amount" currency="EUR" isRefund={isRefund} autoFocus />
+            )}
           </form.AppField>
           <form.AppField name="category">
             {(field) => (

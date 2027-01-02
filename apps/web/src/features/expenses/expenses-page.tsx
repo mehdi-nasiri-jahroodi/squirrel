@@ -68,7 +68,7 @@ function MonthArrows({ month, home }: MonthArrowsProps) {
 function OneMonth({ home }: { home: Household }) {
   const { t, i18n } = useTranslation();
   const { today, thisMonth, month } = useOpenMonth(home);
-  const openExpenseForm = useOpenExpenseForm();
+  const { addExpense, changeExpense } = useOpenExpenseForm();
   const expenses = useExpenses(home.id, budgetMonthPeriod(month, home.monthStartDay));
 
   // The year matters only when it is another one.
@@ -112,13 +112,15 @@ function OneMonth({ home }: { home: Household }) {
           icon="receipt_long"
           title={t("expenses.empty.title", { month: monthInText })}
           action={
-            <Button icon="add" onClick={openExpenseForm}>
+            <Button icon="add" onClick={addExpense}>
               {t("expense_form.add.action")}
             </Button>
           }
         />
       )}
-      {expenses.data && <ExpenseList expenses={expenses.data} home={home} today={today} />}
+      {expenses.data && (
+        <ExpenseList expenses={expenses.data} home={home} today={today} onOpen={changeExpense} />
+      )}
     </>
   );
 }

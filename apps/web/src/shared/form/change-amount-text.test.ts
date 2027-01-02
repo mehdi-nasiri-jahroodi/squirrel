@@ -14,12 +14,15 @@ test.each([
   { before: "", typed: "50 kr.", text: "50" },
   { before: "", typed: "12,50 EUR", text: "12,50" },
   { before: "", typed: "US$ 1 250.50", text: "1250.50" },
-  { before: "", typed: "-12.50 €", text: "12.50" },
+  // The dash stands for the cents.
+  { before: "", typed: "25,- €", text: "25" },
+  { before: "", typed: "CHF 25.–", text: "25" },
+  { before: "25,", typed: "25,-", text: "25," },
   { before: "", typed: "$.50", text: ".50" },
   // Two separators are no amount, so they stay visible and are refused on saving.
   { before: "", typed: "1,250.50", text: "1,250.50" },
 ])("'$typed' becomes '$text'", ({ before, typed, text }) => {
-  expect(changeAmountText(before, typed, "EUR")).toEqual({ text, isRefused: false });
+  expect(changeAmountText(before, typed, "EUR", false)).toEqual({ text });
 });
 
 test.each([
@@ -41,21 +44,56 @@ test.each([
   { before: "", typed: "5 Tsd." },
   { before: "", typed: "Table 4" },
 ])("'$typed' is refused and '$before' stays", ({ before, typed }) => {
-  expect(changeAmountText(before, typed, "EUR")).toEqual({ text: before, isRefused: true });
+  expect(changeAmountText(before, typed, "EUR", false)).toEqual({
+    text: before,
+    refusal: "thousands",
+  });
+});
+
+test.each([
+  { before: "", typed: "-25" },
+  { before: "", typed: "-€25" },
+  { before: "", typed: "€-25" },
+  { before: "", typed: "-12.50 €" },
+  { before: "", typed: "- 25" },
+  { before: "", typed: "25-" },
+  { before: "", typed: "25,00- EUR" },
+  { before: "", typed: "−25" },
+  { before: "", typed: "–25" },
+  { before: "", typed: "－25" },
+  { before: "", typed: "-1 250.00" },
+  { before: "", typed: "(25.00)" },
+  { before: "7", typed: "-25" },
+  // Pasted over the same amount.
+  { before: "25", typed: "-25" },
+  { before: "25", typed: "25−" },
+])("the minus in '$typed' is refused, and only for a refund it means 25", ({ before, typed }) => {
+  expect(changeAmountText(before, typed, "EUR", false)).toEqual({ text: before, refusal: "minus" });
+
+  const { text, refusal } = changeAmountText(before, typed, "EUR", true);
+  expect(refusal).toBeUndefined();
+  expect(text).toBe(typed.replace(/[^\d.,]/g, ""));
 });
 
 test.each([
   { before: "12", typed: "12a" },
   { before: "12", typed: "1-2" },
+  { before: "", typed: "-" },
 ])("a typed sign that is no digit changes '$before' to nothing else", ({ before, typed }) => {
-  expect(changeAmountText(before, typed, "EUR")).toEqual({ text: before, isRefused: false });
+  expect(changeAmountText(before, typed, "EUR", false)).toEqual({ text: before });
 });
 
 test("removing always works, also when a second separator leaves", () => {
-  expect(changeAmountText("1,2.50", "1,250", "EUR")).toEqual({ text: "1,250", isRefused: false });
+  expect(changeAmountText("1,2.50", "1,250", "EUR", false)).toEqual({ text: "1,250" });
 });
 
 test("a currency without decimals refuses the first one", () => {
-  expect(changeAmountText("12.", "12.5", "JPY")).toEqual({ text: "12.", isRefused: true });
-  expect(changeAmountText("", "1,250", "JPY")).toEqual({ text: "", isRefused: true });
+  expect(changeAmountText("12.", "12.5", "JPY", false)).toEqual({
+    text: "12.",
+    refusal: "thousands",
+  });
+  expect(changeAmountText("", "1,250", "JPY", false)).toEqual({
+    text: "",
+    refusal: "thousands",
+  });
 });

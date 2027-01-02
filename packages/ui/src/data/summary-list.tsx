@@ -19,7 +19,7 @@ export function SummaryList({ rows }: SummaryListProps) {
           className={`flex justify-between gap-4 border-current/15 py-2.5 not-first:border-t ${isTotal ? "font-bold" : ""}`}
         >
           <dt className="min-w-0 wrap-break-word">{label}</dt>
-          <dd className="text-end tabular-nums">{value}</dd>
+          <dd className="min-w-0 text-end wrap-anywhere tabular-nums">{value}</dd>
         </div>
       ))}
     </dl>

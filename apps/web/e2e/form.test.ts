@@ -73,6 +73,22 @@ test("a pasted 1,250 never becomes another amount", async () => {
   expect(await form.getByText(HINT).count()).toBe(0);
 }, 30_000);
 
+test("a pasted minus is refused with a hint, until Refund is on", async () => {
+  const { page, form, amount } = await openForm();
+  const hint = form.getByText("For money back, turn on Refund.");
+  await page.keyboard.insertText("-€25");
+  await hint.waitFor();
+  expect(await amount.inputValue()).toBe("");
+  const refund = form.getByRole("switch", { name: "Refund" });
+  expect(await refund.isChecked()).toBe(false);
+
+  await refund.click();
+  await hint.waitFor({ state: "detached" });
+  await amount.focus();
+  await page.keyboard.insertText("-€25");
+  expect(await amount.inputValue()).toBe("25");
+}, 30_000);
+
 test("nothing is red before the first try to save", async () => {
   const { form, amount, note } = await openForm();
   await amount.fill("1.2.3");

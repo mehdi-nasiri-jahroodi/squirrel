@@ -11,7 +11,8 @@ Last updated: 2027-01-02.
 - **Done:** step 3, both bars, "More", the profile menu, switching homes, and the month as a list with arrows and totals. Its browser tests prove the right month in the time zone of the home and with a start day of 25. That item stays open until filters and search exist, because its total must fit them too. Until step 7, the arrows are also shown on a phone, and from 1024 px the list stands in for the table of step 8.
 - **Done:** step 4, `DayCalendar`, `MonthGrid` and `DateField`, in the kitchen sink only. Browser tests prove the keyboard, right to left, a budget month from 25 January to 24 February in one grid, devices in other time zones, and that the calendar is downloaded only when it is opened.
 - **Done:** step 5, the form for a new expense, the four categories, the refund switch and "Undo". Its browser tests prove three taps plus the amount, a lost answer, two homes and only the keyboard. Open: "Save" above the keyboard of a real phone. The owner saw the first version on 2027-01-02 and changed four things: the look of a chosen category, typing too many decimals, the locked form after a lost answer, and long names. They are built; the owner has not seen them yet. What has no drawing is listed in `docs/design/README.md`.
-- **Remains:** steps 6 to 9. The owner saw the first version of "More", the profile menu and the list on the web on 2027-01-02 and accepted them.
+- **Done:** step 6, changing, refunding and deleting, with "Undo" and the message about another change, and the hint for a pasted minus. Its browser tests prove two people with the same expense against the real API, a lost answer to changing, deleting and "Undo", and an old category or person that stays. The owner saw pictures of these screens on 2027-01-02 and changed the two about a change by someone else. They were never drawn and are listed in `docs/design/README.md`. "A refund lowers the total of its category" stays open: the total of the month and the day is proven, but no screen shows one for a category until the filters of step 7.
+- **Remains:** steps 7 to 9. The owner saw the first version of "More", the profile menu and the list on the web on 2027-01-02 and accepted them.
 
 **Goal:** adding an expense takes three taps plus the amount. Everyone in the home sees the same list for the month, and can correct, delete and filter it.
 
@@ -37,6 +38,8 @@ Made by the owner on 2027-01-02:
 | Where does a category from "More" stand? | In its own button beside the four. "More" stays, and is never shown as chosen | It was not clear that "More" still opens the others |
 | More decimals than the currency has? | The digit does not appear, and a quiet hint explains thousands | No red error while typing. Without the hint, someone who means 1,250 could save 1.25 |
 | What if the answer to a new expense is lost? | The form is locked until the app knows whether it is saved. "Try again" sends exactly the same | Nobody edits something that may be saved already. This replaces the question which of two versions to keep |
+| Someone else changed it while I was editing | Cards "Saved now" and "Your change", buttons "Keep what is saved" and "Save my change" | Clearer than "Current" and "Mine" |
+| Someone else changed it before I deleted it | One card, "Saved now", with "Keep expense" and "Delete expense" | Two cards looked like a choice between versions, which deleting does not offer |
 
 Made in this plan, and approved with it:
 
@@ -156,7 +159,7 @@ The app creates the ID. The server inserts only if the ID is free, in one statem
 | Another version | `edit_conflict`, 409, with the current expense in `details` |
 
 - **Undo after adding** deletes with the version from the answer. **Undo after deleting** restores. If someone changed the expense in between, undo does nothing and says so.
-- **Deleting and restoring are not repeated automatically** after a failure. The list loads again and shows what is true.
+- **Deleting and restoring are not repeated automatically** after a failure. The list loads again, and the person can try again; see "Edit, refund and delete".
 - `details` is new in the shared error shape, as planned in "Errors, logs, limits and monitoring". It never reaches the log.
 
 ### The four categories
@@ -208,7 +211,8 @@ The app creates the ID. The server inserts only if the ID is free, in one statem
 - **"Save" must stay above the phone's keyboard.** Safari before 27.3 lets the keyboard cover the bottom of the page, and newer versions still have [an open mistake](https://bugs.webkit.org/show_bug.cgi?id=332686) with the setting for it. So the full screen panel follows `visualViewport`, the part that can be seen.
 - **With more than one home,** the form names the home under its title.
 - **Typing an amount:** letters, spaces and a minus are not accepted. A digit beyond the decimals of the currency does not appear, and a quiet hint says "Write thousands without a separator, such as 1250." until the amount changes. Screen readers say it at once. A second separator stays visible and is refused on saving.
-- **Pasting an amount:** only one amount is accepted, with a minus or a currency around it, such as "Fr. 50" or "12,50 EUR"; both are left out. 1 250 becomes 1250. Anything else, such as 1,250 or 5-10, is refused as a whole with the same hint, and what stood there before stays.
+- **Pasting an amount:** only one amount is accepted, with a currency around it, such as "Fr. 50" or "12,50 EUR"; the currency is left out. 1 250 becomes 1250, and "25,-" becomes 25, because this dash stands for the cents. Anything else, such as 1,250 or 5-10, is refused as a whole with the same hint, and what stood there before stays.
+- **Pasting a minus,** such as -25, −25, 25- or (25), is refused as a whole with its own hint: "For money back, turn on Refund." The app does not turn the switch on by itself, because a bank statement shows normal costs with a minus too. With the switch on, -25 is accepted as 25, because it then means the same. The hint also comes for a minus typed beside an amount, which looks the same to the app as -25 pasted over 25. The owner decided the refusal on 2027-01-02.
 - **Saving checks the decimals again,** because removing a separator from 1,2.50 leaves 1,250. This is the same for every amount field of the app.
 - **Refund** is a switch and saves the amount as negative.
 - **After saving,** the form closes, Expenses opens, and a message offers "Undo". If the expense belongs to another month than the one shown, the message names its day.
@@ -217,11 +221,25 @@ The app creates the ID. The server inserts only if the ID is free, in one statem
 
 ### Edit, refund and delete
 
-- **Tapping a row opens the same form** with its values. "Refund" and "Delete" stand below the fields.
+- **Tapping a row opens the same form** with its values and all details. "Add refund" and "Delete" stand between the fields and "Save", always in view.
+- **Saving without a change** closes the form and sends nothing, so nobody else gets a conflict from it.
+- **An archived category or person** stays as it is and shows "Not listed", because the home does not load its name. Phase 11 brings the names.
 - **Deleting asks nothing,** because the message offers "Undo" for 8 seconds. After that, the app has no way back.
-- **"Refund"** opens the form for a new entry: the same amount, category, paid by, for whom and note, with today's date and the switch on. The original stays unchanged. A refund has no "Refund".
-- **When someone else was faster,** the form stays open and shows "This expense was changed while you were editing" with the current values. "Keep the current one" closes it; "Save mine" sends the new version, so a third change is noticed too.
+- **"Add refund"** opens the form for a new entry: the same amount, category, paid by, for whom and note as last seen, with today's date and the switch on. The original stays unchanged. A refund has no "Add refund". While something typed is not saved yet, the button is disabled, because the other form would discard it.
+- **When someone else was faster,** the form stays open and shows "This expense was changed while you were editing" with both versions side by side, "Saved now" and "Your change", and only what differs. "Keep what is saved" closes it; "Save my change" sends the new version, so a third change is noticed too.
 - **If it was deleted in the meantime,** the form says so and can only be closed.
+- **Deleting what someone else has changed** asks again: "Someone changed this expense before you deleted it, so it is still here. Delete it anyway?" One card, "Saved now", shows the whole expense, with a small "was €34.20" under a changed value. There is no second card, because there is no version to choose. "Keep expense" closes the form and changes nothing; "Delete expense" deletes it. Whoever wants the earlier values back keeps the expense and edits it. If deleting is refused, the form shows the current values, so "Save" cannot bring back the old ones. If only the version is another one, it is deleted without a question.
+
+**After a lost answer,** nothing may be edited until it is clear what happened, as for a new expense:
+
+| What was sent | What the person sees | What settles it |
+| --- | --- | --- |
+| A change | The locked form, "Try again" and "Close". The app repeats it once by itself | The saved expense, or any answer about this expense |
+| Deleting | The same. Never repeated by itself | `expense_deleted` after an unclear try means that it worked. "Undo" then uses the next version, so it does nothing if someone changed the expense before it was deleted |
+| "Undo" | A message that nobody knows yet, with "Try again" | After adding: `expense_deleted` means that it worked. After deleting: `edit_conflict` means that it is back, because only an expense that is not deleted gets this answer |
+
+- **After an unclear delete, `expense_deleted` does not say who deleted it.** "Undo" is offered all the same: in nearly every case it was this person, and both wanted to delete the same version.
+- **Without an unclear try before it,** `expense_deleted` means that someone else did it, and there is no "Undo".
 
 ### The first row of the table
 
@@ -328,8 +346,8 @@ On 2027-01-02, in a copy outside the repository, with the local database:
 
 **Changing**
 
-- [ ] Of two people who save the same expense, the second is told, sees the current values, and keeps what they typed.
-- [ ] Deleting and adding can be undone.
+- [x] Of two people who save the same expense, the second is told, sees the current values, and keeps what they typed.
+- [x] Deleting and adding can be undone.
 - [x] No category, person or expense of another home can be used or reached. A test proves it for every ID.
 
 **Finding**

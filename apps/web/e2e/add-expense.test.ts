@@ -196,6 +196,23 @@ test("what was typed for one home does not move to another", async () => {
   expect(await amount(page).inputValue()).toBe("");
 }, 30_000);
 
+// The back button closes an open form by itself. So here only the address changes, and the form
+// closes because every home has its own.
+test("a form that is open when the home changes does not stay open for the other home", async () => {
+  const page = getPage();
+  await signInAs(page, "Alex", [{ name: OAK }, { name: "Beach house" }]);
+  await page.goto(PATH);
+  await openForm(page);
+  await amount(page).fill("5");
+  await page.waitForFunction(() => window.history.state?.overlayDepth === 1);
+  await page.evaluate(
+    (path) => window.history.pushState({}, "", path),
+    `/homes/${homeId("Beach house")}/expenses`,
+  );
+  await homePage(page, "Beach house").waitFor();
+  expect(await form(page).count()).toBe(0);
+}, 30_000);
+
 test("an empty month offers to add an expense", async () => {
   const page = getPage();
   await signInAs(page, "Alex", [{ name: OAK, expenses: [] }]);
