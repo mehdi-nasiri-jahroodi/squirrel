@@ -114,7 +114,16 @@ Different from the pictures, in the first built version of Expenses:
 - The words beside the total of a day are "Total spent on Friday 15 January".
 - "Go to today" is there on the web too. On a phone, the sheet has a title.
 
-Not drawn: a day on a phone. It has the title "15 January", and no heading above the rows, because the title and the total name the day already.
+- The filter is called "For whom", as in the form, and not "For".
+
+Also not drawn:
+
+- **A chosen filter:** "Category: Groceries" with a light fill, a border and a check mark. On the web it opens its menu again, and "Clear filters" follows after the last one. On a phone it stands beside "Filter", and a tap removes it.
+- **The filter panel on a phone:** three fields. The first choice is "All expenses", and for "Paid by" it is "Anyone". Below them is the button "Show 2 expenses".
+- **Search on a phone:** the button opens a field below the filters and becomes "Close search".
+- **With a filter or search:** "2 of 19 expenses" below "Total spent in January".
+- **Nothing found:** "No expenses found" with one button that clears what is active.
+- **A day on a phone.** It has the title "15 January", and no heading above the rows, because the title and the total name the day already.
 
 **On the month page, the picker takes the place of the indigo panel.** Nothing opens on top of the page.
 

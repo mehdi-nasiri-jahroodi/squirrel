@@ -208,6 +208,12 @@
     "for_whom": {
       "label": "For whom"
     },
+    "hidden": {
+      "text": "Hidden by your filters or search"
+    },
+    "hidden_other_day": {
+      "text": "On {{day}}, hidden by your filters or search"
+    },
     "home": {
       "text": "In {{home}}"
     },
@@ -275,8 +281,36 @@
     }
   },
   "expenses": {
+    "any_category": {
+      "label": "All expenses"
+    },
+    "any_for_whom": {
+      "label": "All expenses"
+    },
+    "anyone_paid": {
+      "label": "Anyone"
+    },
     "calendar": {
       "title": "Choose a month or a day"
+    },
+    "chosen_filter": {
+      "label": "{{filter}}: {{value}}"
+    },
+    "clear_both": {
+      "action": "Clear filters and search"
+    },
+    "clear_filters": {
+      "action": "Clear filters"
+    },
+    "clear_search": {
+      "action": "Clear search"
+    },
+    "close_search": {
+      "action": "Close search"
+    },
+    "count": {
+      "text_one": "{{shown}} of {{count}} expense",
+      "text_other": "{{shown}} of {{count}} expenses"
     },
     "day_total": {
       "label": "Total spent on {{day}}"
@@ -286,6 +320,13 @@
     },
     "empty_day": {
       "title": "No expenses on {{day}}"
+    },
+    "filter": {
+      "action": "Filter",
+      "title": "Filter"
+    },
+    "filters": {
+      "label": "Filters"
     },
     "has_expenses": {
       "label": "has expenses"
@@ -298,6 +339,9 @@
     },
     "next_month": {
       "action": "Next month"
+    },
+    "no_match": {
+      "title": "No expenses found"
     },
     "one_day": {
       "title": "Or one day in {{month}}"
@@ -312,8 +356,22 @@
     "previous_month": {
       "action": "Previous month"
     },
+    "remove_filter": {
+      "action": "{{filter}}: {{value}}, remove"
+    },
     "row": {
       "text": "{{payer}}, {{note}}"
+    },
+    "search": {
+      "action": "Search",
+      "label": "Search expenses"
+    },
+    "show_expenses": {
+      "action": "Show expenses"
+    },
+    "show_found": {
+      "action_one": "Show {{count}} expense",
+      "action_other": "Show {{count}} expenses"
     },
     "show_month": {
       "action": "Show all of {{month}}"

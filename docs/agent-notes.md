@@ -1,6 +1,6 @@
 # Notes for the next session
 
-**Last step (2027-01-02):** Phase 5, first part of step 7: choosing a month or a day in the calendar. Next: its second part, filters and search. Still open from Phase 4: step 6 with the owner, a real invite between two phones and the computing times. Still open from Phase 3: measure a Google sign-in. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
+**Last step (2027-01-02):** Phase 5, step 7: choosing a month or a day, filters and search. Next: step 8, the table on the web. Still open from Phase 4: step 6 with the owner, a real invite between two phones and the computing times. Still open from Phase 3: measure a Google sign-in. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
 
 Things an agent needs to know that fit in no other document. The rule is in `AGENTS.md`, section "Keep the docs up to date". Correct or delete a note that is no longer true.
 
@@ -35,4 +35,5 @@ Things an agent needs to know that fit in no other document. The rule is in `AGE
 - **A calendar that did not appear (2027-01-02):** the test "the details can be changed on a phone" failed once, waiting for a day in the calendar. About 900 more runs, also under load, did not repeat it, and the cause is unknown. If it happens again, save a picture and the failed requests first.
 - **What the router hands on (2027-01-02):** `useSearch({ strict: false })` also returns values that `validateSearch` has refused, such as `?day=never`. Check a value again where it is used, as `readOpenMonth` in `open-month.ts` does.
 - **Choosing something while a sheet is open (2027-01-02):** the calendar of Expenses changes the address and stays open. `useBackToClose` then gives the sheet a new entry on top, so back still closes it and keeps the choice. After going back in a test, wait until `history.state.overlayDepth` is gone before the next step.
+- **Filters of Expenses (2027-01-02):** they live in `ExpenseFiltersProvider`, around the page and the form in `router.tsx`, because a message after saving must know whether they hide the expense. `found-expenses.tsx` chooses between the rows and the reasons for none; the filters and the total know nothing about how the rows are shown.
 - **Browser tests of Expenses (2027-01-02):** the title is there before the rows are. After everything that loads another month, call `waitForExpenses`; otherwise the test fails only on a slower machine. To find such spots, delay the answer for `/expenses` by 400 ms.

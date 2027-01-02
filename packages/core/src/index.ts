@@ -8,6 +8,7 @@ export {
   type Period,
 } from "./dates/budget-month";
 export { calendarDateIn } from "./dates/calendar-date";
+export { type ExpenseFilters, filterExpenses } from "./expenses/filter-expenses";
 export { groupByDay } from "./expenses/group-by-day";
 export { rankCategories } from "./expenses/rank-categories";
 export {

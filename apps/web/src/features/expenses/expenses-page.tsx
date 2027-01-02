@@ -1,15 +1,19 @@
 import { type Household, type Me, useExpenses, useHousehold } from "@squirrel/api-client";
-import { budgetMonthPeriod, sumAmounts } from "@squirrel/core";
+import { budgetMonthPeriod } from "@squirrel/core";
 import { formatCalendarDate, formatMonth, useTranslation } from "@squirrel/i18n";
-import { Amount, Button, Chip, EmptyState } from "@squirrel/ui";
+import { Chip } from "@squirrel/ui";
 import { LoadState } from "../../shared/load-state";
 import { useOpenHome } from "../../shared/open-home";
 import { Page } from "../../shared/page";
-import { useOpenExpenseForm } from "./expense-form-opener";
-import { ExpenseList } from "./expense-list";
+import { ExpenseFilters } from "./expense-filters";
+import { useExpenseFilters, useFilterExpenses } from "./expense-filters-provider";
 import { ExpensesHeader, PeriodHeader } from "./expenses-header";
+import { ExpensesTotal } from "./expenses-total";
+import { focusPage } from "./focus-page";
+import { FoundExpenses } from "./found-expenses";
 import type { OpenMonth } from "./open-month";
 import { useOpenMonth } from "./use-open-month";
+import { usePhoneSearch } from "./use-phone-search";
 import { useShowPeriod } from "./use-show-period";
 
 // The words for the month or day shown.
@@ -40,59 +44,60 @@ function ExpensesOfMonth({ home }: { home: Household }) {
   const { today, month, day } = open;
   const texts = usePeriodTexts(open);
   const show = useShowPeriod(home.id);
-  const { addExpense, changeExpense } = useOpenExpenseForm();
-  const expenses = useExpenses(home.id, budgetMonthPeriod(month, home.monthStartDay));
-  const shown = day ? expenses.data?.filter(({ date }) => date === day) : expenses.data;
-  const currency = home.displayCurrency;
+  const { filters } = useExpenseFilters();
+  const filter = useFilterExpenses(home);
+  const { button: searchButton, ...search } = usePhoneSearch();
+  const load = useExpenses(home.id, budgetMonthPeriod(month, home.monthStartDay));
+  const expenses = day ? load.data?.filter(({ date }) => date === day) : load.data;
+  const found = expenses && filter(expenses, filters);
 
   return (
     <>
-      <div className="grid gap-4 md:flex md:items-center md:justify-between">
-        <PeriodHeader open={open} home={home} expenses={expenses.data} />
-        {/* Always there, so screen readers say the new month after an arrow. */}
-        <div aria-live="polite">
-          {shown && (
-            <p className="flex items-center justify-between gap-4 md:grid md:justify-items-end md:gap-0">
-              <span className="text-sm text-text-muted">{texts.total}</span>
-              <Amount size="large" money={{ amountMinor: sumAmounts(currency, shown), currency }} />
-            </p>
+      {/* On the web, the total stands beside the title, and on a phone above the rows. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-y-6">
+        <PeriodHeader open={open} home={home} expenses={load.data} actions={searchButton} />
+        <div className="md:col-span-2 md:row-start-2">
+          <ExpenseFilters home={home} foundCount={found?.length} {...search}>
+            {day && (
+              <Chip
+                trailingIcon="close"
+                onClick={(event) => {
+                  focusPage(event.currentTarget);
+                  show({ month });
+                }}
+              >
+                {texts.showMonth}
+              </Chip>
+            )}
+          </ExpenseFilters>
+        </div>
+        {/* Always there, so screen readers say what changed after an arrow or a filter. */}
+        <div
+          aria-live="polite"
+          // With room for the line about filters, so choosing one does not move the filters.
+          className="md:col-start-2 md:row-start-1 md:grid md:min-h-18 md:content-center"
+        >
+          {expenses && found && (
+            <ExpensesTotal
+              label={texts.total}
+              expenses={expenses}
+              found={found}
+              currency={home.displayCurrency}
+            />
           )}
         </div>
       </div>
-      {day && (
-        <div className="flex">
-          <Chip
-            trailingIcon="close"
-            onClick={(event) => {
-              // This button goes, and would take the focus with it.
-              event.currentTarget.closest("main")?.focus({ preventScroll: true });
-              show({ month });
-            }}
-          >
-            {texts.showMonth}
-          </Chip>
-        </div>
-      )}
-      {!shown && <LoadState errorText={t("expenses.page.error")} load={expenses} />}
-      {shown?.length === 0 && (
-        <EmptyState
-          icon="receipt_long"
-          title={texts.empty}
-          action={
-            <Button icon="add" onClick={addExpense}>
-              {t("expense_form.add.action")}
-            </Button>
-          }
-        />
-      )}
-      {shown && (
-        <ExpenseList
-          expenses={shown}
+      {expenses && found ? (
+        <FoundExpenses
           home={home}
           today={today}
           isOneDay={day !== undefined}
-          onOpen={changeExpense}
+          expenses={expenses}
+          found={found}
+          emptyTitle={texts.empty}
         />
+      ) : (
+        <LoadState errorText={t("expenses.page.error")} load={load} />
       )}
     </>
   );

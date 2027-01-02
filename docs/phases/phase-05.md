@@ -8,12 +8,12 @@ Last updated: 2027-01-02.
 
 - **Done:** step 1, adding and listing in the API, with the migration `0005_expenses.sql`. Its tests prove the rules of "Saving twice", adults as payers, archived rows, and every ID of another home when adding.
 - **Done:** step 2, changing, deleting and undo in the API. Its tests prove every row of "Changing, deleting and undo", also at the same moment, archived rows when editing, and every ID of another home.
-- **Done:** step 3, both bars, "More", the profile menu, switching homes, and the month as a list with arrows and totals. Its browser tests prove the right month in the time zone of the home and with a start day of 25. That item stays open until filters and search exist, because its total must fit them too. From 1024 px the list stands in for the table of step 8.
+- **Done:** step 3, both bars, "More", the profile menu, switching homes, and the month as a list with arrows and totals. Its browser tests prove the right month in the time zone of the home and with a start day of 25. From 1024 px the list stands in for the table of step 8.
 - **Done:** step 4, `DayCalendar`, `MonthGrid` and `DateField`, in the kitchen sink only. Browser tests prove the keyboard, right to left, a budget month from 25 January to 24 February in one grid, devices in other time zones, and that the calendar is downloaded only when it is opened.
 - **Done:** step 5, the form for a new expense, the four categories, the refund switch and "Undo". Its browser tests prove three taps plus the amount, a lost answer, two homes and only the keyboard. Open: "Save" above the keyboard of a real phone. The owner saw the first version on 2027-01-02 and changed four things: the look of a chosen category, typing too many decimals, the locked form after a lost answer, and long names. They are built; the owner has not seen them yet. What has no drawing is listed in `docs/design/README.md`.
-- **Done:** step 6, changing, refunding and deleting, with "Undo" and the message about another change, and the hint for a pasted minus. Its browser tests prove two people with the same expense against the real API, a lost answer to changing, deleting and "Undo", and an old category or person that stays. The owner saw pictures of these screens on 2027-01-02 and changed the two about a change by someone else. They were never drawn and are listed in `docs/design/README.md`. "A refund lowers the total of its category" stays open: the total of the month and the day is proven, but no screen shows one for a category until the filters of step 7.
-- **Done:** the first part of step 7, choosing a month or a day. It is split into two pull requests, so each can be reviewed in about ten minutes. Browser tests prove the days of a budget month that starts on day 25, the keyboard, the back button on a phone, and that the calendar is downloaded only when it is opened. The owner has not seen it yet; what has no drawing is listed in `docs/design/README.md`.
-- **Remains:** the second part of step 7, filters and search, and steps 8 and 9. The owner saw the first version of "More", the profile menu and the list on the web on 2027-01-02 and accepted them.
+- **Done:** step 6, changing, refunding and deleting, with "Undo" and the message about another change, and the hint for a pasted minus. Its browser tests prove two people with the same expense against the real API, a lost answer to changing, deleting and "Undo", and an old category or person that stays. The owner saw pictures of these screens on 2027-01-02 and changed the two about a change by someone else. They were never drawn and are listed in `docs/design/README.md`.
+- **Done:** step 7, choosing a month or a day, filters and search. It is split into two pull requests, so each can be reviewed in about ten minutes. Browser tests prove the days of a budget month that starts on day 25, the keyboard, the back button on a phone, and that the calendar is downloaded only when it is opened. Others prove the total of a category with a refund, every filter together with the search and one day, and the messages about a hidden expense. The owner saw pictures on 2027-01-02 and changed one thing, "Anyone" in "Paid by". What has no drawing is listed in `docs/design/README.md`.
+- **Remains:** steps 8 and 9. The owner saw the first version of "More", the profile menu and the list on the web on 2027-01-02 and accepted them.
 
 **Goal:** adding an expense takes three taps plus the amount. Everyone in the home sees the same list for the month, and can correct, delete and filter it.
 
@@ -41,6 +41,9 @@ Made by the owner on 2027-01-02:
 | What if the answer to a new expense is lost? | The form is locked until the app knows whether it is saved. "Try again" sends exactly the same | Nobody edits something that may be saved already. This replaces the question which of two versions to keep |
 | Someone else changed it while I was editing | Cards "Saved now" and "Your change", buttons "Keep what is saved" and "Save my change" | Clearer than "Current" and "Mine" |
 | Someone else changed it before I deleted it | One card, "Saved now", with "Keep expense" and "Delete expense" | Two cards looked like a choice between versions, which deleting does not offer |
+| What does a filter without a choice say? | "Paid by" says "Anyone". "For whom" says "All expenses" | "Everyone" is a real value of "For whom", so "Anyone" beside it would be unclear |
+| Arrows for the month on a phone? | None; the calendar takes their place | There is no space |
+| Two crosses while searching on a phone? | Both stay: one empties the field, the other closes the search | The owner finds them fine |
 
 Made in this plan, and approved with it:
 
@@ -192,9 +195,9 @@ The app creates the ID. The server inserts only if the ID is free, in one statem
 - **Phone and narrow web, below 1024 px:** rows by day, with a total for each day. **From 1024 px:** the table, because six columns do not fit below.
 - **Title of a row in the list:** always the category, never the note. Second line: who paid, then the note if there is one, such as "Sam, Lunch".
 - **Total:** "Total spent in January". With a filter or search it adds "3 of 24 expenses", so nobody takes a part for the whole.
-- **Filters:** category, paid by, for whom; one value each. On the web three menus, on a phone one panel. Archived ones cannot occur before Phase 11.
+- **Filters:** category, paid by, for whom; one value each. Without a choice, "Paid by" says "Anyone", and the other two say "All expenses". On the web three menus, on a phone one panel. They stay when the month or day changes, and while another page of the home is open. A chosen one is named, such as "Category: Groceries", and can be taken away. Archived ones cannot occur before Phase 11.
 - **Search** ignores upper and lower case, and looks in the note and the name of the category.
-- **Nothing there:** an empty month offers "Add expense"; an empty result offers "Clear filters".
+- **Nothing there:** an empty month offers "Add expense"; an empty result offers "Clear filters", "Clear search" or "Clear filters and search", whichever fits.
 
 ### The calendar
 
@@ -203,7 +206,7 @@ The app creates the ID. The server inserts only if the ID is free, in one statem
 - **If the month starts on another day,** the days of that budget month stand in one grid, such as 25 January to 24 February.
 - **Choosing a month** shows it at once and leaves the calendar open, because a day of that month can be next. Choosing a day closes it.
 - **The arrows on the web** move one day while only a day is shown, also into the next month. A phone has no arrows, as drawn.
-- **A message after saving or "Undo"** names the day of the expense when the month or day on screen does not show it.
+- **A message after saving or "Undo"** names the day of the expense when the month or day on screen does not show it, and says when the filters or the search hide it.
 - **Loaded only when opened,** because it is about 20 KB compressed.
 - Words for months and days come from `packages/i18n`.
 - `DateField` opens the same `DayCalendar` in a form.
@@ -343,7 +346,7 @@ On 2027-01-02, in a copy outside the repository, with the local database:
 
 - [x] On a phone, a normal expense takes three taps plus the amount.
 - [x] A new home shows Groceries, Dining out, Shopping and Car; later the four used most.
-- [ ] A refund lowers the total of its category.
+- [x] A refund lowers the total of its category.
 - [x] Sending the same expense twice saves it once. After a lost answer, nothing can be edited until it is clear whether the expense is saved.
 - [x] With two homes, the form names the home.
 - [x] 1,250 never becomes another amount without a word, typed or pasted.
@@ -356,8 +359,8 @@ On 2027-01-02, in a copy outside the repository, with the local database:
 
 **Finding**
 
-- [ ] The list shows the right month, also with a start day of 25, and its total fits the rows shown.
-- [ ] Filters, search and one day work together.
+- [x] The list shows the right month, also with a start day of 25, and its total fits the rows shown.
+- [x] Filters, search and one day work together.
 - [x] People, switching homes and signing out can be reached on phone and web.
 
 **Screens**
