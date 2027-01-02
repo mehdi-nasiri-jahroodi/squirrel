@@ -133,14 +133,15 @@ Phases 0 to 11 are the MVP. Phases 12 to 18 come later, in an order that can cha
 ### Phase 5: Everyday expenses
 
 - Build the add-expense form: amount, category, save. Date, “Paid by” and “For whom” are filled in automatically and can be changed; the note is optional.
-- Show the four most used categories and “More”, which opens all of them without scrolling.
+- Show the four most used categories and “More”, which opens all of them without scrolling. The use of the whole home counts (owner, 2027-01-02).
+- Offer only adults under “Paid by”, and everyone under “For whom”. The API refuses a child or pet as payer (owner, 2027-01-02).
 - Add a refund switch, which saves the amount as negative. Nobody types a minus.
 - Add “Refund” to an existing expense. It opens the form for a new entry with the same amount and category and today’s date; for a part refund the person lowers the amount. The original stays unchanged, so earlier months keep their totals.
 - A refund is the same kind of cost as the original: money back from a car loan lowers the fixed costs and leaves the Car budget as it is. The app takes the kind from the original, so nobody has to choose it.
 - The amount field shows 0.00 as a placeholder and takes only digits and one decimal separator, with no more decimals than the currency has.
 - When a typed amount such as 1,250 is refused, the message also says that thousands separators are not used.
 - Check dates with the shared schema, which accepts only the years 2000 to 2099. It catches typos such as 0207-01-10.
-- Build the month list with edit, delete, undo, and filters by category and member. On the web it is a table whose first row adds an expense.
+- Build the month list with edit, delete, undo, filters by category and member, and a search that looks only through the month or day shown (owner, 2027-01-02). On the web it is a table whose first row adds an expense.
 - Build the calendar that opens from the month name in Expenses, to jump to a month or see the expenses of one day.
 - Warn when someone else changed an expense in the meantime, as described in “Two people editing the same entry”. Every later edit form uses the same check.
 - Test the form with both adults for a week before continuing.
@@ -403,7 +404,7 @@ Only adding an expense works without a connection. Editing or deleting a saved e
 
 1. The expense is saved in a queue on the device, with an ID made there, and shown as “Waiting”.
 2. The queue is sent, oldest first, when the app opens, comes back to the front, or gets its connection back while open.
-3. The server saves it. If it already has that ID in the same household, it answers as if it had just saved it, so nothing is doubled.
+3. The server saves it. If it already has that ID in the same household, it answers as if it had just saved it, so nothing is doubled. If the content differs and nobody has changed the saved one since, it answers `edit_conflict`, so a correction made after a lost answer is not lost.
 
 | | Web app | Android app (Phase 13) |
 | --- | --- | --- |
@@ -676,7 +677,7 @@ A household has each `default_key` at most once, enforced by a unique key.
 | currency | text | Original currency; defaults to the display currency and never converted |
 | category_id | → category | What kind of cost it is |
 | description | text, optional | Shop or note |
-| paid_by | → member | Who paid; defaults to the signed-in person |
+| paid_by | → member | Who paid, an adult; defaults to the signed-in person |
 | for_whom | → member, optional | Who it was for; empty means everyone |
 | created_by | → member, optional | Who entered it; empty when posted automatically |
 | recurring_rule_id | → recurring_rule, optional | Set for fixed costs and for refunds of them; an expense with it counts as fixed |
@@ -684,6 +685,8 @@ A household has each `default_key` at most once, enforced by a unique key.
 | recurring_month | month, optional | With the series ID, prevents posting twice. Empty for a refund, so it neither blocks the month’s posting nor counts as it |
 | manually_edited | yes/no | Set when a posted fixed cost is changed by hand, so rule edits skip it |
 | deleted_at | time, optional | Hides the expense from lists and totals; the row stays |
+
+The four fields from `recurring_rule_id` to `manually_edited` are added in Phase 7. A column added later can refer only to the ID of the rule, not to household and ID together. So the API makes sure that both belong to the same household: it copies the ID from a rule or an original it has checked, and never takes it from the app.
 
 **recurring_rule**
 
