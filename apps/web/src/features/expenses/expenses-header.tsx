@@ -3,7 +3,7 @@ import { shiftDay, shiftMonth } from "@squirrel/core";
 import { formatCalendarDate, formatMonth, useTranslation } from "@squirrel/i18n";
 import type { Expense } from "@squirrel/schemas";
 import { IconButton, PageHeader, type PageHeaderProps } from "@squirrel/ui";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { HomeSwitcher } from "../../shared/home-switcher";
 import { useOpenHome } from "../../shared/open-home";
 import { MonthOrDay } from "./month-or-day";
@@ -81,7 +81,8 @@ export function PeriodHeader({
   open,
   home,
   expenses,
-}: OpenMonthProps & { expenses: Expense[] | undefined }) {
+  actions,
+}: OpenMonthProps & { expenses: Expense[] | undefined; actions: ReactNode }) {
   const titles = useTitles(open);
 
   return (
@@ -96,6 +97,7 @@ export function PeriodHeader({
         <MonthOrDay open={open} home={home} expenses={expenses} trigger={button} />
       )}
       titleActions={<Arrows open={open} home={home} />}
+      actions={actions}
     />
   );
 }

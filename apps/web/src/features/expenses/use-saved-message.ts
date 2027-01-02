@@ -3,22 +3,33 @@ import { budgetMonthOf } from "@squirrel/core";
 import { formatMoney, formatShortDate, useTranslation } from "@squirrel/i18n";
 import type { Expense } from "@squirrel/schemas";
 import { useToast } from "@squirrel/ui";
+import { useExpenseFilters, useFilterExpenses } from "./expense-filters-provider";
 import { useReadOpenMonth } from "./use-open-month";
 import { useUndo } from "./use-undo";
 
-// Where an expense is when the month or day on screen does not show it. Without that, a message could
-// leave the person wondering where it went.
+// Where an expense is when the list on screen does not show it. Without that, a message could leave the
+// person wondering where it went.
 export function useWhereabouts(home: Household) {
   const { t, i18n } = useTranslation();
   const readOpenMonth = useReadOpenMonth(home);
+  const { readFilters } = useExpenseFilters();
+  const filter = useFilterExpenses(home);
 
-  return ({ date }: Expense) => {
-    // Only now: an answer or "Undo" can come after the person has gone to another month.
-    const { today, month, day } = readOpenMonth();
-    const isShown = day ? date === day : budgetMonthOf(date, home.monthStartDay) === month;
-    if (isShown) return {};
+  return (expense: Expense) => {
+    // Only now: an answer or "Undo" can come after the person has changed what is on screen.
+    const { today, month, day: openDay } = readOpenMonth();
+    const { date } = expense;
+    const isInPeriod = openDay
+      ? date === openDay
+      : budgetMonthOf(date, home.monthStartDay) === month;
+    const isHidden = filter([expense], readFilters()).length === 0;
+    const day = formatShortDate(date, today, i18n.language);
+
+    if (isInPeriod) return isHidden ? { text: t("expense_form.hidden.text") } : {};
     return {
-      text: t("expense_form.other_day.text", { day: formatShortDate(date, today, i18n.language) }),
+      text: isHidden
+        ? t("expense_form.hidden_other_day.text", { day })
+        : t("expense_form.other_day.text", { day }),
     };
   };
 }

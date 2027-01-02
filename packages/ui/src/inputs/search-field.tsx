@@ -1,5 +1,5 @@
 import { useTranslation } from "@squirrel/i18n";
-import { useRef } from "react";
+import { type RefObject, useRef } from "react";
 import { IconButton } from "../actions/icon-button";
 import { Icon } from "../icons/icon";
 
@@ -8,11 +8,14 @@ export type SearchFieldProps = {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  // For a button elsewhere that opens the search and puts the focus here.
+  inputRef?: RefObject<HTMLInputElement | null>;
 };
 
-export function SearchField({ label, value, onChange }: SearchFieldProps) {
+export function SearchField({ label, value, onChange, inputRef }: SearchFieldProps) {
   const { t } = useTranslation();
-  const input = useRef<HTMLInputElement>(null);
+  const ownRef = useRef<HTMLInputElement>(null);
+  const input = inputRef ?? ownRef;
 
   function clear() {
     onChange("");

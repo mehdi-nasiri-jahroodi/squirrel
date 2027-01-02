@@ -31,10 +31,11 @@ export function Chip({
       type="button"
       {...rest}
       aria-pressed={isChosen}
-      className={`pressable focus-ring inline-flex min-h-12 items-center gap-2 px-4 text-sm font-bold ${look} ${isWideOnPhone ? "w-full justify-center md:w-auto" : ""}`}
+      className={`pressable focus-ring inline-flex min-h-12 max-w-full items-center gap-2 px-4 text-sm font-bold ${look} ${isWideOnPhone ? "w-full justify-center md:w-auto" : ""}`}
     >
       {shownIcon && <Icon name={shownIcon} size={20} />}
-      {children}
+      {/* A long name breaks into lines instead of leaving the screen. */}
+      <span className="min-w-0 text-start wrap-anywhere">{children}</span>
       {trailingIcon && <Icon name={trailingIcon} size={20} />}
     </button>
   );

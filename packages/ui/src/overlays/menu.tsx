@@ -62,8 +62,9 @@ export function Menu({ trigger, options }: MenuProps) {
           }}
           className={`${FLOATING_PANEL} max-h-(--radix-dropdown-menu-content-available-height) min-w-52 overflow-y-auto rounded-lg p-1.5`}
         >
-          {options.map((option) => (
-            <MenuRow key={option.label} {...option} />
+          {options.map((option, index) => (
+            // Not the label: two people can have the same name.
+            <MenuRow key={index} {...option} />
           ))}
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

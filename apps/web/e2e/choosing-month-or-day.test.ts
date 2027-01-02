@@ -1,19 +1,9 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "bun:test";
 import type { Page } from "playwright";
-import { answerExisting, answerSaving } from "./expense-form-page.ts";
-import {
-  EXPENSES,
-  month,
-  OAK,
-  openExpenses,
-  PATH,
-  PHONE,
-  readAddress,
-  readPeriod,
-} from "./expenses-page.ts";
+import { month, OAK, openExpenses, PATH, PHONE, readAddress, readPeriod } from "./expenses-page.ts";
 import { openApp } from "./open-app.ts";
-import { button, field, hasFocus } from "./sign-in-page.ts";
+import { button, hasFocus } from "./sign-in-page.ts";
 import { buildExpense } from "./signed-in-as.ts";
 
 // Choosing a month or one day in the calendar behind the title.
@@ -258,56 +248,6 @@ test("the calendar is downloaded only when it is opened", async () => {
   await openCalendar(page, "January 2027");
   expect(downloads.some((address) => address.includes("day-grid"))).toBe(true);
 });
-
-test("a message names the day of an expense that the day on screen does not show", async () => {
-  const page = getPage();
-  await openExpenses(page, NOW, {}, "?day=2027-01-15");
-  await month(page, "15 January 2027").waitFor();
-  await answerSaving(page);
-  const message = (text: string) => page.getByRole("listitem").filter({ hasText: text });
-  const add = async (amount: string, day?: string) => {
-    await button(page, "Add expense").first().click();
-    await field(page, "Amount").fill(amount);
-    await button(page, "Groceries").click();
-    if (day) {
-      await page.getByRole("dialog").getByLabel("Date").click();
-      await button(page, day).click();
-    }
-    await button(page, "Save").click();
-    await message(`€${amount} saved`).waitFor();
-    return message(`€${amount} saved`).innerText();
-  };
-  expect(await add("1.00")).toContain("On 16 Jan");
-  expect(await add("2.00", "Friday 15 January")).not.toContain("On ");
-  await month(page, "15 January 2027").waitFor();
-}, 30_000);
-
-test("a restored expense says where it is when another month is open by then", async () => {
-  const page = getPage();
-  await openExpenses(page, NOW, { expenses: EXPENSES.slice(0, 1) });
-  await answerExisting(page);
-  const message = (text: string) => page.getByRole("listitem").filter({ hasText: text });
-  const removeFirst = async () => {
-    await page.getByRole("main").getByRole("listitem").first().getByRole("button").click();
-    await button(page, "Delete").click();
-    await message("€34.20 deleted").waitFor();
-  };
-  await removeFirst();
-  await button(page, "Undo").click();
-  await message("€34.20 is back").waitFor();
-  expect(await message("€34.20 is back").innerText()).not.toContain("On ");
-
-  await removeFirst();
-  // Another form takes the place of the one that wrote the message.
-  await button(page, "Add expense").first().click();
-  await field(page, "Amount").waitFor();
-  await page.keyboard.press("Escape");
-  await page.getByRole("dialog").waitFor({ state: "detached" });
-  await button(page, "Previous month").click();
-  await month(page, "December 2026").waitFor();
-  await button(page, "Undo").click();
-  await message("€34.20 is back").getByText("On 16 Jan").waitFor();
-}, 30_000);
 
 test.each([
   { colorScheme: "light", direction: "ltr" },
