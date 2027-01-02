@@ -179,7 +179,7 @@ Taken from a review of all screens in `docs/design/`. "Seen in" names one or two
 
 | Component | Variants | Seen in |
 | --- | --- | --- |
-| `Field` | Label, help text, error; wraps every input below | All forms |
+| `Field` | Label, help text, error; wraps every input below; large, and small without a visible label for a table | All forms |
 | `TextField` | One line, several lines; text, email, password with a button to show it | Home name, shop or note, signing in |
 | `FieldRow` | Two or three fields beside each other in a wide window | Date, paid by and for whom |
 | `AmountInput` | Large, and small inside a row; the placeholder comes from outside; `hint` explains something at the moment it happens | Add expense, budgets on the web |
@@ -212,7 +212,7 @@ Taken from a review of all screens in `docs/design/`. "Seen in" names one or two
 | --- | --- | --- |
 | `ListGroup` | Grouped rows, grouped fields | Expenses, recurring, settings |
 | `ListRow` | Icon, title, help text, value, action, arrow or check | Same |
-| `Table` | Sort, sticky first column, total row, input row | Expenses, report |
+| `Table` | Sort, sticky first column, total row; `entry` for a tinted first row, `width` for fixed columns, `onOpenRow` for rows that open | Expenses, report |
 | `SummaryList` | Label and value, with a total | Calculation, "Does it fit?", two versions of an expense |
 | `Stat` | Label and large value | Income, fixed, everyday |
 | `Amount` | Sizes, minus sign, digits of equal width | Everywhere |

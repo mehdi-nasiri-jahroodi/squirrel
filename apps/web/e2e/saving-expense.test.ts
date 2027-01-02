@@ -4,6 +4,7 @@ import {
   answerSaving,
   conflict,
   form,
+  inDialog,
   inForm,
   message,
   OAK,
@@ -15,7 +16,7 @@ import {
 } from "./expense-form-page.ts";
 import { homePage } from "./home-page.ts";
 import { openApp } from "./open-app.ts";
-import { button, field, hasFocus } from "./sign-in-page.ts";
+import { button, hasFocus } from "./sign-in-page.ts";
 
 // What happens on saving a new expense: failures, the next one and "Undo". With invented
 // answers; lost ones are in lost-answer.test.ts, and the real API is in adding-expenses.test.ts.
@@ -47,14 +48,14 @@ test("Save and add another empties the form, keeps the date and uses a new ID", 
   await openForm(page);
   await amount(page).fill("5");
   await inForm(page, "Car").click();
-  await field(page, "Shop or note").fill("Fuel");
+  await inDialog(page, "Shop or note").fill("Fuel");
   await form(page).getByLabel("Date").click();
   await page.getByRole("button", { name: "Friday 15 January", exact: true }).click();
   await inForm(page, "Save and add another").click();
   await message(page, "€5.00 saved").waitFor();
 
   expect(await amount(page).inputValue()).toBe("");
-  expect(await field(page, "Shop or note").inputValue()).toBe("");
+  expect(await inDialog(page, "Shop or note").inputValue()).toBe("");
   expect(await form(page).locator("[aria-pressed=true]").count()).toBe(0);
   expect(await hasFocus(amount(page))).toBe(true);
   // Nothing is red while the next one is typed.

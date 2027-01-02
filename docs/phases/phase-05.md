@@ -8,12 +8,14 @@ Last updated: 2027-01-02.
 
 - **Done:** step 1, adding and listing in the API, with the migration `0005_expenses.sql`. Its tests prove the rules of "Saving twice", adults as payers, archived rows, and every ID of another home when adding.
 - **Done:** step 2, changing, deleting and undo in the API. Its tests prove every row of "Changing, deleting and undo", also at the same moment, archived rows when editing, and every ID of another home.
-- **Done:** step 3, both bars, "More", the profile menu, switching homes, and the month as a list with arrows and totals. Its browser tests prove the right month in the time zone of the home and with a start day of 25. From 1024 px the list stands in for the table of step 8.
+- **Done:** step 3, both bars, "More", the profile menu, switching homes, and the month as a list with arrows and totals. Its browser tests prove the right month in the time zone of the home and with a start day of 25. Since step 8, a table takes the place of the list from 1024 px.
 - **Done:** step 4, `DayCalendar`, `MonthGrid` and `DateField`, in the kitchen sink only. Browser tests prove the keyboard, right to left, a budget month from 25 January to 24 February in one grid, devices in other time zones, and that the calendar is downloaded only when it is opened.
 - **Done:** step 5, the form for a new expense, the four categories, the refund switch and "Undo". Its browser tests prove three taps plus the amount, a lost answer, two homes and only the keyboard. Open: "Save" above the keyboard of a real phone. The owner saw the first version on 2027-01-02 and changed four things: the look of a chosen category, typing too many decimals, the locked form after a lost answer, and long names. They are built; the owner has not seen them yet. What has no drawing is listed in `docs/design/README.md`.
 - **Done:** step 6, changing, refunding and deleting, with "Undo" and the message about another change, and the hint for a pasted minus. Its browser tests prove two people with the same expense against the real API, a lost answer to changing, deleting and "Undo", and an old category or person that stays. The owner saw pictures of these screens on 2027-01-02 and changed the two about a change by someone else. They were never drawn and are listed in `docs/design/README.md`.
 - **Done:** step 7, choosing a month or a day, filters and search. It is split into two pull requests, so each can be reviewed in about ten minutes. Browser tests prove the days of a budget month that starts on day 25, the keyboard, the back button on a phone, and that the calendar is downloaded only when it is opened. Others prove the total of a category with a refund, every filter together with the search and one day, and the messages about a hidden expense. The owner saw pictures on 2027-01-02 and changed one thing, "Anyone" in "Paid by". What has no drawing is listed in `docs/design/README.md`.
-- **Remains:** steps 8 and 9. The owner saw the first version of "More", the profile menu and the list on the web on 2027-01-02 and accepted them.
+- **Done:** step 8, the table from 1024 px and its first row for adding. Its browser tests prove several expenses in a row with only the keyboard, also against the real API, a lost answer, one day, refused amounts, long names at 1024 px, and a row that is filled in while another month loads or the window gets narrow. The owner saw pictures on 2027-01-02 and changed two things: the category stands before the note, and the row has no way to a refund. What has no drawing is listed in `docs/design/README.md`.
+- **Open from the screens:** light, dark, the keyboard and axe are proven for every page. Right to left is proven for our own layout in the app, and for menus and selects only in the kitchen sink: the app has no language yet that is written from right to left.
+- **Remains:** step 9. The owner saw the first version of "More", the profile menu and the list on the web on 2027-01-02 and accepted them.
 
 **Goal:** adding an expense takes three taps plus the amount. Everyone in the home sees the same list for the month, and can correct, delete and filter it.
 
@@ -43,6 +45,8 @@ Made by the owner on 2027-01-02:
 | Someone else changed it before I deleted it | One card, "Saved now", with "Keep expense" and "Delete expense" | Two cards looked like a choice between versions, which deleting does not offer |
 | What does a filter without a choice say? | "Paid by" says "Anyone". "For whom" says "All expenses" | "Everyone" is a real value of "For whom", so "Anyone" beside it would be unclear |
 | Arrows for the month on a phone? | None; the calendar takes their place | There is no space |
+| Order of the columns in the table? | Date, category, shop or note, paid by, for whom, amount | The category matters more than the note, as in the list |
+| A refund in the first row of the table? | No, and no button for it there. A pasted minus is refused with "For money back, use "Add expense"." | The row is for a new expense. The form has the switch |
 | Two crosses while searching on a phone? | Both stay: one empties the field, the other closes the search | The owner finds them fine |
 
 Made in this plan, and approved with it:
@@ -197,7 +201,7 @@ The app creates the ID. The server inserts only if the ID is free, in one statem
 - **Total:** "Total spent in January". With a filter or search it adds "3 of 24 expenses", so nobody takes a part for the whole.
 - **Filters:** category, paid by, for whom; one value each. Without a choice, "Paid by" says "Anyone", and the other two say "All expenses". On the web three menus, on a phone one panel. They stay when the month or day changes, and while another page of the home is open. A chosen one is named, such as "Category: Groceries", and can be taken away. Archived ones cannot occur before Phase 11.
 - **Search** ignores upper and lower case, and looks in the note and the name of the category.
-- **Nothing there:** an empty month offers "Add expense"; an empty result offers "Clear filters", "Clear search" or "Clear filters and search", whichever fits.
+- **Nothing there:** an empty month offers "Add expense", in the table with its first row; an empty result offers "Clear filters", "Clear search" or "Clear filters and search", whichever fits.
 
 ### The calendar
 
@@ -219,7 +223,7 @@ The app creates the ID. The server inserts only if the ID is free, in one statem
 - **With more than one home,** the form names the home under its title.
 - **Typing an amount:** letters, spaces and a minus are not accepted. A digit beyond the decimals of the currency does not appear, and a quiet hint says "Write thousands without a separator, such as 1250." until the amount changes. Screen readers say it at once. A second separator stays visible and is refused on saving.
 - **Pasting an amount:** only one amount is accepted, with a currency around it, such as "Fr. 50" or "12,50 EUR"; the currency is left out. 1 250 becomes 1250, and "25,-" becomes 25, because this dash stands for the cents. Anything else, such as 1,250 or 5-10, is refused as a whole with the same hint, and what stood there before stays.
-- **Pasting a minus,** such as -25, −25, 25- or (25), is refused as a whole with its own hint: "For money back, turn on Refund." The app does not turn the switch on by itself, because a bank statement shows normal costs with a minus too. With the switch on, -25 is accepted as 25, because it then means the same. On a phone, the hint also opens the details, where the switch is. The hint also comes for a minus typed beside an amount, which looks the same to the app as -25 pasted over 25. The owner decided the refusal on 2027-01-02.
+- **Pasting a minus,** such as -25, −25, 25- or (25), is refused as a whole with its own hint: "For money back, turn on Refund." The app does not turn the switch on by itself, because a bank statement shows normal costs with a minus too. With the switch on, -25 is accepted as 25, because it then means the same. On a phone, the hint also opens the details, where the switch is. The hint also comes for a minus typed beside an amount, which looks the same to the app as -25 pasted over 25. The owner decided the refusal on 2027-01-02. The first row of the table has no such switch, so its hint says "For money back, use "Add expense"."
 - **Saving checks the decimals again,** because removing a separator from 1,2.50 leaves 1,250. This is the same for every amount field of the app.
 - **Refund** is a switch and saves the amount as negative.
 - **After saving,** the form closes, Expenses opens, and a message offers "Undo". If the month or day on screen does not show the expense, the message names its day.
@@ -250,7 +254,15 @@ The app creates the ID. The server inserts only if the ID is free, in one statem
 
 ### The first row of the table
 
-Date, note, category, paid by, for whom, amount and a button. It uses the same schema and the same saving as the form. Enter saves, the row empties, and the focus returns to the note. A refund needs the form. When one day is shown, the row starts with that day.
+Date, category, note, paid by, for whom, amount and a button. The owner decided this order on 2027-01-02. It uses the same schema and the same saving as the form. Enter saves, the row empties, and the focus returns to the category, the first field to fill in. Typing its first letters chooses one, without opening the list. A refund needs the form. When one day is shown, the row starts with that day.
+
+- **The date of each new row** is the day on screen, or today on this device. An empty row follows when another day is chosen. A filled one keeps its date.
+- **The row is always there,** also in an empty month, when nothing is found, and while a month loads. So what is typed stays when the month changes. Leaving the page empties it, like closing the form.
+- **A pasted minus** is refused as a whole, with the quiet hint "For money back, use "Add expense"." and no button. The owner decided this on 2027-01-02.
+- **After a lost answer** the row is locked, with "Try again" and "Clear row". "Clear row" does what "Close" does in the form, and so does leaving the page.
+- **When the window gets narrower than 1024 px** while the row is filled in, the table stays and scrolls sideways until the expense is saved. Otherwise the list appears.
+- **A row of the table opens** with a click anywhere. For the keyboard, its category is the button.
+- **No totals per day** in the table, as drawn. The list has them.
 
 ### Parts to reuse and to add
 
@@ -275,7 +287,7 @@ Date, note, category, paid by, for whom, amount and a button. It uses the same s
 | `TopBar` and `PageHeader` take the button for switching homes; `BottomBar` works without adding until step 5 | `packages/ui` | Places planned in Phase 4 |
 | `Table` can open a row; `TextField`, `Select` and `PickerField` get a small size | `packages/ui` | Table and its first row |
 | `AmountInput` takes its placeholder from outside | `packages/ui` | 0.00, or 0 for yen |
-| `useIsPhone` gets a sibling for 1024 px | `packages/ui` | List or table. Showing both would create two forms |
+| `useIsPhone` gets a sibling for 1024 px, `useIsWide` | `packages/ui` | List or table. Showing both would create two forms |
 | `HomeSwitcher` moves to `apps/web/src/shared` | `apps/web` | Used by the frame |
 
 **New package:** `@daypicker/react` 10.0.3, in `packages/ui` only. It brings `date-fns` and `@date-fns/tz`. The lint rule that keeps React DayPicker inside `packages/ui` gets the new name.
@@ -308,7 +320,7 @@ On 2027-01-02, in a copy outside the repository, with the local database:
 | axe on the calendar | Two mistakes from its own English labels. Our labels must replace them |
 | Known security problems | None of level high or above |
 
-**Not tried:** the phone's keyboard with "Save" above it, whether the keyboard opens by itself on an iPhone, the small fields in the table, and the computing time on Cloudflare. The first two need a real phone.
+**Not tried:** the phone's keyboard with "Save" above it, whether the keyboard opens by itself on an iPhone, and the computing time on Cloudflare. The first two need a real phone.
 
 ## Tests
 

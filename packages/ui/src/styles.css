@@ -60,10 +60,22 @@
   }
 }
 
+/* The fields of the row for something new in a Table, each under the title of its column. */
+@utility table-columns {
+  display: grid;
+  grid-template-columns: var(--table-columns);
+}
+
 /* Secondary text that can stand directly on a colored Card, which sets --muted-color. On a surface
    of its own, a component uses text-text-muted. */
 @utility muted {
   color: var(--muted-color, var(--color-text-muted));
+}
+
+/* An error text. Red cannot be read on a tinted surface, which sets --error-color; the icon and the red
+   edge of the field stay. */
+@utility error-text {
+  color: var(--error-color, var(--color-status-over));
 }
 
 /* Rows or fields that belong together: small corners inside, large ones at both ends. The group

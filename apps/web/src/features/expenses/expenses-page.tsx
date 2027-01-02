@@ -39,7 +39,6 @@ function usePeriodTexts({ thisMonth, month, day }: OpenMonth) {
 }
 
 function ExpensesOfMonth({ home }: { home: Household }) {
-  const { t } = useTranslation();
   const open = useOpenMonth(home);
   const { today, month, day } = open;
   const texts = usePeriodTexts(open);
@@ -87,18 +86,15 @@ function ExpensesOfMonth({ home }: { home: Household }) {
           )}
         </div>
       </div>
-      {expenses && found ? (
-        <FoundExpenses
-          home={home}
-          today={today}
-          isOneDay={day !== undefined}
-          expenses={expenses}
-          found={found}
-          emptyTitle={texts.empty}
-        />
-      ) : (
-        <LoadState errorText={t("expenses.page.error")} load={load} />
-      )}
+      <FoundExpenses
+        home={home}
+        today={today}
+        day={day}
+        expenses={expenses}
+        found={found}
+        load={load}
+        emptyTitle={texts.empty}
+      />
     </>
   );
 }

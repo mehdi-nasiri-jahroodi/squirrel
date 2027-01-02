@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
-import { answerExisting, answerSaving } from "./expense-form-page.ts";
-import { EXPENSES, month, OAK, openExpenses, PATH, SAM } from "./expenses-page.ts";
+import { answerExisting, answerSaving, inDialog } from "./expense-form-page.ts";
+import { EXPENSES, month, OAK, openers, openExpenses, PATH, SAM } from "./expenses-page.ts";
 import { homePage } from "./home-page.ts";
 import { openApp } from "./open-app.ts";
-import { button, field } from "./sign-in-page.ts";
+import { button } from "./sign-in-page.ts";
 import { signInAs } from "./signed-in-as.ts";
 
 // Messages about an expense that the list on screen does not show.
@@ -18,7 +18,7 @@ test("a message names the day of an expense that the day on screen does not show
   const message = (text: string) => page.getByRole("listitem").filter({ hasText: text });
   const add = async (amount: string, day?: string) => {
     await button(page, "Add expense").first().click();
-    await field(page, "Amount").fill(amount);
+    await inDialog(page, "Amount").fill(amount);
     await button(page, "Groceries").click();
     if (day) {
       await page.getByRole("dialog").getByLabel("Date").click();
@@ -39,7 +39,7 @@ test("a restored expense says where it is when another month is open by then", a
   await answerExisting(page);
   const message = (text: string) => page.getByRole("listitem").filter({ hasText: text });
   const removeFirst = async () => {
-    await page.getByRole("main").getByRole("listitem").first().getByRole("button").click();
+    await openers(page).first().click();
     await button(page, "Delete").click();
     await message("€34.20 deleted").waitFor();
   };
@@ -51,7 +51,7 @@ test("a restored expense says where it is when another month is open by then", a
   await removeFirst();
   // Another form takes the place of the one that wrote the message.
   await button(page, "Add expense").first().click();
-  await field(page, "Amount").waitFor();
+  await inDialog(page, "Amount").waitFor();
   await page.keyboard.press("Escape");
   await page.getByRole("dialog").waitFor({ state: "detached" });
   await button(page, "Previous month").click();
@@ -67,7 +67,7 @@ test("a message says when the filters hide a new expense, also together with ano
   const message = (text: string) => page.getByRole("listitem").filter({ hasText: text });
   const add = async (amount: string, category: string) => {
     await button(page, "Add expense").first().click();
-    await field(page, "Amount").fill(amount);
+    await inDialog(page, "Amount").fill(amount);
     await page.getByRole("dialog").getByRole("button", { name: category, exact: true }).click();
     await button(page, "Save").click();
     await message(`€${amount} saved`).waitFor();
@@ -88,7 +88,7 @@ test("a restored expense says when a search hides it that was typed since", asyn
   await openExpenses(page, NOW, { expenses: EXPENSES.slice(0, 1) });
   await answerExisting(page);
   const message = (text: string) => page.getByRole("listitem").filter({ hasText: text });
-  await page.getByRole("main").getByRole("listitem").first().getByRole("button").click();
+  await openers(page).first().click();
   await button(page, "Delete").click();
   await message("€34.20 deleted").waitFor();
   await page.getByRole("searchbox", { name: "Search expenses" }).fill("pizza");
@@ -106,7 +106,7 @@ test("in another home, a message does not blame the filters of the home before",
   await page.goto(PATH);
   await answerExisting(page);
   const message = (text: string) => page.getByRole("listitem").filter({ hasText: text });
-  await page.getByRole("main").getByRole("listitem").first().getByRole("button").click();
+  await openers(page).first().click();
   await button(page, "Delete").click();
   await message("€34.20 deleted").waitFor();
   await page.getByRole("searchbox", { name: "Search expenses" }).fill("pizza");

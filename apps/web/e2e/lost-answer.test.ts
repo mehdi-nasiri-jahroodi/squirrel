@@ -4,6 +4,7 @@ import {
   amount,
   answerSaving,
   form,
+  inDialog,
   inForm,
   message,
   OAK,
@@ -12,7 +13,7 @@ import {
   PHONE,
 } from "./expense-form-page.ts";
 import { openApp } from "./open-app.ts";
-import { button, field, hasFocus } from "./sign-in-page.ts";
+import { button, hasFocus } from "./sign-in-page.ts";
 import { homeId } from "./signed-in-as.ts";
 
 // Saving ended without a clear answer, so nobody knows whether the expense is saved.
@@ -31,7 +32,7 @@ async function saveWithout(page: Page, action = "Save") {
   await openForm(page);
   await amount(page).fill("5");
   await inForm(page, "Car").click();
-  await field(page, "Shop or note").fill("Fuel");
+  await inDialog(page, "Shop or note").fill("Fuel");
   await inForm(page, action).click();
   await form(page).getByRole("alert").getByText(UNCLEAR).waitFor();
 }
@@ -49,7 +50,7 @@ test.each([
     expect(await hasFocus(form(page).getByRole("alert"))).toBe(true);
     expect(await readOpenControls(page)).toBe(0);
     expect(await amount(page).inputValue()).toBe("5");
-    expect(await field(page, "Shop or note").inputValue()).toBe("Fuel");
+    expect(await inDialog(page, "Shop or note").inputValue()).toBe("Fuel");
     expect(await inForm(page, "Save").count()).toBe(0);
     expect(await inForm(page, "Save and add another").count()).toBe(0);
 

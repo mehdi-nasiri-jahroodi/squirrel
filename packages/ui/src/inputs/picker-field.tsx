@@ -14,13 +14,21 @@ export function PickerField({
   help,
   error,
   icon,
+  size,
   isDisabled = false,
   value,
   placeholder,
   ...rest
 }: PickerFieldProps) {
   return (
-    <Field label={label} help={help} error={error} icon={icon} trailingIcon="arrow_drop_down">
+    <Field
+      label={label}
+      help={help}
+      error={error}
+      icon={icon}
+      size={size}
+      trailingIcon="arrow_drop_down"
+    >
       {({ id, labelId, className, description }) => (
         <button
           type="button"

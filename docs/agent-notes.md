@@ -1,6 +1,6 @@
 # Notes for the next session
 
-**Last step (2027-01-02):** Phase 5, step 7: choosing a month or a day, filters and search. Next: step 8, the table on the web. Still open from Phase 4: step 6 with the owner, a real invite between two phones and the computing times. Still open from Phase 3: measure a Google sign-in. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
+**Last step (2027-01-02):** Phase 5, step 8: the table on the web, with its first row for adding. Next: step 9 with the owner, going live and the week of testing. Still open from Phase 4: step 6 with the owner, a real invite between two phones and the computing times. Still open from Phase 3: measure a Google sign-in. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
 
 Things an agent needs to know that fit in no other document. The rule is in `AGENTS.md`, section "Keep the docs up to date". Correct or delete a note that is no longer true.
 
@@ -37,3 +37,7 @@ Things an agent needs to know that fit in no other document. The rule is in `AGE
 - **Choosing something while a sheet is open (2027-01-02):** the calendar of Expenses changes the address and stays open. `useBackToClose` then gives the sheet a new entry on top, so back still closes it and keeps the choice. After going back in a test, wait until `history.state.overlayDepth` is gone before the next step.
 - **Filters of Expenses (2027-01-02):** they live in `ExpenseFiltersProvider`, around the page and the form in `router.tsx`, because a message after saving must know whether they hide the expense. `found-expenses.tsx` chooses between the rows and the reasons for none; the filters and the total know nothing about how the rows are shown.
 - **Browser tests of Expenses (2027-01-02):** the title is there before the rows are. After everything that loads another month, call `waitForExpenses`; otherwise the test fails only on a slower machine. To find such spots, delay the answer for `/expenses` by 400 ms.
+- **First row of the table (2027-01-02):** its state lives in `useExpenseEntry`, called by `found-expenses.tsx`, and not in the table, so it survives loading and a narrow window. `useExpenseForm` serves both the form and the row: without `onClose`, it starts again after saving.
+- **Two places with the same fields (2027-01-02):** at 1280 px, the default of the browser tests, the first row also has "Amount" and "Shop or note". Use `inDialog` for the form and `inEntry` for the row. Tests about the list set `LIST_WIDTH`.
+- **Choosing by typing in a browser test (2027-01-02):** Radix adds letters typed within one second to the ones before, also after the focus was elsewhere. Wait a second before typing in the same Select again.
+- **Focus after a dialog in browser tests (2027-01-02):** Radix gives it back in a timer, a moment after the dialog is gone from the page. Wait for the focus instead of reading it once.

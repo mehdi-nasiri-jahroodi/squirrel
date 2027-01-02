@@ -75,12 +75,15 @@ type FormAmountInputProps = Omit<
   isRefund: boolean;
   // When the hint about that switch appears.
   onMinusRefused?: () => void;
+  // In place of the hint about that switch, for a form without one.
+  minusHint?: string;
 };
 
 export function FormAmountInput({
   currency,
   isRefund,
   onMinusRefused,
+  minusHint,
   ...props
 }: FormAmountInputProps) {
   const { t, i18n } = useTranslation();
@@ -89,6 +92,11 @@ export function FormAmountInput({
   const [refusal, setRefusal] = useState<AmountRefusal>();
   // Turning the switch on answers the hint about it.
   const shownRefusal = refusal === "minus" && isRefund ? undefined : refusal;
+
+  function readHint() {
+    if (!shownRefusal) return undefined;
+    return shownRefusal === "minus" && minusHint ? minusHint : t(`form.${shownRefusal}_hint`);
+  }
 
   function changeText(typed: string) {
     const change = changeAmountText(state.value, typed, currency, isRefund);
@@ -107,7 +115,7 @@ export function FormAmountInput({
       placeholder={emptyAmount(currency, i18n.language)}
       value={state.value}
       onChange={changeText}
-      hint={shownRefusal && t(`form.${shownRefusal}_hint`)}
+      hint={readHint()}
       onBlur={handleBlur}
       error={useFieldError()}
     />

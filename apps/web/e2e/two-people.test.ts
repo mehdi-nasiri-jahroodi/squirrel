@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import type { Page } from "playwright";
 import { amount, editForm, inEditForm, inForm, message } from "./expense-form-page.ts";
+import { readCells } from "./expenses-page.ts";
 import { homePage } from "./home-page.ts";
 import { createHome, heading, inviteSam, register } from "./joining-steps.ts";
 import { openApp, openSecondBrowser } from "./open-app.ts";
@@ -9,9 +10,8 @@ import { button } from "./sign-in-page.ts";
 // Two adults with the same expense, in two browsers and with the real API.
 const getPage = openApp();
 
-const readRows = (page: Page) => page.getByRole("main").getByRole("listitem").allInnerTexts();
 const row = (page: Page, text: string) =>
-  page.getByRole("main").getByRole("button", { name: text });
+  page.getByRole("main").getByRole("row").filter({ hasText: text });
 
 async function openRow(page: Page, text: string) {
   await row(page, text).click();
@@ -72,7 +72,7 @@ test("of two people with the same expense, the second is told, whatever the firs
   await button(alex, "Undo").click();
   await message(alex, "€35.00 is back").waitFor();
   await row(alex, "€35.00").waitFor();
-  expect(await readRows(alex)).toEqual(["Groceries\nAlex\n€35.00"]);
+  expect(await readCells(alex)).toEqual([["Today", "Groceries", "", "Alex", "Everyone", "€35.00"]]);
 }, 60_000);
 
 test("a lost answer to deleting is cleared up, and a refund lowers the total", async () => {
@@ -91,7 +91,10 @@ test("a lost answer to deleting is cleared up, and a refund lowers the total", a
   await refund.getByRole("button", { name: "Save", exact: true }).click();
   const total = page.locator("main [aria-live]");
   await total.getByText("€40.00").waitFor();
-  expect(await readRows(page)).toEqual(["Shopping\nAlex\n-€20.00", "Shopping\nAlex\n€60.00"]);
+  expect(await readCells(page)).toEqual([
+    ["Today", "Shopping", "", "Alex", "Everyone", "-€20.00"],
+    ["Today", "Shopping", "", "Alex", "Everyone", "€60.00"],
+  ]);
 
   // It is deleted, but the answer never arrives.
   await page.evaluate(() => {

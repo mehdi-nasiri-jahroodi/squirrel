@@ -31,6 +31,20 @@ export const month = (page: Page, name: string) =>
 export const readAddress = (page: Page) => page.evaluate(() => location.pathname + location.search);
 export const readPeriod = (address: string) => Object.fromEntries(new URL(address).searchParams);
 
+// A window below 1024 px shows the list, a wider one the table.
+export const LIST_WIDTH = { width: 1000, height: 740 };
+// Opens an expense, in the list and in the table.
+export const openers = (page: Page) =>
+  page.getByRole("main").locator("li button, th[scope=row] button");
+
+// The words of each expense, in the list and in the table.
+export const readRows = (page: Page) =>
+  page.getByRole("main").locator("li, tr:has(th[scope=row])").allInnerTexts();
+
+// The same for the table, each value by itself.
+export const readCells = async (page: Page) =>
+  (await readRows(page)).map((row) => row.split("\t").map((cell) => cell.trim()));
+
 // The title is there before the expenses are. Needed after everything that loads another month.
 export const waitForExpenses = (page: Page) => page.getByText("Total spent").waitFor();
 

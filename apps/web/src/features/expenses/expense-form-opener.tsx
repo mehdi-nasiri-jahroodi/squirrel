@@ -3,7 +3,10 @@ import type { Expense } from "@squirrel/schemas";
 import { createContext, type ReactNode, use, useState } from "react";
 import { ExpenseForm, type ExpenseFormPurpose } from "./expense-form";
 
-type Opener = { addExpense: () => void; changeExpense: (expense: Expense) => void };
+type Opener = {
+  addExpense: () => void;
+  changeExpense: (expense: Expense) => void;
+};
 
 const OpenerContext = createContext<Opener | null>(null);
 

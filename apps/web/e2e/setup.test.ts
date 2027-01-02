@@ -167,7 +167,7 @@ test("a home that cannot be loaded says so and can try again", async () => {
   await page.unroute("**/api/households/home-of-alex");
   await signInAs(page, "Alex");
   await button(page, "Try again").click();
-  await page.getByText("Rent", { exact: true }).waitFor();
+  await page.getByRole("main").getByRole("button", { name: "Rent" }).waitFor();
 }, 30_000);
 
 test("without a connection, the form says so and keeps everything", async () => {
