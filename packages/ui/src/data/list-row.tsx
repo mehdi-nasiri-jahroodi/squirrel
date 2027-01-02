@@ -41,6 +41,19 @@ export type ListRowProps = ListRowBasics &
       }
   );
 
+function RowStart({
+  icon,
+  leading,
+  isLoading,
+}: {
+  icon: IconName | undefined;
+  leading: ReactNode;
+  isLoading: boolean;
+}) {
+  if (isLoading) return <Spinner />;
+  return leading ?? (icon && <Icon name={icon} />);
+}
+
 function RowEnd({
   value,
   isValueMuted = false,
@@ -77,7 +90,7 @@ export function ListRow({
   const look = `joined-corners flex min-h-16 w-full items-center gap-3.5 bg-surface px-4 py-2.5 text-start ${color}`;
   const content = (
     <>
-      {isLoading ? <Spinner /> : (leading ?? (icon && <Icon name={icon} />))}
+      <RowStart icon={icon} leading={leading} isLoading={isLoading} />
       <span className="grid min-w-0 flex-1">
         <span className="font-bold wrap-anywhere">{title}</span>
         {help && <span className="text-sm wrap-anywhere text-text-muted">{help}</span>}
