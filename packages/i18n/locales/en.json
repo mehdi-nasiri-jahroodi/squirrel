@@ -366,6 +366,12 @@
     "back": {
       "action": "Back"
     },
+    "calendar": {
+      "error": "The calendar could not be loaded."
+    },
+    "calendar_again": {
+      "error": "The calendar still could not be loaded. Check your connection, or reload the page."
+    },
     "cancel": {
       "action": "Cancel"
     },
@@ -386,6 +392,9 @@
     "loading": {
       "label": "Loading"
     },
+    "marked_day": {
+      "label": "{{day}}, {{mark}}"
+    },
     "message": {
       "label": "Message"
     },
@@ -395,8 +404,23 @@
     "navigation": {
       "label": "Main"
     },
+    "next_month": {
+      "action": "Next month"
+    },
+    "next_year": {
+      "action": "Next year"
+    },
+    "previous_month": {
+      "action": "Previous month"
+    },
+    "previous_year": {
+      "action": "Previous year"
+    },
     "show": {
       "action": "Show {{title}}"
+    },
+    "today": {
+      "label": "Today"
     },
     "try_again": {
       "action": "Try again"

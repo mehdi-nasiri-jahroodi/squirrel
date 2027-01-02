@@ -16,6 +16,18 @@ test.each([
   ["long", "January 2027"],
   ["short", "Jan 2027"],
   ["name", "January"],
+  ["short_name", "Jan"],
+  ["year", "2027"],
 ] as const)("a month in its %s form is shown as %s", (parts, text) => {
   expect(formatMonth("2027-01", "en", parts)).toBe(text);
+});
+
+test.each([
+  ["long", "Friday 15 January"],
+  ["short", "15 Jan"],
+  ["short_with_year", "15 Jan 2027"],
+  ["day", "15"],
+  ["weekday", "Fri"],
+] as const)("a calendar date in its %s form is shown as %s", (parts, text) => {
+  expect(formatCalendarDate("2027-01-15", "en", parts)).toBe(text);
 });

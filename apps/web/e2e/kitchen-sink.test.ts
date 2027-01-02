@@ -74,6 +74,9 @@ test.each([
     const page = getPage();
     await page.getByRole("radio", { name: theme }).click();
     await page.getByRole("radio", { name: direction }).click();
+    // The calendars are loaded a moment later than the page.
+    await page.getByRole("grid", { name: "Or one day in January" }).waitFor();
+    await page.getByRole("grid", { name: "Budget month February" }).waitFor();
 
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([]);

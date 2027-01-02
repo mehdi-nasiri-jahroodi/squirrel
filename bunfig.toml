@@ -18,7 +18,7 @@ ignorePatterns = ["docs/", "apps/api/migrations/"]
 "no-restricted-imports" = [
   "error",
   { patterns = [
-    { group = ["@radix-ui/*", "radix-ui", "react-day-picker", "@material-symbols/*"], message = "Only packages/ui imports these. Use our own components." },
+    { group = ["@radix-ui/*", "radix-ui", "@daypicker/*", "react-day-picker", "@material-symbols/*"], message = "Only packages/ui imports these. Use our own components." },
   ] },
 ]
 
@@ -34,7 +34,7 @@ files = ["**/*.routes.ts"]
 "no-restricted-imports" = [
   "error",
   { patterns = [
-    { group = ["@radix-ui/*", "radix-ui", "react-day-picker", "@material-symbols/*"], message = "Only packages/ui imports these. Use our own components." },
+    { group = ["@radix-ui/*", "radix-ui", "@daypicker/*", "react-day-picker", "@material-symbols/*"], message = "Only packages/ui imports these. Use our own components." },
     { group = ["*.queries", "*.queries.ts", "drizzle-orm", "drizzle-orm/*"], message = "Routes call a service. Only queries talk to the database." },
   ] },
 ]

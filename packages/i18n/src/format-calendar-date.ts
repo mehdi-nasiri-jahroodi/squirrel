@@ -4,14 +4,27 @@ import { dateLocale } from "./date-locale";
 // A calendar date has no time zone. Read and shown in UTC, it is the same day on every device.
 const timeZone = "UTC";
 
-// "Friday 15 January". Without the year, which stands above the list.
-export function formatCalendarDate(date: CalendarDate, locale: string) {
-  return new Intl.DateTimeFormat(dateLocale(locale), {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    timeZone,
-  }).format(new Date(`${date}T00:00Z`));
+const DATE_PARTS = {
+  // "Friday 15 January". Without the year, which stands above the list.
+  long: { weekday: "long", day: "numeric", month: "long" },
+  // "15 Jan"
+  short: { day: "numeric", month: "short" },
+  // "15 Jan 2026"
+  short_with_year: { day: "numeric", month: "short", year: "numeric" },
+  // "15"
+  day: { day: "numeric" },
+  // "Fri"
+  weekday: { weekday: "short" },
+} as const;
+
+export function formatCalendarDate(
+  date: CalendarDate,
+  locale: string,
+  parts: keyof typeof DATE_PARTS = "long",
+) {
+  return new Intl.DateTimeFormat(dateLocale(locale), { ...DATE_PARTS[parts], timeZone }).format(
+    new Date(`${date}T00:00Z`),
+  );
 }
 
 const MONTH_PARTS = {
@@ -21,6 +34,10 @@ const MONTH_PARTS = {
   short: { month: "short", year: "numeric" },
   // "January"
   name: { month: "long" },
+  // "Jan"
+  short_name: { month: "short" },
+  // "2027"
+  year: { year: "numeric" },
 } as const;
 
 export function formatMonth(

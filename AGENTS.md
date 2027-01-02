@@ -79,7 +79,7 @@ Never create or change a cost, such as a plan, subscription, payment method, dom
 
 ## Stack
 
-TypeScript everywhere. Bun 1.5 (pinned), Turborepo, Hono on Cloudflare Workers, Cloudflare D1, Drizzle, Zod, Better Auth, React, Vite, TanStack Query, TanStack Form, TanStack Router, Tailwind, Radix, React DayPicker (from Phase 5), i18next. Do not replace any of these or add an overlapping library without asking.
+TypeScript everywhere. Bun 1.5 (pinned), Turborepo, Hono on Cloudflare Workers, Cloudflare D1, Drizzle, Zod, Better Auth, React, Vite, TanStack Query, TanStack Form, TanStack Router, Tailwind, Radix, React DayPicker (installed as `@daypicker/react`), i18next. Do not replace any of these or add an overlapping library without asking.
 
 - Use Bun for install, scripts, tests, type check, lint and format. Do not add ESLint, Prettier, Jest or Vitest.
 - Keep Node LTS installed: the Cloudflare CLI needs it.

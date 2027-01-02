@@ -1,6 +1,6 @@
 # Notes for the next session
 
-**Last step (2027-01-02):** Phase 5, step 3: navigation and the month list, which replace "Our home". Next: step 4, the calendars in `packages/ui`. Still open from Phase 4: step 6 with the owner, a real invite between two phones and the computing times. Still open from Phase 3: measure a Google sign-in. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
+**Last step (2027-01-02):** Phase 5, step 4: the calendars in `packages/ui`, shown in the kitchen sink. Next: step 5, adding an expense. Still open from Phase 4: step 6 with the owner, a real invite between two phones and the computing times. Still open from Phase 3: measure a Google sign-in. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
 
 Things an agent needs to know that fit in no other document. The rule is in `AGENTS.md`, section "Keep the docs up to date". Correct or delete a note that is no longer true.
 
@@ -28,3 +28,4 @@ Things an agent needs to know that fit in no other document. The rule is in `AGE
 - **Computing time of one request (2027-01-01):** `wrangler tail squirrel --format json` shows `cpuTime` and `outcome`; the login of `cf` has no access to logs. It needs several seconds to connect. Its output holds IP addresses, so keep only the times. Wrangler needs the owner's yes for this.
 - **Our own Durable Object (2027-01-01):** it is reached through `ctx.exports` in `index.ts`, as Cloudflare advises, and not through a binding. Tests that call the app directly get a stand-in from `buildBindings`. Its `jurisdiction("eu")` works only on Cloudflare; the local server answers with an error. So `auth.ts` uses it only with an https `APP_URL`, and only the live app can prove it, as it did on 2027-01-01.
 - **Title of a page (2027-01-02):** a new `title` of `Page` moves the focus to the page. So the title of Expenses names the home and not the month, or the arrows would lose the focus.
+- **React DayPicker (2027-01-02):** only `day-grid.tsx` may import it, and only `use-day-grid.ts` may load that file, or the calendar ends up in the first download. Dates become `Date` only inside `day-grid.tsx`, through `calendar-dates.ts`. The library has English labels of its own, so a new part of it needs its label in `labels`.
