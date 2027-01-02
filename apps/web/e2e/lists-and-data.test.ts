@@ -23,8 +23,8 @@ function readCorners(surface: Locator) {
 
 test("the rows of a list share their corners", async () => {
   const page = getPage();
-  const first = page.getByRole("button", { name: /^Supermarket/ });
-  const middle = page.getByRole("button", { name: /^Returned shoes/ });
+  const first = page.getByRole("button", { name: /^Supermarket ./ });
+  const middle = page.getByRole("button", { name: /^Returned shoes ./ });
   const last = page.getByRole("button", { name: "Add one" });
   expect(await readCorners(first)).toEqual(FIRST);
   expect(await readCorners(middle)).toEqual(MIDDLE);
@@ -102,9 +102,22 @@ test("screen readers hear a name, not the letter of the avatar", async () => {
 test("the row for adding stands below the titles and stays there when sorted", async () => {
   const table = getPage().getByRole("table", { name: "Expenses in January" });
   await table.getByRole("button", { name: "Amount" }).click();
-  const rows = await table.getByRole("row").allTextContents();
-  expect(rows.at(0)).toContain("Expense");
-  expect(rows.at(1)).toContain("What did you buy?");
+  const rows = table.getByRole("row");
+  expect(await rows.nth(0).textContent()).toContain("Expense");
+  await rows.nth(1).getByPlaceholder("What did you buy?").waitFor();
+}, 30_000);
+
+test("a row of the table opens with a click anywhere and with the keyboard", async () => {
+  const page = getPage();
+  const table = page.getByRole("table", { name: "Expenses in January" });
+  await table.getByText("€68.00").click();
+  await page.getByText("Opened from the table: Fuel").waitFor();
+  await table.getByRole("button", { name: "Pizza" }).focus();
+  await page.keyboard.press("Enter");
+  await page.getByText("Opened from the table: Pizza").waitFor();
+  // What is typed in the first row opens nothing.
+  await table.getByRole("textbox", { name: "Name of the new expense" }).click();
+  await page.getByText("Opened from the table: Pizza").waitFor();
 }, 30_000);
 
 test("the last choice of a radio group in a form is round at the end", async () => {

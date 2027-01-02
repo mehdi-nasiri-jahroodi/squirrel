@@ -1,9 +1,11 @@
 import { expect, test } from "bun:test";
+import { LIST_WIDTH } from "./expenses-page.ts";
 import { chooseInProfile, homePage } from "./home-page.ts";
 import {
   amount,
   answerSaving,
   form,
+  inDialog,
   inForm,
   message,
   OAK,
@@ -13,7 +15,7 @@ import {
   PHONE,
 } from "./expense-form-page.ts";
 import { openApp } from "./open-app.ts";
-import { button, field, hasFocus } from "./sign-in-page.ts";
+import { button, hasFocus } from "./sign-in-page.ts";
 import { homeId, signInAs } from "./signed-in-as.ts";
 
 // Filling in the form for a new expense. What happens on saving is in saving-expense.test.ts.
@@ -89,7 +91,7 @@ test("the details can be changed on a phone: only adults pay, and everyone can b
   await people.getByRole("button", { name: "Mika" }).click();
   await form(page).getByLabel("Date").click();
   await page.getByRole("button", { name: "Friday 15 January", exact: true }).click();
-  await field(page, "Shop or note").fill("  Returned shoes ");
+  await inDialog(page, "Shop or note").fill("  Returned shoes ");
   await form(page).getByRole("switch", { name: "Refund" }).click();
   await amount(page).fill("25");
   await inForm(page, "Shopping").click();
@@ -237,6 +239,8 @@ test("a form that is open when the home changes does not stay open for the other
 
 test("an empty month offers to add an expense", async () => {
   const page = getPage();
+  // A wider window has the first row of the table for this.
+  await page.setViewportSize(LIST_WIDTH);
   await signInAs(page, "Alex", [{ name: OAK, expenses: [] }]);
   await page.goto(PATH);
   await page.getByText("No expenses in").waitFor();

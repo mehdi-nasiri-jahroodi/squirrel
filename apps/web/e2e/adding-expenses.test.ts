@@ -1,20 +1,22 @@
 import { expect, test } from "bun:test";
 import type { Page } from "playwright";
+import { fillEntry } from "./expense-entry-page.ts";
+import { inDialog } from "./expense-form-page.ts";
+import { readCells } from "./expenses-page.ts";
 import { createHome, register } from "./joining-steps.ts";
 import { openApp } from "./open-app.ts";
-import { button, field } from "./sign-in-page.ts";
+import { button } from "./sign-in-page.ts";
 
 // Adding with the real API and the real database.
 const getPage = openApp();
 
 const form = (page: Page) => page.getByRole("dialog", { name: "Add expense" });
-const readRows = (page: Page) => page.getByRole("main").getByRole("listitem").allInnerTexts();
 const waitForTotal = (page: Page, total: string) =>
   page.locator("main [aria-live]").getByText(total, { exact: true }).waitFor();
 
 async function add(page: Page, amount: string, category: string, isRefund = false) {
   await button(page, "Add expense").first().click();
-  await field(page, "Amount").fill(amount);
+  await inDialog(page, "Amount").fill(amount);
   await form(page).getByRole("button", { name: category, exact: true }).click();
   if (isRefund) await form(page).getByRole("switch", { name: "Refund" }).click();
   await form(page).getByRole("button", { name: "Save", exact: true }).click();
@@ -31,12 +33,15 @@ test("an expense is added, lowered by a refund, and undone", async () => {
   await waitForTotal(page, "€60.00");
   await add(page, "20.50", "Shopping", true);
   await waitForTotal(page, "€39.50");
-  expect(await readRows(page)).toEqual(["Shopping\nAlex\n-€20.50", "Shopping\nAlex\n€60.00"]);
+  expect(await readCells(page)).toEqual([
+    ["Today", "Shopping", "", "Alex", "Everyone", "-€20.50"],
+    ["Today", "Shopping", "", "Alex", "Everyone", "€60.00"],
+  ]);
 
   await button(page, "Undo").click();
   await waitForTotal(page, "€60.00");
   await page.getByRole("listitem").filter({ hasText: "-€20.50 removed" }).waitFor();
-  expect(await readRows(page)).toEqual(["Shopping\nAlex\n€60.00"]);
+  expect(await readCells(page)).toEqual([["Today", "Shopping", "", "Alex", "Everyone", "€60.00"]]);
 
   // The category used most is now the first one.
   await button(page, "Add expense").click();
@@ -64,7 +69,7 @@ test("when the answer is lost, Try again finds the saved expense, and it is ther
     });
   });
   await button(page, "Add expense").first().click();
-  await field(page, "Amount").fill("5");
+  await inDialog(page, "Amount").fill("5");
   await form(page).getByRole("button", { name: "Car", exact: true }).click();
   const save = form(page).getByRole("button", { name: "Save", exact: true });
   await save.click();
@@ -75,8 +80,28 @@ test("when the answer is lost, Try again finds the saved expense, and it is ther
   await form(page).waitFor({ state: "detached" });
   await page.getByRole("listitem").filter({ hasText: "€5.00 saved" }).waitFor();
   await waitForTotal(page, "€5.00");
-  expect(await readRows(page)).toEqual(["Car\nAlex\n€5.00"]);
+  expect(await readCells(page)).toEqual([["Today", "Car", "", "Alex", "Everyone", "€5.00"]]);
 
   await button(page, "Undo").click();
   await page.getByText("No expenses in").waitFor();
+}, 30_000);
+
+test("the first row of the table adds several expenses, and Undo takes the last one back", async () => {
+  const page = getPage();
+  await page.goto("/register");
+  await register(page, "kim@example.com");
+  await createHome(page, "Lake house");
+  await page.getByText("No expenses in").waitFor();
+  await fillEntry(page, "Fuel", "60");
+  await page.keyboard.press("Enter");
+  await waitForTotal(page, "€60.00");
+  await fillEntry(page, "Bread", "3.20", "Groceries");
+  await page.keyboard.press("Enter");
+  await waitForTotal(page, "€63.20");
+  expect(await readCells(page)).toEqual([
+    ["Today", "Groceries", "Bread", "Alex", "Everyone", "€3.20"],
+    ["Today", "Car", "Fuel", "Alex", "Everyone", "€60.00"],
+  ]);
+  await button(page, "Undo").click();
+  await waitForTotal(page, "€60.00");
 }, 30_000);

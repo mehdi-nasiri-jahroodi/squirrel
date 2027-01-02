@@ -1,5 +1,6 @@
 import type { Page, Route } from "playwright";
-import { button, field } from "./sign-in-page.ts";
+import { openers } from "./expenses-page.ts";
+import { button } from "./sign-in-page.ts";
 import { buildExpense, type HomeOfPerson, homeId, signInAs } from "./signed-in-as.ts";
 
 // The form for a new expense, in a home with invented answers.
@@ -11,7 +12,10 @@ export const SAM = { id: "sam", displayName: "Sam", type: "adult" } as const;
 const MIKA = { id: "mika", displayName: "Mika", type: "child" } as const;
 
 export const form = (page: Page) => page.getByRole("dialog", { name: "Add expense" });
-export const amount = (page: Page) => field(page, "Amount");
+// The first row of the table has the same fields.
+export const inDialog = (page: Page, name: string) =>
+  page.getByRole("dialog").getByRole("textbox", { name, exact: true });
+export const amount = (page: Page) => inDialog(page, "Amount");
 export const inForm = (page: Page, name: string) =>
   form(page).getByRole("button", { name, exact: true });
 // A message stands on the page twice for a moment, once for screen readers.
@@ -39,7 +43,7 @@ export async function openOak(page: Page, settings: Partial<HomeOfPerson> = {}, 
   await page.clock.setFixedTime(new Date("2027-01-16T12:00Z"));
   await signInAs(page, "Alex", [{ name: OAK, others: [SAM, MIKA], ...settings }]);
   await page.goto(path);
-  await page.getByRole("main").getByRole("listitem").first().waitFor();
+  await page.getByRole("main").locator("li, th[scope=row]").first().waitFor();
   return page;
 }
 
@@ -56,7 +60,7 @@ export const inEditForm = (page: Page, name: string) =>
 
 export async function openLunch(page: Page, settings: Partial<HomeOfPerson> = {}) {
   await openOak(page, { expenses: [LUNCH], ...settings });
-  await page.getByRole("main").getByRole("listitem").first().getByRole("button").click();
+  await openers(page).first().click();
   await editForm(page).waitFor();
   return page;
 }

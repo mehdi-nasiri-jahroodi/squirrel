@@ -4,6 +4,7 @@ import { expect, test } from "bun:test";
 import type { Page } from "playwright";
 import {
   EXPENSES,
+  LIST_WIDTH,
   month,
   OAK,
   openExpenses as openPage,
@@ -17,7 +18,7 @@ import { openApp } from "./open-app.ts";
 import { button, hasFocus } from "./sign-in-page.ts";
 import { buildExpense } from "./signed-in-as.ts";
 
-// The expenses of a month.
+// The expenses of a month. The tests about rows are about the list; expense-table.test.ts has the table.
 const getPage = openApp();
 const openExpenses = async (...settings: OpenSettings) => {
   const page = getPage();
@@ -26,6 +27,7 @@ const openExpenses = async (...settings: OpenSettings) => {
 type OpenSettings = Parameters<typeof openPage> extends [Page, ...infer Rest] ? Rest : never;
 
 test("expenses of the real API are shown in their month, and only there", async () => {
+  await getPage().setViewportSize(LIST_WIDTH);
   const page = getPage();
   await page.goto("/register");
   await register(page, "alex@example.com");
@@ -71,6 +73,7 @@ test("expenses of the real API are shown in their month, and only there", async 
 }, 30_000);
 
 test("rows stand under their day, with a total for each day and the month", async () => {
+  await getPage().setViewportSize(LIST_WIDTH);
   const { page, period } = await openExpenses("2027-01-16T12:00Z");
   await month(page, "January 2027").waitFor();
   expect(period).toEqual({ start: "2027-01-01", end: "2027-01-31" });
@@ -84,6 +87,7 @@ test("rows stand under their day, with a total for each day and the month", asyn
 });
 
 test("a payer who is not loaded yet leaves no empty comma", async () => {
+  await getPage().setViewportSize(LIST_WIDTH);
   const unknown = { paidBy: "new-person", date: "2027-01-16", amountMinor: 1200 };
   const { page } = await openExpenses("2027-01-16T12:00Z", {
     expenses: [buildExpense(OAK, { ...unknown, description: "Lunch" }), buildExpense(OAK, unknown)],

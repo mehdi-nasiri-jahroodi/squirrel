@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import type { Page } from "playwright";
 import {
+  inDialog,
   amount,
   answerExisting,
   answerSaving,
@@ -14,8 +15,9 @@ import {
   refuse,
   SAM,
 } from "./expense-form-page.ts";
+import { openers } from "./expenses-page.ts";
 import { openApp } from "./open-app.ts";
-import { button, field, hasFocus } from "./sign-in-page.ts";
+import { button, hasFocus } from "./sign-in-page.ts";
 
 // Changing an expense, with invented answers. Deleting is in deleting-expense.test.ts, and the real
 // API in two-people.test.ts.
@@ -47,7 +49,7 @@ test("a tap on a row opens it with its values, and saving sends the whole form w
   // A phone must not cover the filled form with its keyboard.
   expect(await hasFocus(amount(page))).toBe(false);
   expect(await inEditForm(page, "Dining out").getAttribute("aria-pressed")).toBe("true");
-  expect(await field(page, "Shop or note").inputValue()).toBe("Lunch");
+  expect(await inDialog(page, "Shop or note").inputValue()).toBe("Lunch");
   await editForm(page).getByLabel("Date").getByText("15").waitFor();
 
   await amount(page).fill("12");
@@ -62,7 +64,7 @@ test("with only the keyboard, a row is opened and saved, and the focus returns t
   await answerExisting(page);
   await page.keyboard.press("Escape");
   await editForm(page).waitFor({ state: "detached" });
-  const row = page.getByRole("main").getByRole("button", { name: "Lunch" });
+  const row = openers(page).first();
   await row.focus();
   await page.keyboard.press("Enter");
   await amount(page).fill("12");
@@ -86,7 +88,7 @@ test("an old expense keeps a category and a person that the home does not list a
   const sent = await answerExisting(page);
   expect(await inEditForm(page, "Not listed").getAttribute("aria-pressed")).toBe("true");
   await editForm(page).getByLabel("Paid by").getByText("Not listed").waitFor();
-  await field(page, "Shop or note").fill("Dinner");
+  await inDialog(page, "Shop or note").fill("Dinner");
   await inEditForm(page, "Save").click();
   await message(page, "€34.20 saved").waitFor();
   const { id: _oldId, ...content } = old;

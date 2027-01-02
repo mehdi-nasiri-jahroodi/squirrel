@@ -2,6 +2,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "bun:test";
 import type { Page } from "playwright";
 import {
+  LIST_WIDTH,
   month,
   OAK,
   openExpenses,
@@ -9,6 +10,7 @@ import {
   PHONE,
   readAddress,
   readPeriod,
+  readRows,
   waitForExpenses,
 } from "./expenses-page.ts";
 import { openApp } from "./open-app.ts";
@@ -22,7 +24,6 @@ const NOW = "2027-01-16T12:00Z";
 const calendar = (page: Page) => page.getByRole("dialog", { name: "Choose a month or a day" });
 const inCalendar = (page: Page, name: string) =>
   calendar(page).getByRole("button", { name, exact: true });
-const readRows = (page: Page) => page.getByRole("main").getByRole("listitem").allInnerTexts();
 const readTotal = (page: Page) => page.locator("main [aria-live]").innerText();
 
 async function openCalendar(page: Page, title: string) {
@@ -52,6 +53,7 @@ test("a month of another year is chosen, and its days can be chosen next", async
 
 test("one day shows only its rows and its total, and one button leads back to the month", async () => {
   const page = getPage();
+  await page.setViewportSize(LIST_WIDTH);
   await openExpenses(page, NOW);
   await openCalendar(page, "January 2027");
   expect(await calendar(page).getByRole("button", { name: "has expenses" }).count()).toBe(2);

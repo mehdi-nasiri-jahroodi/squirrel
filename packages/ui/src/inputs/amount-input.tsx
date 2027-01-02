@@ -54,7 +54,9 @@ export function AmountInput({
   const look = chooseLook(isLarge, value.length);
 
   return (
-    <div className={`grid gap-1.5 ${isLarge ? "justify-items-center" : ""}`}>
+    <div
+      className={`grid gap-1.5 ${isLarge ? "justify-items-center" : "grid-cols-[minmax(0,1fr)]"}`}
+    >
       {/* An amount reads from left to right in every language. */}
       <label
         dir="ltr"
@@ -77,11 +79,18 @@ export function AmountInput({
           className="field-sizing-content max-w-full min-w-0 caret-brand-text outline-none placeholder:text-inherit"
         />
       </label>
-      <FieldMessage id={messageId} help={help} error={error} />
-      {/* Always there, because screen readers only notice a change inside of it. */}
-      <p id={hintId} role="status" className="px-1 text-sm muted empty:sr-only">
-        {hint}
-      </p>
+      {/* The small one is narrow and ends its row, so its words reach over the space before it. */}
+      <div
+        className={
+          isLarge ? "contents" : "grid w-max max-w-96 justify-items-end justify-self-end text-end"
+        }
+      >
+        <FieldMessage id={messageId} help={help} error={error} />
+        {/* Always there, because screen readers only notice a change inside of it. */}
+        <p id={hintId} role="status" className="px-1 text-sm muted empty:sr-only">
+          {hint}
+        </p>
+      </div>
     </div>
   );
 }

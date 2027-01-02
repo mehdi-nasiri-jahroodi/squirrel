@@ -4,13 +4,12 @@ import {
   useAddExpense,
   useReloadHome,
 } from "@squirrel/api-client";
-import { useTranslation } from "@squirrel/i18n";
-import type { CalendarDate, Expense, NewExpense } from "@squirrel/schemas";
+import type { CalendarDate, Currency, Expense, NewExpense } from "@squirrel/schemas";
 import { useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { checkOnSave, useAppForm } from "../../shared/form/use-app-form";
-import { expenseFormSchema } from "./expense-form-schema";
-import { emptyValues, refundValuesOf } from "./expense-form-values";
+import { expenseFormSchema, type ExpenseFormValues } from "./expense-form-schema";
+import { emptyValues } from "./expense-form-values";
 import { useClosedFormMessages } from "./use-closed-form-messages";
 import { useSavedMessage } from "./use-saved-message";
 import { useSending } from "./use-sending";
@@ -27,21 +26,26 @@ function useOpenExpenses(householdId: string) {
 
 type ExpenseFormSettings = {
   home: Household;
-  refundOf: Expense | undefined;
-  today: CalendarDate;
+  // Called once, for what the form holds when it opens.
+  start: () => ExpenseFormValues;
+  currency: Currency;
   isOpen: boolean;
-  onClose: () => void;
-};
+} & (
+  | { onClose: () => void; nextDate?: never }
+  // The first row of the table is always there. Instead of closing, it starts again with this day.
+  | { onClose?: never; nextDate: CalendarDate }
+);
 
-export function useExpenseForm({ home, refundOf, today, isOpen, onClose }: ExpenseFormSettings) {
-  const { i18n } = useTranslation();
+export function useExpenseForm({
+  home,
+  start,
+  currency,
+  isOpen,
+  onClose,
+  nextDate,
+}: ExpenseFormSettings) {
   // One new expense. The ID stays the same for every try, so it is saved only once.
-  const [entry, setEntry] = useState(() => ({
-    id: crypto.randomUUID(),
-    values: refundOf
-      ? refundValuesOf(refundOf, home, today, i18n.language)
-      : emptyValues(home, today),
-  }));
+  const [entry, setEntry] = useState(() => ({ id: crypto.randomUUID(), values: start() }));
   const { sending, unclear, isLocked, isStillOpen, send, unlock } = useSending<NewExpense>(isOpen);
   const addsAnother = useRef(false);
   const { mutateAsync: addExpense } = useAddExpense(home.id);
@@ -49,7 +53,7 @@ export function useExpenseForm({ home, refundOf, today, isOpen, onClose }: Expen
   const sayItIsSaved = useSavedMessage(home);
   const { sayItMayBeSaved, sayItIsNotSaved } = useClosedFormMessages();
   const openExpenses = useOpenExpenses(home.id);
-  const schema = expenseFormSchema(refundOf?.currency ?? home.displayCurrency);
+  const schema = expenseFormSchema(currency);
 
   const form = useAppForm({
     defaultValues: entry.values,
@@ -58,8 +62,8 @@ export function useExpenseForm({ home, refundOf, today, isOpen, onClose }: Expen
     onSubmitInvalid: () => {
       addsAnother.current = false;
     },
-    onSubmit: async ({ value, formApi }) => {
-      const staysOpen = addsAnother.current;
+    onSubmit: async ({ value }) => {
+      const staysOpen = !onClose || addsAnother.current;
       addsAnother.current = false;
       const expense = unclear ?? { id: entry.id, ...schema.parse(value) };
       let saved: Expense;
@@ -82,25 +86,38 @@ export function useExpenseForm({ home, refundOf, today, isOpen, onClose }: Expen
         onClose();
         return;
       }
-      const next = { id: crypto.randomUUID(), values: emptyValues(home, value.date) };
-      unlock();
-      setEntry(next);
-      formApi.reset(next.values);
+      startAgain(nextDate ?? value.date);
     },
   });
+
+  // Another expense, which needs an ID of its own.
+  function startAgain(date: CalendarDate) {
+    const next = { id: crypto.randomUUID(), values: emptyValues(home, date) };
+    unlock();
+    setEntry(next);
+    form.reset(next.values);
+  }
 
   return {
     form,
     entryId: entry.id,
     isLocked,
+    isSending: sending !== null,
     isUnclear: unclear !== null,
+    startValues: entry.values,
+    // The same expense, before anything is typed.
+    startWith: (values: ExpenseFormValues) => {
+      setEntry({ ...entry, values });
+      form.reset(values);
+    },
     close: () => {
       // While it is saving, the answer that is still to come says what happened.
       if (unclear && !sending) {
         sayItMayBeSaved();
         reloadHome();
       }
-      onClose();
+      if (onClose) onClose();
+      else startAgain(nextDate);
     },
     saveAndAddAnother: (element: HTMLFormElement | null) => {
       if (form.state.isSubmitting) return;

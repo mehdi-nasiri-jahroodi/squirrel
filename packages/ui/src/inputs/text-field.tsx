@@ -21,6 +21,7 @@ export function TextField({
   help,
   error,
   icon,
+  size,
   isDisabled,
   kind = "text",
   isMultiline = false,
@@ -37,6 +38,7 @@ export function TextField({
       help={help}
       error={error}
       icon={icon}
+      size={size}
       trailingAction={
         isPassword && (
           <IconButton

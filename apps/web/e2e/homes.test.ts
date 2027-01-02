@@ -29,6 +29,15 @@ async function openList(page: Page, name: string) {
   await list(page).waitFor();
 }
 
+// The expense in the list or the table was paid by this person, so it is the one of that home.
+const waitForPayer = (page: Page, payer: string) =>
+  page
+    .getByRole("main")
+    .locator("li, tr:has(th[scope=row])")
+    .filter({ hasText: payer })
+    .first()
+    .waitFor();
+
 test.each([
   { device: "the web", size: { width: 1280, height: 740 } },
   { device: "a phone", size: PHONE },
@@ -48,7 +57,7 @@ test.each([
 
     await row(page, BEACH.name).click();
     await homePage(page, BEACH.name).waitFor();
-    await page.getByText("Alex in Beach house").waitFor();
+    await waitForPayer(page, "Alex in Beach house");
     expect(await readPath(page)).toBe(`/homes/${homeId(BEACH.name)}/expenses`);
     expect(await list(page).count()).toBe(0);
     expect(await hasFocus(homePage(page, BEACH.name))).toBe(true);
@@ -117,10 +126,10 @@ test("two tabs show two homes, also after a reload", async () => {
 
   await first.reload();
   await homePage(first, OAK.name).waitFor();
-  await first.getByText("Alex in Oak Street").waitFor();
+  await waitForPayer(first, "Alex in Oak Street");
   await second.reload();
   await homePage(second, BEACH.name).waitFor();
-  await second.getByText("Alex in Beach house").waitFor();
+  await waitForPayer(second, "Alex in Beach house");
 }, 30_000);
 
 test("leaving the form for another home leads back to the home it was opened from", async () => {
@@ -185,7 +194,7 @@ test("when the access to a home was removed, the app leads to another one", asyn
   await openList(page, OAK.name);
   await row(page, BEACH.name).click();
 
-  await page.getByText("Alex in Oak Street").waitFor();
+  await waitForPayer(page, "Alex in Oak Street");
   expect(await readPath(page)).toBe(`/homes/${homeId(OAK.name)}/expenses`);
   expect(await button(page, OAK.name).getAttribute("aria-expanded")).toBe("false");
   await openList(page, OAK.name);

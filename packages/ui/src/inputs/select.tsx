@@ -24,6 +24,7 @@ function SelectMenu<Value extends string>({
   help,
   error,
   icon,
+  size,
   isDisabled = false,
   value,
   onChange,
@@ -32,7 +33,14 @@ function SelectMenu<Value extends string>({
   placeholder,
 }: SelectProps<Value>) {
   return (
-    <Field label={label} help={help} error={error} icon={icon} trailingIcon="arrow_drop_down">
+    <Field
+      label={label}
+      help={help}
+      error={error}
+      icon={icon}
+      size={size}
+      trailingIcon="arrow_drop_down"
+    >
       {({ id, className, description }) => (
         <RadixSelect.Root
           value={value}

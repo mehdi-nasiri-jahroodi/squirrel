@@ -1,15 +1,15 @@
-import { type Household, UnclearSaveError } from "@squirrel/api-client";
+import type { Household } from "@squirrel/api-client";
 import { rankCategories } from "@squirrel/core";
 import { useTranslation } from "@squirrel/i18n";
 import type { Expense } from "@squirrel/schemas";
 import { Button, type OverlayProps, ResponsiveOverlay } from "@squirrel/ui";
 import { useId, useState } from "react";
 import { readDeviceTimeZone } from "../../shared/device-time-zone";
-import { useErrorText } from "../../shared/use-error-text";
 import { useToday } from "../../shared/use-today";
 import { ExpenseFields } from "./expense-fields";
-import { needsAMinute } from "./needs-a-minute";
+import { emptyValues, refundValuesOf } from "./expense-form-values";
 import { useExpenseForm } from "./use-expense-form";
+import { useSaveFailureText } from "./use-save-failure-text";
 
 type AddExpenseFormProps = {
   home: Household;
@@ -20,26 +20,26 @@ type AddExpenseFormProps = {
 
 // For a new expense, also for a refund. The original of a refund stays as it is.
 export function AddExpenseForm({ home, refundOf, shell }: AddExpenseFormProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const formId = useId();
   // On this device, and not in the time zone of the home: the day a person means when they pay.
   const today = useToday(readDeviceTimeZone());
   // As they were on opening, so no button moves away from under a finger.
   const [categories] = useState(() => rankCategories(home.categories));
+  function readStart() {
+    return refundOf
+      ? refundValuesOf(refundOf, home, today, i18n.language)
+      : emptyValues(home, today);
+  }
+  const currency = refundOf?.currency ?? home.displayCurrency;
   const { form, entryId, isLocked, isUnclear, close, saveAndAddAnother } = useExpenseForm({
     home,
-    refundOf,
-    today,
+    start: readStart,
+    currency,
     isOpen: shell.isOpen,
     onClose: shell.onClose,
   });
-  const readErrorText = useErrorText();
-  function describeFailure(cause: unknown) {
-    if (!(cause instanceof UnclearSaveError)) return readErrorText(cause);
-    return needsAMinute(cause)
-      ? t("expense_form.unclear_wait.error")
-      : t("expense_form.unclear.error");
-  }
+  const describeFailure = useSaveFailureText();
 
   const actions = isUnclear ? (
     <>
@@ -75,7 +75,7 @@ export function AddExpenseForm({ home, refundOf, shell }: AddExpenseFormProps) {
             form={form}
             home={home}
             categories={categories}
-            currency={refundOf?.currency ?? home.displayCurrency}
+            currency={currency}
             today={today}
             amountKey={entryId}
             isFilled={refundOf !== undefined}

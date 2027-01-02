@@ -299,6 +299,9 @@
     "clear_both": {
       "action": "Clear filters and search"
     },
+    "clear_entry": {
+      "action": "Clear row"
+    },
     "clear_filters": {
       "action": "Clear filters"
     },
@@ -320,6 +323,18 @@
     },
     "empty_day": {
       "title": "No expenses on {{day}}"
+    },
+    "entry": {
+      "action": "Add this expense"
+    },
+    "entry_category": {
+      "help": "Choose"
+    },
+    "entry_minus": {
+      "help": "For money back, use \"Add expense\"."
+    },
+    "entry_note": {
+      "help": "What did you buy?"
     },
     "filter": {
       "action": "Filter",
@@ -378,6 +393,9 @@
     },
     "show_today": {
       "action": "Go to today"
+    },
+    "table": {
+      "title": "Expenses"
     },
     "today": {
       "label": "Today"

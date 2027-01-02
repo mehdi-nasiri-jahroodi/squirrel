@@ -11,14 +11,33 @@ function readRuleError(errors: unknown) {
   return readFormError(Array.isArray(issues) ? issues.at(0) : undefined);
 }
 
+const LAYOUT_CLASSES = {
+  stacked: "grid gap-5",
+  // The first row of a Table: each field stands under the title of its column.
+  table_row: "table-columns",
+};
+
 // Above the fields: what belongs to the whole form and not to one field.
-function FormProblem({ text, cause }: { text: string; cause?: unknown }) {
+function FormProblem({
+  text,
+  cause,
+  layout,
+}: {
+  text: string;
+  cause?: unknown;
+  layout: keyof typeof LAYOUT_CLASSES;
+}) {
   const box = useRef<HTMLDivElement>(null);
   // Also when trying again fails with the same words.
   useEffect(() => box.current?.focus(), [cause]);
 
   return (
-    <div ref={box} role="alert" tabIndex={-1} className="focus-ring rounded-lg">
+    <div
+      ref={box}
+      role="alert"
+      tabIndex={-1}
+      className={`focus-ring rounded-lg ${layout === "table_row" ? "col-span-full mx-1.5 mb-2" : ""}`}
+    >
       <Banner icon="error" title={text} />
     </div>
   );
@@ -45,6 +64,9 @@ type FormProps = {
   otherFailure?: unknown;
   // Nothing can be changed, for example while it is not clear whether it is saved.
   isLocked?: boolean;
+  layout?: keyof typeof LAYOUT_CLASSES;
+  // Buttons that stand among the fields. They can still be used while the fields are locked.
+  actions?: ReactNode;
   children: ReactNode;
 };
 
@@ -54,6 +76,8 @@ export function Form({
   findFailedField,
   otherFailure,
   isLocked = false,
+  layout = "stacked",
+  actions,
   children,
 }: FormProps) {
   const { t } = useTranslation();
@@ -113,16 +137,17 @@ export function Form({
         event.stopPropagation();
         void submit(event.currentTarget);
       }}
-      className="grid gap-5"
+      className={LAYOUT_CLASSES[layout]}
     >
       {otherFailure !== undefined && (
-        <FormProblem text={readFailure(otherFailure)} cause={otherFailure} />
+        <FormProblem text={readFailure(otherFailure)} cause={otherFailure} layout={layout} />
       )}
-      {problem && isShown && <FormProblem text={problem.text} />}
+      {problem && isShown && <FormProblem text={problem.text} layout={layout} />}
       {/* Locks every field inside, also one that is added later. */}
       <fieldset ref={fields} role="presentation" disabled={isLocked} className="contents">
         {children}
       </fieldset>
+      {actions}
     </form>
   );
 }

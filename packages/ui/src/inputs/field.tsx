@@ -10,6 +10,8 @@ export type FieldBasics = {
   error?: string | undefined;
   icon?: IconName | undefined;
   isDisabled?: boolean | undefined;
+  // "small" is for a table, whose column title names the field. Only screen readers hear its label.
+  size?: "large" | "small" | undefined;
 };
 
 export type FieldControl = {
@@ -27,15 +29,35 @@ type FieldProps = Omit<FieldBasics, "isDisabled"> & {
   children: (control: FieldControl) => ReactNode;
 };
 
-// The control fills the whole surface and lies under the label, so a tap anywhere reaches it.
 const CONTROL_CLASSES =
-  "focus-ring block min-h-16 transition-colors w-full joined-corners border-2 border-transparent bg-surface pt-7 pb-2 text-start font-medium text-text placeholder:font-normal placeholder:text-text-muted aria-invalid:border-status-over disabled:cursor-not-allowed disabled:text-text-muted";
+  "focus-ring block transition-colors w-full border-2 border-transparent bg-surface text-start font-medium text-text placeholder:font-normal placeholder:text-text-muted aria-invalid:border-status-over disabled:cursor-not-allowed disabled:text-text-muted";
+
+const SIZES = {
+  large: {
+    // The control fills the whole surface and lies under the label, so a tap anywhere reaches it.
+    control: "min-h-16 joined-corners pt-7 pb-2",
+    start: "ps-4",
+    end: "pe-4",
+    endWithIcon: "pe-13",
+    icon: "inset-e-4 top-5",
+    iconSize: 24,
+  },
+  small: {
+    control: "min-h-11 rounded-md py-1",
+    start: "ps-2.5",
+    end: "pe-2.5",
+    endWithIcon: "pe-8",
+    icon: "inset-e-2 top-3",
+    iconSize: 20,
+  },
+} as const;
 
 export function Field({
   label,
   help,
   error,
   icon,
+  size = "large",
   trailingIcon,
   trailingAction,
   children,
@@ -43,8 +65,9 @@ export function Field({
   const id = useId();
   const labelId = `${id}-label`;
   const messageId = `${id}-message`;
-  const start = icon ? "ps-13 md:in-data-field-row:ps-4" : "ps-4";
-  const end = trailingIcon || trailingAction ? "pe-13" : "pe-4";
+  const look = SIZES[size];
+  const start = icon ? "ps-13 md:in-data-field-row:ps-4" : look.start;
+  const end = trailingIcon || trailingAction ? look.endWithIcon : look.end;
 
   return (
     <div className="grid grid-cols-1 content-start gap-1.5">
@@ -52,7 +75,7 @@ export function Field({
         {children({
           id,
           labelId,
-          className: `${CONTROL_CLASSES} ${start} ${end}`,
+          className: `${CONTROL_CLASSES} ${look.control} ${start} ${end}`,
           description: {
             "aria-describedby": help || error ? messageId : undefined,
             "aria-invalid": error ? true : undefined,
@@ -61,7 +84,11 @@ export function Field({
         <label
           id={labelId}
           htmlFor={id}
-          className={`pointer-events-none absolute inset-x-0 top-2.5 truncate border-x-2 border-transparent text-sm text-text-muted ${start} ${end}`}
+          className={
+            size === "small"
+              ? "sr-only"
+              : `pointer-events-none absolute inset-x-0 top-2.5 truncate border-x-2 border-transparent text-sm text-text-muted ${start} ${end}`
+          }
         >
           {label}
         </label>
@@ -71,8 +98,8 @@ export function Field({
           </span>
         )}
         {trailingIcon && (
-          <span className="pointer-events-none absolute inset-e-4 top-5">
-            <Icon name={trailingIcon} />
+          <span className={`pointer-events-none absolute ${look.icon}`}>
+            <Icon name={trailingIcon} size={look.iconSize} />
           </span>
         )}
         {trailingAction && <span className="absolute inset-e-1 top-2">{trailingAction}</span>}

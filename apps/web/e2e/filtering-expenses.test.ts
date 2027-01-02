@@ -1,7 +1,17 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "bun:test";
 import type { Page } from "playwright";
-import { EXPENSES, month, OAK, openExpenses, PHONE, readAddress, SAM } from "./expenses-page.ts";
+import {
+  EXPENSES,
+  LIST_WIDTH,
+  month,
+  OAK,
+  openExpenses,
+  PHONE,
+  readAddress,
+  readRows,
+  SAM,
+} from "./expenses-page.ts";
 import { chooseInProfile } from "./home-page.ts";
 import { openApp } from "./open-app.ts";
 import { button, hasFocus } from "./sign-in-page.ts";
@@ -22,8 +32,6 @@ const ALL = [...EXPENSES, SHOES];
 
 const openAll = (page: Page, settings: Partial<HomeOfPerson> = {}, search = "") =>
   openExpenses(page, NOW, { others: [SAM, MIKA], expenses: ALL, ...settings }, search);
-const readTitles = (page: Page) =>
-  page.locator("main section").getByRole("listitem").allInnerTexts();
 const readTotal = (page: Page) => page.locator("main [aria-live]").innerText();
 const searchField = (page: Page) => page.getByRole("searchbox", { name: "Search expenses" });
 const filters = (page: Page) => page.getByRole("group", { name: "Filters" });
@@ -37,6 +45,7 @@ async function choose(page: Page, filter: string, option: string) {
 
 test("with a category, the total is the one of the category, lowered by its refund", async () => {
   const page = getPage();
+  await page.setViewportSize(LIST_WIDTH);
   await openAll(page);
   expect(await readTotal(page)).toBe("Total spent in January\n€81.20");
   const readTop = async () => (await filters(page).boundingBox())?.y;
@@ -45,7 +54,7 @@ test("with a category, the total is the one of the category, lowered by its refu
   expect(await readTop()).toBe(top);
 
   expect(await readTotal(page)).toBe("Total spent in January\n2 of 4 expenses\n€35.00");
-  expect(await readTitles(page)).toEqual([
+  expect(await readRows(page)).toEqual([
     "Shopping\nSam, Returned shoes\n-€25.00",
     "Shopping\nAlex in Oak Street, Shoes\n€60.00",
   ]);
@@ -54,7 +63,7 @@ test("with a category, the total is the one of the category, lowered by its refu
 
   await choose(page, "Category: Shopping", "All expenses");
   await button(page, "Category").waitFor();
-  expect(await readTitles(page)).toHaveLength(4);
+  expect(await readRows(page)).toHaveLength(4);
 }, 30_000);
 
 test("filters, search and one day work together, and each can be taken away", async () => {
@@ -116,13 +125,13 @@ test("for whom tells everyone from one person, and only adults can have paid", a
   await page.keyboard.press("Escape");
   await choose(page, "Paid by", "Sam");
   await choose(page, "Paid by: Sam", "Anyone");
-  expect(await readTitles(page)).toHaveLength(4);
+  expect(await readRows(page)).toHaveLength(4);
   await choose(page, "For whom", "Everyone");
-  expect(await readTitles(page)).toHaveLength(3);
+  expect(await readRows(page)).toHaveLength(3);
   await choose(page, "For whom: Everyone", "Mika");
-  expect(await readTitles(page)).toHaveLength(1);
+  expect(await readRows(page)).toHaveLength(1);
   await choose(page, "For whom: Mika", "All expenses");
-  expect(await readTitles(page)).toHaveLength(4);
+  expect(await readRows(page)).toHaveLength(4);
 }, 30_000);
 
 test.each([
@@ -138,7 +147,7 @@ test.each([
     await searchField(page).fill(search);
     await page.getByText("No expenses found").waitFor();
     await button(page, clear).last().click();
-    expect(await readTitles(page)).toHaveLength(4);
+    expect(await readRows(page)).toHaveLength(4);
     expect(await hasFocus(page.getByRole("main"))).toBe(true);
   },
   30_000,
@@ -177,7 +186,7 @@ test("filters and search work with the keyboard alone", async () => {
   for (let step = 0; step < 4; step += 1) await page.keyboard.press("Tab");
   expect(await hasFocus(searchField(page))).toBe(true);
   await page.keyboard.type("returned");
-  expect(await readTitles(page)).toHaveLength(1);
+  expect(await readRows(page)).toHaveLength(1);
 }, 30_000);
 
 test("on a phone, one panel holds the filters, and a tap removes a chosen one", async () => {
@@ -199,7 +208,7 @@ test("on a phone, one panel holds the filters, and a tap removes a chosen one", 
   await page.getByRole("dialog", { name: "Paid by" }).getByRole("button", { name: "Sam" }).click();
   await button(page, "Show 1 expense").click();
   await panel(page).waitFor({ state: "detached" });
-  expect(await readTitles(page)).toHaveLength(1);
+  expect(await readRows(page)).toHaveLength(1);
 
   await button(page, "Category: Shopping, remove").click();
   expect(await readTotal(page)).toContain("2 of 4 expenses");
@@ -218,9 +227,9 @@ test("on a phone, a button opens the search ready to type, and closing it ends t
   await button(page, "Search").click();
   expect(await hasFocus(searchField(page))).toBe(true);
   await page.keyboard.type("supermarket");
-  expect(await readTitles(page)).toHaveLength(1);
+  expect(await readRows(page)).toHaveLength(1);
   await button(page, "Close search").click();
-  expect(await readTitles(page)).toHaveLength(4);
+  expect(await readRows(page)).toHaveLength(4);
   expect(await searchField(page).isVisible()).toBe(false);
 }, 30_000);
 
@@ -237,10 +246,10 @@ test("on a phone, a search from before stays open while its text is replaced", a
   await searchField(page).focus();
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.press("Backspace");
-  expect(await readTitles(page)).toHaveLength(4);
+  expect(await readRows(page)).toHaveLength(4);
   expect(await hasFocus(searchField(page))).toBe(true);
   await page.keyboard.type("shoes");
-  expect(await readTitles(page)).toHaveLength(2);
+  expect(await readRows(page)).toHaveLength(2);
   await button(page, "Clear").click();
   expect(await searchField(page).isVisible()).toBe(true);
 }, 30_000);

@@ -56,7 +56,17 @@ The HTML uses short names from an earlier draft for some tokens: `--primary` is 
 
 ## Expenses, Phase 5
 
-Web: [light](images/expenses-web-light.png), [dark](images/expenses-web-dark.png). A table with date, expense, category, paid by, for whom and amount. The tinted row adds an expense; it stands below the column titles, not above them as in the pictures. The phone version is under "Later drawings".
+Web: [light](images/expenses-web-light.png), [dark](images/expenses-web-dark.png). A table with date, category, note, paid by, for whom and amount. The tinted row adds an expense; it stands below the column titles, not above them as in the pictures. The phone version is under "Later drawings".
+
+Different from the pictures, in the first built version of 2027-01-02:
+
+- **The category stands before the note.** In the pictures it is the other way round. The owner decided this on 2027-01-02.
+- **The note is not a title.** Its column is called "Shop or note" and is not bold. The category is bold and has its icon, because it names the row in the list too.
+- **The button of the first row is light.** In the pictures it is filled, which would compete with "Add expense" at the top.
+- **The fields of the first row have a surface of their own,** so it can be seen that each can be changed. An empty category says "Choose", because "Category" stands above it.
+- **An empty month** has no button of its own, because the first row is there.
+
+Not drawn: a field that is missing or refused, with its words below it; the hint "For money back, use "Add expense"." after a pasted minus; the locked row after a lost answer, with "Clear row" and "Try again"; an empty month and "No expenses found" below the first row; and long names and notes, which wrap in the rows and are cut before the arrow in a field. Error texts in the tinted row are indigo with their icon, because red cannot be read there; the edge of the field is red.
 
 ## Add expense, Phase 5
 

@@ -72,11 +72,18 @@ test.each([
   60_000,
 );
 
-test.each(["light", "dark"] as const)(
-  "axe finds no mistake before deleting a changed expense in %s, and everything fits",
-  async (colorScheme) => {
+test.each([
+  { colorScheme: "light", direction: "ltr" },
+  { colorScheme: "dark", direction: "ltr" },
+  { colorScheme: "light", direction: "rtl" },
+] as const)(
+  "axe finds no mistake before deleting a changed expense in $colorScheme, $direction, and everything fits",
+  async ({ colorScheme, direction }) => {
     await getPage().emulateMedia({ colorScheme });
     const page = await openLunch(getPage());
+    await page.evaluate((dir) => {
+      document.documentElement.dir = dir;
+    }, direction);
     const changed = { ...BY_SAM, categoryId: "car", date: "2026-12-31", forWhom: SAM.id };
     await answerExisting(page, [refuse("edit_conflict", 409, changed)]);
     await inEditForm(page, "Delete").click();
