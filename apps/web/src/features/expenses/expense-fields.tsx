@@ -2,6 +2,7 @@ import type { Household } from "@squirrel/api-client";
 import { useTranslation } from "@squirrel/i18n";
 import type { CalendarDate, Currency } from "@squirrel/schemas";
 import { useSelector } from "@tanstack/react-form";
+import { useState } from "react";
 import { CategoryChoice } from "./category-choice";
 import { ExpenseDetails } from "./expense-details";
 import type { ExpenseFormApi } from "./use-expense-form";
@@ -32,6 +33,7 @@ export function ExpenseFields({
 }: ExpenseFieldsProps) {
   const { t } = useTranslation();
   const isRefund = useSelector(form.store, ({ values }) => values.isRefund);
+  const [isDetailsOpen, setIsDetailsOpen] = useState(isFilled);
 
   return (
     <>
@@ -42,6 +44,8 @@ export function ExpenseFields({
               label={t("expense_form.amount.label")}
               currency={currency}
               isRefund={isRefund}
+              // The hint names the switch for money back, so it must be in view.
+              onMinusRefused={() => setIsDetailsOpen(true)}
               autoFocus={!isFilled}
             />
           )}
@@ -58,7 +62,13 @@ export function ExpenseFields({
           </field.Group>
         )}
       </form.AppField>
-      <ExpenseDetails form={form} home={home} today={today} startsOpen={isFilled} />
+      <ExpenseDetails
+        form={form}
+        home={home}
+        today={today}
+        isOpened={isDetailsOpen}
+        onOpen={() => setIsDetailsOpen(true)}
+      />
     </>
   );
 }

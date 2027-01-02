@@ -116,6 +116,28 @@ test("a refund chosen in a wide window stays visible when the window gets narrow
   expect(await refund.isVisible()).toBe(true);
 }, 30_000);
 
+test("on a phone, the hint about a pasted minus shows the switch it names", async () => {
+  await getPage().setViewportSize(PHONE);
+  const page = await openOak(getPage());
+  const sent = await answerSaving(page);
+  await openForm(page);
+  const refund = form(page).getByRole("switch", { name: "Refund" });
+  expect(await refund.isVisible()).toBe(false);
+
+  await amount(page).fill("-25");
+  await form(page).getByText("For money back, turn on Refund.").waitFor();
+  expect(await refund.isVisible()).toBe(true);
+  expect(await inForm(page, "Change").count()).toBe(0);
+  expect(await hasFocus(amount(page))).toBe(true);
+
+  await refund.click();
+  await amount(page).fill("-25");
+  await inForm(page, "Shopping").click();
+  await inForm(page, "Save").click();
+  await message(page, "-€25.00 saved").waitFor();
+  expect(sent).toMatchObject([{ amountMinor: -2500 }]);
+}, 30_000);
+
 test("an expense can be added with only the keyboard, also with a category from More", async () => {
   const page = await openOak(getPage());
   const sent = await answerSaving(page);

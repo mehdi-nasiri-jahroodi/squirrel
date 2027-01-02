@@ -7,6 +7,10 @@ const timeZone = "UTC";
 const DATE_PARTS = {
   // "Friday 15 January". Without the year, which stands above the list.
   long: { weekday: "long", day: "numeric", month: "long" },
+  // "15 January"
+  date: { day: "numeric", month: "long" },
+  // "15 January 2027"
+  date_with_year: { day: "numeric", month: "long", year: "numeric" },
   // "15 Jan"
   short: { day: "numeric", month: "short" },
   // "15 Jan 2026"

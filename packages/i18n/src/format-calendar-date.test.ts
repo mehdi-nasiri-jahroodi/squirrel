@@ -29,6 +29,8 @@ test.each([
 
 test.each([
   ["long", "Friday 15 January"],
+  ["date", "15 January"],
+  ["date_with_year", "15 January 2027"],
   ["short", "15 Jan"],
   ["short_with_year", "15 Jan 2027"],
   ["day", "15"],

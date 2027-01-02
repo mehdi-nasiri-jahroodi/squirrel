@@ -31,19 +31,25 @@ type ExpenseListProps = {
   expenses: Expense[];
   home: Household;
   today: CalendarDate;
+  // The page names the day and its total already.
+  isOneDay: boolean;
   onOpen: (expense: Expense) => void;
 };
 
-export function ExpenseList({ expenses, home, today, onOpen }: ExpenseListProps) {
+export function ExpenseList({ expenses, home, today, isOneDay, onOpen }: ExpenseListProps) {
   const { t, i18n } = useTranslation();
   const currency = home.displayCurrency;
 
   return groupByDay(currency, expenses).map(({ date, expenses: ofDay, totalMinor }) => (
     <section key={date} className="grid gap-1">
-      <SectionHeader
-        title={date === today ? t("expenses.today.label") : formatCalendarDate(date, i18n.language)}
-        value={<Amount money={{ amountMinor: totalMinor, currency }} />}
-      />
+      {!isOneDay && (
+        <SectionHeader
+          title={
+            date === today ? t("expenses.today.label") : formatCalendarDate(date, i18n.language)
+          }
+          value={<Amount money={{ amountMinor: totalMinor, currency }} />}
+        />
+      )}
       <ListGroup>
         {ofDay.map((expense) => (
           <ExpenseRow

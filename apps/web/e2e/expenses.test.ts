@@ -2,52 +2,28 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { MAX_DESCRIPTION_LENGTH } from "@squirrel/schemas";
 import { expect, test } from "bun:test";
 import type { Page } from "playwright";
-import { homePage } from "./home-page.ts";
+import {
+  EXPENSES,
+  month,
+  OAK,
+  openExpenses as openPage,
+  PATH,
+  PHONE,
+  readAddress,
+  readPeriod,
+} from "./expenses-page.ts";
 import { createHome, register } from "./joining-steps.ts";
 import { openApp } from "./open-app.ts";
 import { button, hasFocus } from "./sign-in-page.ts";
-import { buildExpense, type HomeOfPerson, homeId, signInAs } from "./signed-in-as.ts";
+import { buildExpense } from "./signed-in-as.ts";
 
 // The expenses of a month.
 const getPage = openApp();
-const PHONE = { width: 360, height: 740 };
-const OAK = "Oak Street";
-const PATH = `/homes/${homeId(OAK)}/expenses`;
-const SAM = { id: "sam", displayName: "Sam", type: "adult" } as const;
-
-const EXPENSES = [
-  buildExpense(OAK, {
-    date: "2027-01-16",
-    amountMinor: 3420,
-    categoryId: "groceries",
-    description: "Supermarket",
-    paidBy: SAM.id,
-  }),
-  buildExpense(OAK, { date: "2027-01-16", amountMinor: 1200, categoryId: "dining_out" }),
-  buildExpense(OAK, {
-    date: "2027-01-15",
-    amountMinor: -2500,
-    categoryId: "shopping",
-    description: "Returned shoes",
-    paidBy: SAM.id,
-  }),
-];
-
-const month = (page: Page, name: string) =>
-  page.getByRole("heading", { level: 1, name, exact: true });
-const readAddress = (page: Page) => page.evaluate(() => location.pathname + location.search);
-const readPeriod = (address: string) => Object.fromEntries(new URL(address).searchParams);
-
-async function openExpenses(now: string, settings: Partial<HomeOfPerson> = {}, search = "") {
+const openExpenses = async (...settings: OpenSettings) => {
   const page = getPage();
-  // The browser is in Tehran, and the home in Berlin.
-  await page.clock.setFixedTime(new Date(now));
-  await signInAs(page, "Alex", [{ name: OAK, others: [SAM], expenses: EXPENSES, ...settings }]);
-  const request = page.waitForRequest("**/expenses?*");
-  await page.goto(PATH + search);
-  await homePage(page, OAK).waitFor();
-  return { page, period: readPeriod((await request).url()) };
-}
+  return { page, period: await openPage(page, ...settings) };
+};
+type OpenSettings = Parameters<typeof openPage> extends [Page, ...infer Rest] ? Rest : never;
 
 test("expenses of the real API are shown in their month, and only there", async () => {
   const page = getPage();
@@ -154,7 +130,7 @@ test("a month that starts on day 25 is loaded and named as the budget month", as
   await month(page, "February 2027").waitFor();
   expect(period).toEqual({ start: "2027-01-25", end: "2027-02-24" });
 
-  const request = page.waitForRequest("**/expenses?*");
+  const request = page.waitForRequest("**/api/**/expenses?*");
   await button(page, "Previous month").click();
   await month(page, "January 2027").waitFor();
   expect(readPeriod((await request).url())).toEqual({ start: "2026-12-25", end: "2027-01-24" });
@@ -201,21 +177,25 @@ test("the arrows end with the last month that exists", async () => {
   expect(await button(page, "Previous month").isDisabled()).toBe(false);
 });
 
-test("on a phone, the arrows stay in their place for every month", async () => {
-  await getPage().setViewportSize(PHONE);
-  const { page } = await openExpenses("2027-01-16T12:00Z");
-  await month(page, "January").waitFor();
-  const readTop = async () => (await button(page, "Next month").boundingBox())?.y;
-  const top = await readTop();
-  for (const name of ["Dec 2026", "Nov 2026", "Oct 2026", "Sept 2026"]) {
-    await button(page, "Previous month").click();
-    await page.getByRole("heading", { level: 1 }).getByText(name.slice(0, 3)).first().waitFor();
-    expect(await readTop()).toBe(top);
-  }
-  await page.goto(`${PATH}?month=2027-09`);
-  await month(page, "September").waitFor();
-  expect(await readTop()).toBe(top);
-}, 30_000);
+test.each([320, 360])(
+  "on a phone %p wide, the longest month stays on one line, without arrows beside it",
+  async (width) => {
+    await getPage().setViewportSize({ width, height: 740 });
+    const { page } = await openExpenses("2027-01-16T12:00Z", {}, "?month=2027-02");
+    await month(page, "February").waitFor();
+    expect(await button(page, "Next month").count()).toBe(0);
+    const readHeight = async (name: string) => (await month(page, name).boundingBox())?.height;
+    const height = await readHeight("February");
+
+    await page.goto(`${PATH}?month=2027-09`);
+    await month(page, "September").waitFor();
+    expect(await readHeight("September")).toBe(height);
+    await page.goto(`${PATH}?month=2026-09`);
+    await month(page, "Sept 2026").waitFor();
+    expect(await readHeight("Sept 2026")).toBe(height);
+  },
+  30_000,
+);
 
 test("an empty month says so", async () => {
   const { page } = await openExpenses("2027-01-16T12:00Z", { expenses: [] });

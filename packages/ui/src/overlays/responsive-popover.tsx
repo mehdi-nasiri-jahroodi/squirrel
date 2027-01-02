@@ -10,6 +10,8 @@ export type ResponsivePopoverProps = {
   trigger: ReactElement;
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
+  // Only for the web. "wide" has room for two columns, and leaves the title to screen readers.
+  size?: "small" | "wide";
   children: ReactNode;
 };
 
@@ -19,6 +21,7 @@ export function ResponsivePopover({
   trigger,
   isOpen,
   onOpenChange,
+  size = "small",
   children,
 }: ResponsivePopoverProps) {
   const isPhone = useIsPhone();
@@ -26,10 +29,14 @@ export function ResponsivePopover({
   if (!isPhone) {
     return (
       <Popover label={title} trigger={trigger} isOpen={isOpen} onOpenChange={onOpenChange}>
-        <div className="grid w-80 max-w-full gap-2">
-          <p className="px-1 text-sm text-text-muted">{title}</p>
-          {children}
-        </div>
+        {size === "wide" ? (
+          <div className="w-3xl max-w-full">{children}</div>
+        ) : (
+          <div className="grid w-80 max-w-full gap-2">
+            <p className="px-1 text-sm text-text-muted">{title}</p>
+            {children}
+          </div>
+        )}
       </Popover>
     );
   }

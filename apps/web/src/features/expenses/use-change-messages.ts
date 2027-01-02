@@ -9,7 +9,7 @@ import { formatMoney, useTranslation } from "@squirrel/i18n";
 import type { Expense } from "@squirrel/schemas";
 import { useToast } from "@squirrel/ui";
 import { useErrorText } from "../../shared/use-error-text";
-import { useSavedText } from "./use-saved-message";
+import { useSavedText, useWhereabouts } from "./use-saved-message";
 import { useUndo } from "./use-undo";
 
 export type ChangeAction = "save" | "delete";
@@ -24,6 +24,7 @@ export function useChangeMessages(home: Household) {
   const showToast = useToast();
   const readErrorText = useErrorText();
   const readSavedText = useSavedText(home);
+  const describeWhereabouts = useWhereabouts(home);
   const undo = useUndo();
   const { mutateAsync: restoreExpense } = useRestoreExpense(home.id);
 
@@ -43,7 +44,10 @@ export function useChangeMessages(home: Household) {
         title: t("expense_change.deleted.text", { amount }),
         action: undo({
           request: (mayBeSaved) => restoreExpense({ expense: deleted, mayBeSaved }),
-          readDoneText: () => t("expense_change.restored.text", { amount }),
+          describeDone: () => ({
+            title: t("expense_change.restored.text", { amount }),
+            ...describeWhereabouts(deleted),
+          }),
           unclearText: t("expense_change.restore_unclear.title", { amount }),
           tooLate: { code: "expense_deleted", text: t("expense_change.restore.error") },
         }),

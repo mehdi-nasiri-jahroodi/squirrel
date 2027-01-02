@@ -12,14 +12,14 @@ export function shiftMonth(month: BudgetMonth, count: number): BudgetMonth {
   return shifted.toISOString().slice(0, 7);
 }
 
-function dayBefore(date: CalendarDate): CalendarDate {
-  const before = new Date(`${date}T00:00Z`);
-  before.setUTCDate(before.getUTCDate() - 1);
-  return before.toISOString().slice(0, 10);
+export function shiftDay(date: CalendarDate, count: number): CalendarDate {
+  const shifted = new Date(`${date}T00:00Z`);
+  shifted.setUTCDate(shifted.getUTCDate() + count);
+  return shifted.toISOString().slice(0, 10);
 }
 
 function startWithin(calendarMonth: string, startDay: number): CalendarDate {
-  const lastDay = Number(dayBefore(`${shiftMonth(calendarMonth, 1)}-01`).slice(8));
+  const lastDay = Number(shiftDay(`${shiftMonth(calendarMonth, 1)}-01`, -1).slice(8));
   return `${calendarMonth}-${String(Math.min(startDay, lastDay)).padStart(2, "0")}`;
 }
 
@@ -38,7 +38,7 @@ export function budgetMonthPeriod(month: BudgetMonth, startDay: number): Period 
   const calendarMonth = shiftMonth(month, -monthsAhead(startDay));
   return {
     start: startWithin(calendarMonth, startDay),
-    end: dayBefore(startWithin(shiftMonth(calendarMonth, 1), startDay)),
+    end: shiftDay(startWithin(shiftMonth(calendarMonth, 1), startDay), -1),
   };
 }
 

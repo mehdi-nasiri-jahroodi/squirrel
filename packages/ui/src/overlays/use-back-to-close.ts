@@ -54,4 +54,11 @@ export function useBackToClose(isOpen: boolean, onClose: () => void) {
       matchHistorySoon();
     };
   }, [isOpen]);
+
+  // What is chosen in an overlay can change the address while it stays open, such as a month in the
+  // calendar. It then needs an entry on top of the new one, or back would undo the choice instead of
+  // closing it. In every other case this finds nothing to do.
+  useEffect(() => {
+    if (isOpen) matchHistorySoon();
+  });
 }

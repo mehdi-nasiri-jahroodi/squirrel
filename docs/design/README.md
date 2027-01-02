@@ -101,12 +101,20 @@ Each page offers only what it needs. The month name is the button in the first t
 | Expenses | A month, or one day | [web](images/expenses-calendar-web-both.png), [phone](images/expenses-calendar-phone-both.png), [after choosing a day](images/expenses-one-day-web-light.png) | 5 |
 | Report | A period of months, or any two dates | Under "Report" | 10 |
 
-- **On the web,** the arrows beside the month name still move one month at a time.
+- **On the web,** the arrows beside the month name still move one month at a time. Beside a day, they move one day.
 - **Choosing a day in Expenses** shows only that day and its total. One button returns to the whole month.
 - **A dot** marks days with expenses, and today has an outline.
 - **"Go to this month"** or **"Go to today"** returns to the present.
 - If the household's month does not start on day 1, the day calendar shows the dates of that budget month.
 - The month grid is built once and shared. Expenses adds the days; Month adds the amounts.
+
+Different from the pictures, in the first built version of Expenses:
+
+- "Show all of January" is a light button without a check mark, so only "Add expense" looks like the main action.
+- The words beside the total of a day are "Total spent on Friday 15 January".
+- "Go to today" is there on the web too. On a phone, the sheet has a title.
+
+Not drawn: a day on a phone. It has the title "15 January", and no heading above the rows, because the title and the total name the day already.
 
 **On the month page, the picker takes the place of the indigo panel.** Nothing opens on top of the page.
 
