@@ -1,7 +1,16 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "bun:test";
 import type { Page } from "playwright";
-import { month, OAK, openExpenses, PATH, PHONE, readAddress, readPeriod } from "./expenses-page.ts";
+import {
+  month,
+  OAK,
+  openExpenses,
+  PATH,
+  PHONE,
+  readAddress,
+  readPeriod,
+  waitForExpenses,
+} from "./expenses-page.ts";
 import { openApp } from "./open-app.ts";
 import { button, hasFocus } from "./sign-in-page.ts";
 import { buildExpense } from "./signed-in-as.ts";
@@ -102,6 +111,7 @@ test("Go to today opens the day of the home, not of the device", async () => {
   await openCalendar(page, "June 2025");
   await inCalendar(page, "Go to today").click();
   await month(page, "16 January 2027").waitFor();
+  await waitForExpenses(page);
   expect(await readRows(page)).toHaveLength(2);
 
   await openCalendar(page, "16 January 2027");
@@ -118,6 +128,7 @@ test("the day stays after a reload, and the back button returns to the month", a
   await month(page, "15 January 2027").waitFor();
   await page.reload();
   await month(page, "15 January 2027").waitFor();
+  await waitForExpenses(page);
   expect(await readRows(page)).toHaveLength(1);
   await page.goBack();
   await month(page, "January 2027").waitFor();

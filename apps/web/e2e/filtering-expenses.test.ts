@@ -80,6 +80,7 @@ test("filters, search and one day work together, and each can be taken away", as
   expect(await readTotal(page)).toContain("1 of 1 expense\n-€25.00");
 
   await button(page, "Show all of January").click();
+  await month(page, "January 2027").waitFor();
   expect(await readTotal(page)).toContain("1 of 4 expenses\n-€25.00");
   // Clears only the filters. The search has its own button.
   await button(page, "Clear filters").click();
