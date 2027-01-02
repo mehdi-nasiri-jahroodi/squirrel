@@ -10,7 +10,8 @@ Last updated: 2027-01-02.
 - **Done:** step 2, changing, deleting and undo in the API. Its tests prove every row of "Changing, deleting and undo", also at the same moment, archived rows when editing, and every ID of another home.
 - **Done:** step 3, both bars, "More", the profile menu, switching homes, and the month as a list with arrows and totals. Its browser tests prove the right month in the time zone of the home and with a start day of 25. That item stays open until filters and search exist, because its total must fit them too. Until step 7, the arrows are also shown on a phone, and from 1024 px the list stands in for the table of step 8.
 - **Done:** step 4, `DayCalendar`, `MonthGrid` and `DateField`, in the kitchen sink only. Browser tests prove the keyboard, right to left, a budget month from 25 January to 24 February in one grid, devices in other time zones, and that the calendar is downloaded only when it is opened.
-- **Remains:** steps 5 to 9. The owner saw the first version of "More", the profile menu and the list on the web on 2027-01-02 and accepted them.
+- **Done:** step 5, the form for a new expense, the four categories, the refund switch and "Undo". Its browser tests prove three taps plus the amount, a lost answer, two homes and only the keyboard. Open: "Save" above the keyboard of a real phone. The owner saw the first version on 2027-01-02 and changed four things: the look of a chosen category, typing too many decimals, the locked form after a lost answer, and long names. They are built; the owner has not seen them yet. What has no drawing is listed in `docs/design/README.md`.
+- **Remains:** steps 6 to 9. The owner saw the first version of "More", the profile menu and the list on the web on 2027-01-02 and accepted them.
 
 **Goal:** adding an expense takes three taps plus the amount. Everyone in the home sees the same list for the month, and can correct, delete and filter it.
 
@@ -32,6 +33,10 @@ Made by the owner on 2027-01-02:
 | Who can be chosen in "Paid by"? | Adults only; the API refuses anyone else. "For whom" offers everyone | Shorter list. Children and pets do not pay |
 | What does search look through? | Only the month or day shown | Needs no new request and always fits the total beside it |
 | What is the title of a row in the list? | Always the category. The note stands in the second line, after who paid | The owner wants the same kind of title in every row |
+| How does a chosen category look? | Light fill, border and check mark. Only "Save" looks like the main button | Two filled buttons competed with each other |
+| Where does a category from "More" stand? | In its own button beside the four. "More" stays, and is never shown as chosen | It was not clear that "More" still opens the others |
+| More decimals than the currency has? | The digit does not appear, and a quiet hint explains thousands | No red error while typing. Without the hint, someone who means 1,250 could save 1.25 |
+| What if the answer to a new expense is lost? | The form is locked until the app knows whether it is saved. "Try again" sends exactly the same | Nobody edits something that may be saved already. This replaces the question which of two versions to keep |
 
 Made in this plan, and approved with it:
 
@@ -121,9 +126,22 @@ The app creates the ID. The server inserts only if the ID is free, in one statem
 | The ID exists | Answer |
 | --- | --- |
 | In this home, with the same content | As if just saved |
-| In this home, other content, never changed since (`version` is 1) | `edit_conflict`. The first try was saved, its answer was lost, and the person has corrected the form since. Without this, the correction would be lost silently |
+| In this home, other content, never changed since (`version` is 1) | `edit_conflict`. The form never causes this, because it sends the same content until the answer is clear. It protects any other sender, such as the waiting entries of Phase 6 |
 | In this home, changed or deleted since | As if just saved. The later change stays |
 | In another home | `invalid_input` for the field `id`. Reveals nothing |
+
+**In the form,** each answer has one of three meanings:
+
+| Answer | Meaning | The form |
+| --- | --- | --- |
+| The expense | Saved | Goes on as after every save |
+| No connection, no answer within 20 seconds, a mistake of the API, or a stop by Cloudflare | Unclear | Stays locked, and offers "Try again" and "Close" |
+| Any other refusal | Not saved | Is unlocked, so the person can correct it |
+
+- **While saving, everything is locked too.** The app repeats an unclear try once by itself.
+- **After an unclear try,** only an answer about this expense settles it: the expense itself, or `invalid_input`, `category_not_found` or `member_not_found`. The API looks for the ID before it checks the content, so these three prove that nothing is saved. Others, such as `too_many_requests`, come before that and leave it unclear.
+- **Closing while it is unclear** says that the expense may have been saved, and loads the list again. If the form was closed while saving, the message waits for the answer.
+- **Changed or deleted by someone else before "Try again":** the answer has a `version` above 1. The app then says that it was saved and changed or deleted since, without an amount and without "Undo", which would take back the change of the other person. The answer does not say which of the two happened; the list shows it.
 
 ### Changing, deleting and undo
 
@@ -146,7 +164,7 @@ The app creates the ID. The server inserts only if the ID is free, in one statem
 - The server counts the categories of the **last 100 expenses** of the home, by date. It reads at most about 200 rows, however long the home exists, and needs no clock.
 - `rankCategories` in `packages/core` sorts: most used first, then Groceries, Dining out, Shopping and Car, then the order of the home.
 - **A new home** therefore shows exactly the four of the drawings.
-- "More" shows all categories in the same order. A category chosen there takes the place of the word "More".
+- "More" shows all categories in the same order. A category chosen there gets its own button beside the four, as long as it is chosen. "More" always stays.
 - The order is fixed while a form is open.
 
 ### Navigation
@@ -189,11 +207,13 @@ The app creates the ID. The server inserts only if the ID is free, in one statem
 - **On a phone** these three stand in one line with "Change", which opens the details. On the web they are always visible.
 - **"Save" must stay above the phone's keyboard.** Safari before 27.3 lets the keyboard cover the bottom of the page, and newer versions still have [an open mistake](https://bugs.webkit.org/show_bug.cgi?id=332686) with the setting for it. So the full screen panel follows `visualViewport`, the part that can be seen.
 - **With more than one home,** the form names the home under its title.
-- **Typing an amount:** letters, spaces and a minus are not accepted. A second separator or too many decimals stay visible and are refused on saving, because removing them would turn 1,250 into 1.25 silently. The message says that thousands are written without a separator.
+- **Typing an amount:** letters, spaces and a minus are not accepted. A digit beyond the decimals of the currency does not appear, and a quiet hint says "Write thousands without a separator, such as 1250." until the amount changes. Screen readers say it at once. A second separator stays visible and is refused on saving.
+- **Pasting an amount:** only one amount is accepted, with a minus or a currency around it, such as "Fr. 50" or "12,50 EUR"; both are left out. 1 250 becomes 1250. Anything else, such as 1,250 or 5-10, is refused as a whole with the same hint, and what stood there before stays.
+- **Saving checks the decimals again,** because removing a separator from 1,2.50 leaves 1,250. This is the same for every amount field of the app.
 - **Refund** is a switch and saves the amount as negative.
 - **After saving,** the form closes, Expenses opens, and a message offers "Undo". If the expense belongs to another month than the one shown, the message names its day.
 - **"Save and add another"** on the web empties the form, keeps the date, and uses a new ID.
-- **A failed save** keeps the form, its content and its ID.
+- **A failed save** keeps the form, its content and its ID. Whether it can be edited depends on the answer; see "Saving twice".
 
 ### Edit, refund and delete
 
@@ -271,7 +291,7 @@ On 2027-01-02, in a copy outside the repository, with the local database:
 - **Paid by:** a child and a pet of the same home are refused, when adding and when changing.
 - **Archived:** refused for a new expense, kept when editing, refused when changing to another archived one.
 - **Saving twice, changing, deleting and undo:** every row of the tables above, also at the same moment.
-- **Money:** a refund lowers the total of its category; 1,250 is refused with the explanation; yen without decimals; no other currency; 0.
+- **Money:** a refund lowers the total of its category; 1,250 never becomes another amount, typed or pasted, and is explained; yen without decimals; no other currency; 0.
 - **Dates:** the last evening of a month in another time zone; a start day of 25; 29 February.
 - **Log:** no amount, note or name, also for `edit_conflict`.
 - **Browser:** three taps plus the amount; two browsers with the same expense; undo after adding and deleting; "More"; filters; a day; the first row; switching homes with an open form; only the keyboard; axe in light, dark and right to left.
@@ -299,11 +319,12 @@ On 2027-01-02, in a copy outside the repository, with the local database:
 
 **Adding**
 
-- [ ] On a phone, a normal expense takes three taps plus the amount.
-- [ ] A new home shows Groceries, Dining out, Shopping and Car; later the four used most.
+- [x] On a phone, a normal expense takes three taps plus the amount.
+- [x] A new home shows Groceries, Dining out, Shopping and Car; later the four used most.
 - [ ] A refund lowers the total of its category.
-- [ ] Sending the same expense twice saves it once, and a correction after a lost answer is not lost.
-- [ ] With two homes, the form names the home.
+- [x] Sending the same expense twice saves it once. After a lost answer, nothing can be edited until it is clear whether the expense is saved.
+- [x] With two homes, the form names the home.
+- [x] 1,250 never becomes another amount without a word, typed or pasted.
 
 **Changing**
 
@@ -337,7 +358,7 @@ The decisions are in `docs/plan.md` since this file was approved: "Phase 5", "En
 | `bunfig.toml`, lint rule | The new package name |
 | `docs/design/README.md` | The list below 1024 px, 0.00, and the first versions of what was not drawn |
 | `docs/phases/phase-02.md` | `DayCalendar`, `MonthGrid` and `DateField` in the component list |
-| `docs/phases/phase-06.md` | A waiting entry can come back with `edit_conflict` |
+| `docs/phases/phase-06.md` | A waiting entry whose answer was lost may be saved already |
 | `docs/phases/phase-07.md` | The four fields, the refund of a fixed cost, the three chips, and leaving fixed costs out of `recentUses` |
 | `docs/phases/phase-11.md` | Names of archived people and categories in old expenses; showing the exact dates of a month |
 | `docs/agent-notes.md` | The note on archived rows is answered. drizzle-kit's rebuild fails when a new column is added in the same step |

@@ -85,6 +85,8 @@ test("choosing a day closes the calendar, and the field shows the day", async ()
   await findDay(calendar, "Friday 15 January").click();
   await calendar.waitFor({ state: "detached" });
   expect(await field.textContent()).toBe("15 Jan");
+  // The form is told once, and only now.
+  await page.getByText("Opened and left: 1").waitFor();
   // Another year is named, or it could be mistaken for this one.
   expect(await page.getByRole("button", { name: "Last paid" }).textContent()).toBe("31 Dec 2026");
 }, 30_000);

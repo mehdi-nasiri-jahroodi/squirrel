@@ -93,12 +93,13 @@ The usual limit for normal text is a contrast of 4.5. In light, red text is used
 - The app opens and closes them with `isOpen` and `onClose`. The focus goes back to where it was.
 - Each open one has its own entry in the browser history, so the back button closes only the newest. The router of Phase 3 must keep `history.state.overlayDepth`; `apps/web/e2e/overlays.test.ts` tests this.
 - `actions` stay in view while the content scrolls. A save button there belongs to its form through the `form` attribute.
+- A full screen panel takes its place and height from `visualViewport`, so its `actions` stay above the keyboard of a phone.
 - `Popover` and `Menu` close with a tap outside or Escape, not with the back button.
 
 **Lists and data**
 
 - Rows are surfaces with shared corners on the web too. The owner chose this after the pictures, which show thin lines there.
-- `ListGroup` gives its rows or fields their corners: small inside, large at both ends. It does this with the classes `joined-group` and `joined-corners`, which `RadioGroup` and `Select` use too. Fields side by side, as in the web form of "Add expense", need an extension in Phase 5.
+- `ListGroup` gives its rows or fields their corners: small inside, large at both ends. It does this with the classes `joined-group` and `joined-corners`, which `RadioGroup` and `Select` use too. Fields side by side stand in a `FieldRow` inside it. It is one row with the class `joined-row` in a wide window, and its fields are rows of their own on a phone.
 - `ListRow` is a button when it has `onClick`. A row that leads to another page becomes a link in Phase 3, with the router.
 - `Table` does not sort: it shows the order and asks for another one. It is for the web; on a phone, lists are used.
 - Secondary text directly on a colored `Card` uses the class `muted`, which takes the color of the other text there. A component with its own surface sets its own text color, so it can stand on any card.
@@ -122,6 +123,7 @@ The usual limit for normal text is a contrast of 4.5. In light, red text is used
 - A form shows no error before the first try to save. Then the first field with an error gets the focus, and an error leaves as soon as it is corrected.
 - The message of a Zod rule is a name such as `"too_long" satisfies FormError`, with its text under `form` in `en.json`. A new name is added in `form-error.ts`.
 - A choice without a field of its own, such as chips, stands in `field.Group`, which shows its error and takes the focus.
+- `isLocked` of `Form` locks everything inside at once. A field looks locked by itself, with `in-disabled` or `disabled` classes.
 - What belongs to no field stands above the fields: a rule about several fields, and a failed save. `onSubmit` throws when saving fails, and `Form` says so. Texts for expected answers of the API, such as `edit_conflict`, come with the first form that saves, in Phase 3.
 - `useOpening` gives each opening of a form its own key. So it starts empty, and a slow save closes only its own form. If a save fails after its form was closed, a message says so.
 - A wrong field name fails the type check. A wrong kind of field, such as a switch on a text, does not; it throws as soon as the form is shown. An option of a `Select` that the schema does not know is refused when saving.
@@ -170,7 +172,7 @@ Taken from a review of all screens in `docs/design/`. "Seen in" names one or two
 | `Button` | Filled, tonal, outlined, text, on brand, destructive; with icon; full width; loading | Save, Add expense, Continue with Google |
 | `TextLink` | A link between words | Create an account |
 | `IconButton` | Plain, neutral, tonal, filled | Close, month arrows, profile, copy link |
-| `Chip` | Choice, filter, opens a menu, removable, add with one tap | Categories, expense filters, "Show all of January", suggested categories |
+| `Chip` | A chosen one has a light fill and a border, so only a filled `Button` looks like the main action. Choice, filter, opens a menu, removable, add with one tap | Categories, expense filters, "Show all of January", suggested categories |
 | `SegmentedControl` | Two or more options, with or without icons | Income or Cost, theme, report charts |
 
 ### Inputs
@@ -179,10 +181,11 @@ Taken from a review of all screens in `docs/design/`. "Seen in" names one or two
 | --- | --- | --- |
 | `Field` | Label, help text, error; wraps every input below | All forms |
 | `TextField` | One line, several lines; text, email, password with a button to show it | Home name, shop or note, signing in |
-| `AmountInput` | Large, and small inside a row | Add expense, budgets on the web |
+| `FieldRow` | Two or three fields beside each other in a wide window | Date, paid by and for whom |
+| `AmountInput` | Large, and small inside a row; the placeholder comes from outside; `hint` explains something at the moment it happens | Add expense, budgets on the web |
 | `SearchField` | With clear button | Expenses |
 | `Select` | Menu on the web, bottom sheet on a phone | Paid by, currency, time zone |
-| `OptionGrid` | Two or three columns, with icons | All categories |
+| `OptionGrid` | Two or three columns, with icons; `onDone` after a tap or Enter, not after an arrow key | All categories |
 | `RadioGroup` | Rows with title, help text and value | When does it change?, report period |
 | `FieldGroup` | Error text and focus for a choice made of chips | Add expense |
 | `Switch` | On, off | Refund |

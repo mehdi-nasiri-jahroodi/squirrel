@@ -77,9 +77,104 @@
     "wrong_credentials": "The email or the password is wrong.",
     "wrong_origin": "Please reload the page and try again."
   },
+  "expense_form": {
+    "add": {
+      "action": "Add expense",
+      "title": "Add expense"
+    },
+    "add_another": {
+      "action": "Save and add another"
+    },
+    "all_categories": {
+      "title": "Choose a category"
+    },
+    "amount": {
+      "label": "Amount"
+    },
+    "category": {
+      "label": "Category"
+    },
+    "change_details": {
+      "action": "Change"
+    },
+    "changed_since": {
+      "title": "Your expense was saved",
+      "text": "Someone has changed or deleted it since."
+    },
+    "close": {
+      "action": "Close"
+    },
+    "date": {
+      "label": "Date"
+    },
+    "details": {
+      "title": "Details"
+    },
+    "everyone": {
+      "label": "Everyone"
+    },
+    "for_whom": {
+      "label": "For whom"
+    },
+    "home": {
+      "text": "In {{home}}"
+    },
+    "may_be_saved": {
+      "title": "This expense may have been saved",
+      "text": "Check the list before you add it again."
+    },
+    "more": {
+      "action": "More"
+    },
+    "not_saved": {
+      "title": "This expense was not saved"
+    },
+    "note": {
+      "label": "Shop or note"
+    },
+    "other_month": {
+      "text": "On {{day}}"
+    },
+    "page": {
+      "error": "The form could not be loaded. Check your connection, or try again in a minute."
+    },
+    "paid_by": {
+      "label": "Paid by"
+    },
+    "refund": {
+      "label": "Refund"
+    },
+    "save": {
+      "action": "Save"
+    },
+    "saved": {
+      "text": "{{amount}} saved"
+    },
+    "summary": {
+      "text": "{{day}}, paid by {{payer}}, for {{person}}"
+    },
+    "summary_everyone": {
+      "text": "{{day}}, paid by {{payer}}, for everyone"
+    },
+    "try_again": {
+      "action": "Try again"
+    },
+    "unclear": {
+      "error": "We could not find out whether this expense was saved. Try again: it will never be saved twice."
+    },
+    "unclear_wait": {
+      "error": "We could not find out whether this expense was saved. Wait a minute, then try again: it will never be saved twice."
+    },
+    "undo": {
+      "action": "Undo",
+      "error": "This expense was changed in the meantime, so it was not removed."
+    },
+    "undone": {
+      "text": "{{amount}} removed"
+    }
+  },
   "expenses": {
     "empty": {
-      "text": "Adding expenses comes soon.",
       "title": "No expenses in {{month}}"
     },
     "header": {
@@ -108,13 +203,16 @@
   "form": {
     "form_invalid": "Something in this form is not right. Please check it.",
     "invalid": "This is not valid.",
+    "invalid_amount": "This is not an amount. Write thousands without a separator, such as 1250.",
     "password_too_short": "Use at least {{minLength}} characters.",
     "passwords_differ": "The two passwords are not the same.",
     "required": "This is needed.",
     "save_failed": "This could not be saved. Please try again.",
+    "thousands_hint": "Write thousands without a separator, such as 1250.",
     "too_large": "This amount is too large.",
     "too_long": "This text is too long.",
-    "too_many_decimals": "Too many digits after the decimal point."
+    "too_many_decimals": "Too many digits after the decimal point. Write thousands without a separator, such as 1250.",
+    "zero_amount": "The amount cannot be zero."
   },
   "homes": {
     "editor": {

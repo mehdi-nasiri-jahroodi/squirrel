@@ -20,8 +20,9 @@ export function Chip({
   children,
   ...rest
 }: ChipProps) {
+  // Lighter than a filled Button, so only the main action of a screen looks like one.
   const look = isChosen
-    ? "rounded-pill bg-brand text-on-brand"
+    ? "rounded-pill bg-brand-tint text-on-brand-tint ring-2 ring-inset ring-brand-text"
     : "rounded-md bg-surface text-text disabled:text-text-muted";
   const shownIcon = isChosen ? "check" : icon;
 

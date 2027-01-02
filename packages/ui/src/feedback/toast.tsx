@@ -65,7 +65,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             {toast.action && (
               <Toast.Action
                 altText={toast.action.label}
-                onClick={toast.action.onClick}
+                // A second tap can still reach a message that is already leaving.
+                onClick={() => toast.isOpen && toast.action?.onClick()}
                 className="pressable focus-ring min-h-11 shrink-0 rounded-md px-3 font-bold"
               >
                 {toast.action.label}

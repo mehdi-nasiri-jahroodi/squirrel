@@ -16,6 +16,7 @@ import { FieldGroups, OptionGrids, RadioGroups, Switches } from "./inputs/choice
 import {
   AmountInputs,
   CopyFields,
+  FieldRows,
   PickerFields,
   SearchFields,
   Selects,
@@ -77,6 +78,11 @@ export const GROUPS: Group[] = [
       { name: "Select", note: "A menu in a wide window, a sheet on a phone.", Example: Selects },
       { name: "CopyField", note: "Copies the whole link.", Example: CopyFields },
       { name: "PickerField", note: "Opens what comes from outside.", Example: PickerFields },
+      {
+        name: "FieldRow",
+        note: "Beside each other in a wide window, rows on a phone.",
+        Example: FieldRows,
+      },
       {
         name: "DateField",
         note: "Today is 16 January 2027 here. A calendar beside it in a wide window, a sheet on a phone.",

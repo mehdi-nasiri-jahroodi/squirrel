@@ -37,9 +37,45 @@ test("saving without an amount shows the error and puts the focus there", async 
   await form.getByText("This is needed.").waitFor({ state: "detached" });
 }, 30_000);
 
+test("letters, spaces and a minus never get into an amount, everything else stays visible", async () => {
+  const { page, amount } = await openForm();
+  expect(await amount.getAttribute("placeholder")).toBe("0.00");
+  await page.keyboard.type("-1a 2,50.");
+  expect(await amount.inputValue()).toBe("12,50.");
+}, 30_000);
+
+const HINT = "Write thousands without a separator, such as 1250.";
+
+test("a third decimal does not appear, and a quiet hint says why until the amount changes", async () => {
+  const { page, form, amount } = await openForm();
+  const hint = form.getByRole("status");
+  expect(await hint.innerText()).toBe("");
+  await page.keyboard.type("1,250");
+  expect(await amount.inputValue()).toBe("1,25");
+  await hint.getByText(HINT).waitFor();
+  expect(await amount.getAttribute("aria-invalid")).toBeNull();
+  const described = (await amount.getAttribute("aria-describedby")) ?? "";
+  expect(described).toBe((await hint.getAttribute("id")) ?? "missing");
+
+  await page.keyboard.press("Backspace");
+  expect(await amount.inputValue()).toBe("1,2");
+  expect(await hint.innerText()).toBe("");
+}, 30_000);
+
+test("a pasted 1,250 never becomes another amount", async () => {
+  const { page, form, amount } = await openForm();
+  const paste = (text: string) => page.keyboard.insertText(text);
+  await paste("1,250");
+  expect(await amount.inputValue()).toBe("");
+  await form.getByText(HINT).waitFor();
+  await paste("1 250");
+  expect(await amount.inputValue()).toBe("1250");
+  expect(await form.getByText(HINT).count()).toBe(0);
+}, 30_000);
+
 test("nothing is red before the first try to save", async () => {
   const { form, amount, note } = await openForm();
-  await amount.fill("abc");
+  await amount.fill("1.2.3");
   await note.click();
   await note.fill("x".repeat(41));
   await amount.click();
@@ -47,8 +83,7 @@ test("nothing is red before the first try to save", async () => {
 }, 30_000);
 
 test.each([
-  { typed: "abc", error: "This is not valid." },
-  { typed: "1.234", error: "Too many digits after the decimal point." },
+  { typed: "1.2.3", error: "This is not an amount." },
   { typed: "1000000000", error: "This amount is too large." },
 ])(
   "an amount of $typed is refused in words",
@@ -159,15 +194,15 @@ test("a save that fails after the form was closed is still said", async () => {
 
 test("a form that is opened again is new, without old text or old errors", async () => {
   const first = await openForm();
-  await first.amount.fill("abc");
+  await first.amount.fill("1.2.3");
   await first.save.click();
-  await first.form.getByText("This is not valid.").waitFor();
+  await first.form.getByText("This is not an amount.").waitFor();
   await first.form.getByRole("button", { name: "Close" }).click();
   await first.form.waitFor({ state: "detached" });
 
   const { form, amount } = await openForm();
   expect(await amount.inputValue()).toBe("");
-  await amount.fill("x");
+  await amount.fill("1.2.");
   expect(await form.locator("[aria-invalid=true], [data-invalid]").count()).toBe(0);
 }, 30_000);
 

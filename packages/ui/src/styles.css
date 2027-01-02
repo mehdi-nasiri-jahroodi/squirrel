@@ -78,6 +78,8 @@
   & > * {
     --corner-top: var(--radius-sm);
     --corner-bottom: var(--radius-sm);
+    --corner-start: initial;
+    --corner-end: initial;
     /* Inside, because the next surface would cover a ring around this one. */
     --group-focus-offset: -2px;
   }
@@ -88,12 +90,40 @@
     --corner-bottom: var(--radius-lg);
   }
 }
+/* Fields of a joined-group that stand beside each other in a wide window. Together they have the
+   corners of one row. On a phone they are rows like all others. */
+@utility joined-row {
+  display: grid;
+  gap: 3px;
+  grid-template-columns: minmax(0, 1fr);
+
+  @media (width < 48rem) {
+    & > :not(:first-child) {
+      --corner-top: var(--radius-sm);
+    }
+    & > :not(:last-child) {
+      --corner-bottom: var(--radius-sm);
+    }
+  }
+  @media (width >= 48rem) {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+
+    & > :not(:first-child) {
+      --corner-start: var(--radius-sm);
+    }
+    & > :not(:last-child) {
+      --corner-end: var(--radius-sm);
+    }
+  }
+}
 @utility joined-corners {
   --focus-offset: var(--group-focus-offset, 2px);
-  border-start-start-radius: var(--corner-top, var(--radius-lg));
-  border-start-end-radius: var(--corner-top, var(--radius-lg));
-  border-end-start-radius: var(--corner-bottom, var(--radius-lg));
-  border-end-end-radius: var(--corner-bottom, var(--radius-lg));
+  border-start-start-radius: var(--corner-start, var(--corner-top, var(--radius-lg)));
+  border-start-end-radius: var(--corner-end, var(--corner-top, var(--radius-lg)));
+  border-end-start-radius: var(--corner-start, var(--corner-bottom, var(--radius-lg)));
+  border-end-end-radius: var(--corner-end, var(--corner-bottom, var(--radius-lg)));
 }
 
 @keyframes overlay-enter {

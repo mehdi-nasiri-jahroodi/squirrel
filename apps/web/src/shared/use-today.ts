@@ -13,6 +13,7 @@ function subscribe(onChange: () => void) {
   };
 }
 
-// Today in the time zone of the home. It changes at midnight, also while the app stays open.
+// Today in a time zone: the one of the home for its month, the one of the device for a new expense.
+// It changes at midnight, also while the app stays open.
 export const useToday = (timeZone: string) =>
   useSyncExternalStore(subscribe, () => calendarDateIn(new Date(), timeZone));

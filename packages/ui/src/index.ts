@@ -31,6 +31,7 @@ export type { Choice, ChoiceProps } from "./inputs/choice";
 export { CopyField, type CopyFieldProps } from "./inputs/copy-field";
 export { Field, type FieldBasics, type FieldControl } from "./inputs/field";
 export { FieldGroup, type FieldGroupProps } from "./inputs/field-group";
+export { FieldRow, type FieldRowProps } from "./inputs/field-row";
 export { OptionGrid, type OptionGridProps } from "./inputs/option-grid";
 export { PickerField, type PickerFieldProps } from "./inputs/picker-field";
 export { RadioGroup, type RadioOption } from "./inputs/radio-group";

@@ -4,12 +4,12 @@ import { currencySchema } from "@squirrel/schemas";
 import { ListGroup, PageHeader, SectionHeader } from "@squirrel/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useId, useMemo, useState } from "react";
+import { readDeviceTimeZone } from "../../shared/device-time-zone";
 import { Page } from "../../shared/page";
 import { SignOutButton } from "../../shared/sign-out-button";
 import { useErrorText } from "../../shared/use-error-text";
 import { useGoBack } from "../../shared/use-go-back";
 import { MemberList } from "./member-list";
-import { readDeviceTimeZone } from "./starting-values";
 import { useSetupForm } from "./use-setup-form";
 
 function useChoices(deviceTimeZone: string) {

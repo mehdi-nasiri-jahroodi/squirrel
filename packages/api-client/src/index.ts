@@ -1,4 +1,4 @@
-export { useExpenses } from "./expenses";
+export { useAddExpense, useDeleteExpense, useExpenses, useReloadHome } from "./expenses";
 export { useCreateHousehold, useHousehold, type Household } from "./household";
 export { meQuery, useMe, type Me } from "./me";
 export {
@@ -10,5 +10,5 @@ export {
 } from "./people";
 export { createQueryClient } from "./query-client";
 export { type ReceivedInvite, useAcceptInvite, useReceivedInvite } from "./received-invite";
-export { RequestError } from "./request-error";
+export { RequestError, UnclearSaveError } from "./request-error";
 export { useRegister, useSignIn, useSignOut, useStartGoogleSignIn } from "./sign-in";

@@ -10,4 +10,6 @@ Rent, insurance and other fixed costs are defined once and then post themselves 
 
 **Rules already decided:** "Dates and time zones" and "Posting fixed costs and income" in `docs/plan.md`.
 
+**From Phase 5:** `recentUses` of a category counts the last 100 expenses. Leave out those posted by a rule, or the rent takes one of the four category buttons.
+
 **Details:** to be written after Phase 6 is complete, based on the code that exists then and what was learned. Follow the format of `phase-01.md`, and let the owner approve it before building starts.

@@ -1,7 +1,7 @@
-import { and, asc, eq, gt, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, isNull } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import type { Db } from "../../db/client";
-import { category, household, invite, member, user } from "../../db/schema";
+import { category, expense, household, invite, member, user } from "../../db/schema";
 
 type NewRows = {
   household: typeof household.$inferInsert;
@@ -19,8 +19,26 @@ export async function insertHousehold(db: Db, rows: NewRows) {
   ]);
 }
 
+// Enough to follow a habit, and the same work however long the household exists.
+const RECENT_EXPENSES = 100;
+
+// How often each category was used lately, by everyone together. One without a use is missing.
+function countRecentUses(db: Db, householdId: string) {
+  const recent = db
+    .select({ categoryId: expense.categoryId })
+    .from(expense)
+    .where(and(eq(expense.householdId, householdId), isNull(expense.deletedAt)))
+    .orderBy(desc(expense.date))
+    .limit(RECENT_EXPENSES)
+    .as("recent");
+  return db
+    .select({ categoryId: recent.categoryId, uses: count() })
+    .from(recent)
+    .groupBy(recent.categoryId);
+}
+
 export async function findHousehold(db: Db, householdId: string) {
-  const [[found], members, categories] = await db.batch([
+  const [[found], members, categories, recentUses] = await db.batch([
     db
       .select({
         id: household.id,
@@ -63,9 +81,10 @@ export async function findHousehold(db: Db, householdId: string) {
       .from(category)
       .where(and(eq(category.householdId, householdId), isNull(category.archivedAt)))
       .orderBy(asc(category.sortOrder)),
+    countRecentUses(db, householdId),
   ]);
   if (!found) throw new Error("A household was asked for that does not exist");
-  return { ...found, members, categories };
+  return { ...found, members, categories, recentUses };
 }
 
 // The name of a person, and the households they belong to, the oldest first.

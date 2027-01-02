@@ -16,10 +16,14 @@ export async function getMe(db: Db, userId: string) {
 }
 
 export async function getHousehold(db: Db, householdId: string, userId: string) {
-  const { members, ...household } = await findHousehold(db, householdId);
+  const { members, categories, recentUses, ...household } = await findHousehold(db, householdId);
   return {
     ...household,
     members: members.map(({ userId: login, ...member }) => ({ ...member, isMe: login === userId })),
+    categories: categories.map((category) => ({
+      ...category,
+      recentUses: recentUses.find(({ categoryId }) => categoryId === category.id)?.uses ?? 0,
+    })),
   };
 }
 

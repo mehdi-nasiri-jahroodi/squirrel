@@ -1,11 +1,16 @@
 import { expect, test } from "bun:test";
-import { formatCalendarDate, formatMonth } from "./format-calendar-date";
+import { formatCalendarDate, formatMonth, formatShortDate } from "./format-calendar-date";
 
 test.each([
   ["en", "Friday 15 January"],
   ["de", "Freitag, 15. Januar"],
 ])("a calendar date in %s is shown as %s", (locale, text) => {
   expect(formatCalendarDate("2027-01-15", locale)).toBe(text);
+});
+
+test("a short date names the year only when it is another one", () => {
+  expect(formatShortDate("2027-01-15", "2027-12-31", "en")).toBe("15 Jan");
+  expect(formatShortDate("2026-12-31", "2027-01-01", "en")).toBe("31 Dec 2026");
 });
 
 test("29 February is shown in a leap year", () => {

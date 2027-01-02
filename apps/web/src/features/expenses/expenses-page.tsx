@@ -1,17 +1,25 @@
 import { type Household, type Me, useExpenses, useHousehold, useMe } from "@squirrel/api-client";
-import { budgetMonthOf, budgetMonthPeriod, shiftMonth, sumAmounts } from "@squirrel/core";
+import { budgetMonthPeriod, shiftMonth, sumAmounts } from "@squirrel/core";
 import { formatMonth, useTranslation } from "@squirrel/i18n";
 import type { BudgetMonth } from "@squirrel/schemas";
-import { Amount, EmptyState, IconButton, PageHeader, type PageHeaderProps } from "@squirrel/ui";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import {
+  Amount,
+  Button,
+  EmptyState,
+  IconButton,
+  PageHeader,
+  type PageHeaderProps,
+} from "@squirrel/ui";
+import { useNavigate } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { HomeSwitcher } from "../../shared/home-switcher";
 import { LoadState } from "../../shared/load-state";
 import { useOpenHome } from "../../shared/open-home";
 import { Page } from "../../shared/page";
-import { useToday } from "../../shared/use-today";
+import { useOpenExpenseForm } from "./expense-form-opener";
 import { ExpenseList } from "./expense-list";
 import { canOpenMonth } from "./open-month";
+import { useOpenMonth } from "./use-open-month";
 
 function ExpensesHeader(props: Pick<PageHeaderProps, "title" | "titleActions">) {
   const home = useOpenHome();
@@ -59,10 +67,8 @@ function MonthArrows({ month, home }: MonthArrowsProps) {
 
 function OneMonth({ home }: { home: Household }) {
   const { t, i18n } = useTranslation();
-  const today = useToday(home.timeZone);
-  const { month: asked } = useSearch({ strict: false });
-  const thisMonth = budgetMonthOf(today, home.monthStartDay);
-  const month = asked && canOpenMonth(asked, home.monthStartDay) ? asked : thisMonth;
+  const { today, thisMonth, month } = useOpenMonth(home);
+  const openExpenseForm = useOpenExpenseForm();
   const expenses = useExpenses(home.id, budgetMonthPeriod(month, home.monthStartDay));
 
   // The year matters only when it is another one.
@@ -105,7 +111,11 @@ function OneMonth({ home }: { home: Household }) {
         <EmptyState
           icon="receipt_long"
           title={t("expenses.empty.title", { month: monthInText })}
-          text={t("expenses.empty.text")}
+          action={
+            <Button icon="add" onClick={openExpenseForm}>
+              {t("expense_form.add.action")}
+            </Button>
+          }
         />
       )}
       {expenses.data && <ExpenseList expenses={expenses.data} home={home} today={today} />}

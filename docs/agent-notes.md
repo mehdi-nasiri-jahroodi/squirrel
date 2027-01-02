@@ -1,6 +1,6 @@
 # Notes for the next session
 
-**Last step (2027-01-02):** Phase 5, step 4: the calendars in `packages/ui`, shown in the kitchen sink. Next: step 5, adding an expense. Still open from Phase 4: step 6 with the owner, a real invite between two phones and the computing times. Still open from Phase 3: measure a Google sign-in. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
+**Last step (2027-01-02):** Phase 5, step 5: the form for a new expense, with the four categories, refund and "Undo", and the changes the owner wanted after the first version. Next: step 6, editing, refunding and deleting. Still open from Phase 4: step 6 with the owner, a real invite between two phones and the computing times. Still open from Phase 3: measure a Google sign-in. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
 
 Things an agent needs to know that fit in no other document. The rule is in `AGENTS.md`, section "Keep the docs up to date". Correct or delete a note that is no longer true.
 
@@ -29,3 +29,6 @@ Things an agent needs to know that fit in no other document. The rule is in `AGE
 - **Our own Durable Object (2027-01-01):** it is reached through `ctx.exports` in `index.ts`, as Cloudflare advises, and not through a binding. Tests that call the app directly get a stand-in from `buildBindings`. Its `jurisdiction("eu")` works only on Cloudflare; the local server answers with an error. So `auth.ts` uses it only with an https `APP_URL`, and only the live app can prove it, as it did on 2027-01-01.
 - **Title of a page (2027-01-02):** a new `title` of `Page` moves the focus to the page. So the title of Expenses names the home and not the month, or the arrows would lose the focus.
 - **React DayPicker (2027-01-02):** only `day-grid.tsx` may import it, and only `use-day-grid.ts` may load that file, or the calendar ends up in the first download. Dates become `Date` only inside `day-grid.tsx`, through `calendar-dates.ts`. The library has English labels of its own, so a new part of it needs its label in `labels`.
+- **Opening the expense form (2027-01-02):** `ExpenseFormOpener` stands around the bars and the page in `router.tsx`, and `useOpenExpenseForm` opens the form from a page. After saving on another page, it navigates and closes in the same moment, before the history of the overlay is tidied up. Do not wait for anything between the two.
+- **Right to left in browser tests (2027-01-02):** setting `dir` on the document does not reach Radix, which takes it from `DirectionProvider`. A Select then looks wrong in a screenshot. The kitchen sink switches both.
+- **A calendar that did not appear (2027-01-02):** the test "the details can be changed on a phone" failed once, waiting for a day in the calendar. About 900 more runs, also under load, did not repeat it, and the cause is unknown. If it happens again, save a picture and the failed requests first.

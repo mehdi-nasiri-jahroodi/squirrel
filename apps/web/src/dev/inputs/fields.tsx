@@ -1,5 +1,14 @@
 import { listTimeZones } from "@squirrel/i18n";
-import { AmountInput, CopyField, PickerField, SearchField, Select, TextField } from "@squirrel/ui";
+import {
+  AmountInput,
+  CopyField,
+  FieldRow,
+  ListGroup,
+  PickerField,
+  SearchField,
+  Select,
+  TextField,
+} from "@squirrel/ui";
 import { useState } from "react";
 import { MEMBERS, type Member } from "../sample-data";
 
@@ -52,6 +61,7 @@ export function AmountInputs() {
       <AmountInput
         label="Amount"
         currencySymbol="€"
+        placeholder="0.00"
         value={amount}
         onChange={setAmount}
         help="€900 now"
@@ -64,6 +74,7 @@ export function AmountInputs() {
             size="small"
             label="Budget for Groceries"
             currencySymbol="€"
+            placeholder="0"
             value={budget}
             onChange={setBudget}
           />
@@ -113,6 +124,21 @@ export function CopyFields() {
       value="https://example.com/invite#invented-link-that-is-too-long-for-a-phone"
       help="Works once, until 23 January"
     />
+  );
+}
+
+export function FieldRows() {
+  const [note, setNote] = useState("");
+
+  return (
+    <ListGroup kind="fields">
+      <FieldRow>
+        <PickerField label="When" icon="calendar_today" value="Today" />
+        <PickerField label="Who" icon="person" value="Sam" />
+        <PickerField label="With" icon="group" value="Nobody" />
+      </FieldRow>
+      <TextField label="Anything else" icon="edit_note" value={note} onChange={setNote} />
+    </ListGroup>
   );
 }
 

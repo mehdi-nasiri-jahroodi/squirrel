@@ -1,8 +1,10 @@
-import { useTranslation } from "@squirrel/i18n";
-import { MIN_PASSWORD_LENGTH } from "@squirrel/schemas";
+import { currencySymbol, emptyAmount, useTranslation } from "@squirrel/i18n";
+import { type Currency, MIN_PASSWORD_LENGTH } from "@squirrel/schemas";
 import {
   AmountInput,
   type AmountInputProps,
+  DateField,
+  type DateFieldProps,
   FieldGroup,
   type FieldGroupProps,
   Select,
@@ -13,6 +15,8 @@ import {
   type TextFieldProps,
 } from "@squirrel/ui";
 import { useSelector } from "@tanstack/react-form";
+import { useState } from "react";
+import { changeAmountText } from "./change-amount-text";
 import { useFieldContext } from "./form-context";
 import { readFormError } from "./form-error";
 
@@ -62,13 +66,34 @@ export function FormTextField({ answerError, ...props }: FormTextFieldProps) {
   );
 }
 
-export function FormAmountInput(props: Omit<AmountInputProps, FromForm>) {
+type FormAmountInputProps = Omit<
+  AmountInputProps,
+  FromForm | "currencySymbol" | "placeholder" | "hint"
+> & { currency: Currency };
+
+export function FormAmountInput({ currency, ...props }: FormAmountInputProps) {
+  const { t, i18n } = useTranslation();
   const { state, handleChange, handleBlur } = useValueField<string>("string");
+  // Someone who means 1,250 must learn why the last digit does not appear.
+  const [hasHint, setHasHint] = useState(false);
+
+  function change(typed: string) {
+    const { text, isRefused } = changeAmountText(state.value, typed, currency);
+    if (isRefused) setHasHint(true);
+    else if (text !== state.value) {
+      setHasHint(false);
+      handleChange(text);
+    }
+  }
+
   return (
     <AmountInput
       {...props}
+      currencySymbol={currencySymbol(currency, i18n.language)}
+      placeholder={emptyAmount(currency, i18n.language)}
       value={state.value}
-      onChange={handleChange}
+      onChange={change}
+      hint={hasHint ? t("form.thousands_hint") : undefined}
       onBlur={handleBlur}
       error={useFieldError()}
     />
@@ -79,6 +104,19 @@ export function FormSelect<Value extends string>(props: Omit<SelectProps<Value>,
   const { state, handleChange, handleBlur } = useValueField<Value | "">("string");
   return (
     <Select
+      {...props}
+      value={state.value}
+      onChange={handleChange}
+      onBlur={handleBlur}
+      error={useFieldError()}
+    />
+  );
+}
+
+export function FormDateField(props: Omit<DateFieldProps, FromForm>) {
+  const { state, handleChange, handleBlur } = useValueField<string>("string");
+  return (
+    <DateField
       {...props}
       value={state.value}
       onChange={handleChange}

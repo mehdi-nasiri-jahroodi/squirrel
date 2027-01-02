@@ -48,6 +48,7 @@ import ShoppingCart from "@material-symbols/svg-500/rounded/shopping_cart.svg?re
 import SouthWest from "@material-symbols/svg-500/rounded/south_west.svg?react";
 import Speed from "@material-symbols/svg-500/rounded/speed.svg?react";
 import Subscriptions from "@material-symbols/svg-500/rounded/subscriptions.svg?react";
+import Tune from "@material-symbols/svg-500/rounded/tune.svg?react";
 import Undo from "@material-symbols/svg-500/rounded/undo.svg?react";
 import Visibility from "@material-symbols/svg-500/rounded/visibility.svg?react";
 import VisibilityOff from "@material-symbols/svg-500/rounded/visibility_off.svg?react";
@@ -101,6 +102,7 @@ export const ICONS = {
   south_west: SouthWest,
   speed: Speed,
   subscriptions: Subscriptions,
+  tune: Tune,
   undo: Undo,
   visibility: Visibility,
   visibility_off: VisibilityOff,

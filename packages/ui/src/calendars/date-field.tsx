@@ -1,4 +1,4 @@
-import { formatCalendarDate, useTranslation } from "@squirrel/i18n";
+import { formatShortDate, useTranslation } from "@squirrel/i18n";
 import { useState } from "react";
 import type { FieldBasics } from "../inputs/field";
 import { PickerField } from "../inputs/picker-field";
@@ -22,8 +22,7 @@ export function DateField({ value, onChange, onBlur, today, ...field }: DateFiel
   function describeValue() {
     if (!value) return "";
     if (value === today) return t("ui.today.label");
-    const isThisYear = value.slice(0, 4) === today.slice(0, 4);
-    return formatCalendarDate(value, i18n.language, isThisYear ? "short" : "short_with_year");
+    return formatShortDate(value, today, i18n.language);
   }
 
   function changeOpen(willOpen: boolean) {

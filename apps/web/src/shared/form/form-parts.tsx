@@ -1,7 +1,7 @@
 import { useTranslation } from "@squirrel/i18n";
 import { Banner, Button, useToast } from "@squirrel/ui";
 import { useSelector } from "@tanstack/react-form";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useFormContext } from "./form-context";
 import { type FormError, readFormError } from "./form-error";
 
@@ -39,10 +39,18 @@ type FormProps = {
   describeFailure?: (cause: unknown) => string | undefined;
   // The name of the field that shows a failed save itself, such as an email address that is taken.
   findFailedField?: (cause: unknown) => string | undefined;
+  // Nothing can be changed, for example while it is not clear whether it is saved.
+  isLocked?: boolean;
   children: ReactNode;
 };
 
-export function Form({ id, describeFailure, findFailedField, children }: FormProps) {
+export function Form({
+  id,
+  describeFailure,
+  findFailedField,
+  isLocked = false,
+  children,
+}: FormProps) {
   const { t } = useTranslation();
   const showToast = useToast();
   const form = useFormContext();
@@ -50,6 +58,18 @@ export function Form({ id, describeFailure, findFailedField, children }: FormPro
   const [problem, setProblem] = useState<{ text: string; isFailedSave: boolean } | null>(null);
   // An error leaves as soon as it is corrected.
   const isShown = problem?.isFailedSave || !isValid;
+
+  const fields = useRef<HTMLFieldSetElement>(null);
+  // A locked field loses the focus. The save button keeps it inside the dialog.
+  useLayoutEffect(() => {
+    const group = fields.current;
+    if (!isLocked || !group?.contains(document.activeElement)) return;
+    const controls = [...(group.form?.elements ?? [])];
+    controls
+      .filter((control) => control instanceof HTMLButtonElement)
+      .find(({ type }) => type === "submit")
+      ?.focus();
+  }, [isLocked]);
 
   async function submit(element: HTMLFormElement) {
     // Also for a form with two save buttons.
@@ -90,7 +110,10 @@ export function Form({ id, describeFailure, findFailedField, children }: FormPro
       className="grid gap-5"
     >
       {problem && isShown && <FormProblem text={problem.text} />}
-      {children}
+      {/* Locks every field inside, also one that is added later. */}
+      <fieldset ref={fields} role="presentation" disabled={isLocked} className="contents">
+        {children}
+      </fieldset>
     </form>
   );
 }

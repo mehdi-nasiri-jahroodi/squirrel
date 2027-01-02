@@ -44,9 +44,12 @@ function SelectMenu<Value extends string>({
             id={id}
             {...description}
             onBlur={onBlur}
-            className={`${className} pressable truncate data-placeholder:font-normal data-placeholder:text-text-muted`}
+            className={`${className} pressable data-placeholder:font-normal data-placeholder:text-text-muted`}
           >
-            <RadixSelect.Value placeholder={placeholder} />
+            {/* A button itself cuts its text only at its edge, under the arrow. */}
+            <span className="block truncate">
+              <RadixSelect.Value placeholder={placeholder} />
+            </span>
           </RadixSelect.Trigger>
           <RadixSelect.Portal>
             <RadixSelect.Content

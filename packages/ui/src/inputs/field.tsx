@@ -43,12 +43,12 @@ export function Field({
   const id = useId();
   const labelId = `${id}-label`;
   const messageId = `${id}-message`;
-  const start = icon ? "ps-13" : "ps-4";
+  const start = icon ? "ps-13 md:in-data-field-row:ps-4" : "ps-4";
   const end = trailingIcon || trailingAction ? "pe-13" : "pe-4";
 
   return (
-    <div className="grid content-start gap-1.5">
-      <div className="relative text-text">
+    <div className="grid grid-cols-1 content-start gap-1.5">
+      <div className="relative text-text in-disabled:text-text-muted">
         {children({
           id,
           labelId,
@@ -66,7 +66,7 @@ export function Field({
           {label}
         </label>
         {icon && (
-          <span className="pointer-events-none absolute inset-s-4 top-5">
+          <span className="pointer-events-none absolute inset-s-4 top-5 md:in-data-field-row:hidden">
             <Icon name={icon} />
           </span>
         )}
