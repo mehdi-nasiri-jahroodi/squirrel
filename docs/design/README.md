@@ -65,7 +65,7 @@ Phone: [light](images/add-expense-phone-light.png), [dark](images/add-expense-ph
 Speed is the goal: type an amount, choose a category, save. Nothing else is required.
 
 - **Opens ready to type,** with the phone's own number keyboard. The drawn keyboard is only a stand-in.
-- **Categories** show the four used most, then "More". "More" opens all of them at once, in two columns on a phone and three on the web, so the 14 starting categories fit without scrolling. About 20 fit on a phone; a household that adds more can scroll, with the most used first. A category chosen there replaces the word "More". Pictures: phone [light](images/add-expense-category-phone-light.png), [dark](images/add-expense-category-phone-dark.png); web [light](images/add-expense-category-web-light.png), [dark](images/add-expense-category-web-dark.png).
+- **Categories** show the four used most, then "More". "More" opens all of them at once, in two columns on a phone and three on the web, so the 14 starting categories fit without scrolling. About 20 fit on a phone; a household that adds more can scroll, with the most used first. A category chosen there gets its own button beside the four, and "More" stays as it is; the pictures still show it in place of the word "More". Pictures: phone [light](images/add-expense-category-phone-light.png), [dark](images/add-expense-category-phone-dark.png); web [light](images/add-expense-category-web-light.png), [dark](images/add-expense-category-web-dark.png).
 - **"More" on a phone** is as wide as the form, in its own row below the four categories. The owner decided this after the pictures, which show it beside "Car". On the web it stays beside the others.
 - **Filled in automatically:** date is today, paid by is the signed-in person, for whom is everyone. They stay visible and can be changed before saving.
 - **Optional:** shop or note, and refund.
@@ -76,10 +76,11 @@ Speed is the goal: type an amount, choose a category, save. Nothing else is requ
 Different from the pictures, in the first built version of 2027-01-02:
 
 - An empty amount shows 0.00.
+- A chosen category has a light fill, a border and a check mark. In the pictures it is filled like "Save". The owner decided this after the pictures, for every `Chip`.
 - On a phone, "Save" is always at the lower edge of what is visible, above the keyboard. Each detail has its label above its value, like every field of the app.
 - On the web, "More" opens a dialog with a title, not a panel below the button. The note has its label above it.
 
-Not drawn: a refused amount, a failed save, the name of the home under the title, and the question after a lost answer. That one shows the saved values above the form, with "Keep the current one" and "Save mine".
+Not drawn: the hint about thousands under the amount, a refused amount, a clear refusal, the name of the home under the title, and the locked form after a lost answer. That one is grey, says above the fields that nobody knows yet whether the expense was saved, and has "Close" and "Try again".
 
 ## Choosing a month, a day or a period
 

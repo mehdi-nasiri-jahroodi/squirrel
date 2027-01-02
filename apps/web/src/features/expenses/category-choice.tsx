@@ -17,12 +17,12 @@ export function CategoryChoice({ categories, value, onChange }: CategoryChoicePr
   const { t } = useTranslation();
   const describeCategory = useCategoryLook();
   const [isChoosing, setIsChoosing] = useState(false);
-  // One that has no button of its own takes the place of the word "More".
-  const fromMore = categories.slice(SHOWN_AT_ONCE).find(({ id }) => id === value);
+  // One chosen from "More" gets a button of its own beside them.
+  const shown = categories.filter(({ id }, index) => index < SHOWN_AT_ONCE || id === value);
 
   return (
     <div className="flex flex-wrap gap-2">
-      {categories.slice(0, SHOWN_AT_ONCE).map((category) => {
+      {shown.map((category) => {
         const { label, icon } = describeCategory(category);
         return (
           <Chip
@@ -39,10 +39,9 @@ export function CategoryChoice({ categories, value, onChange }: CategoryChoicePr
         trailingIcon="arrow_drop_down"
         isWideOnPhone
         aria-haspopup="dialog"
-        {...(fromMore && { isChosen: true })}
         onClick={() => setIsChoosing(true)}
       >
-        {fromMore ? describeCategory(fromMore).label : t("expense_form.more.action")}
+        {t("expense_form.more.action")}
       </Chip>
       <ResponsiveOverlay
         phone="sheet"

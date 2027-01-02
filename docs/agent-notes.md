@@ -1,6 +1,6 @@
 # Notes for the next session
 
-**Last step (2027-01-02):** Phase 5, step 5: the form for a new expense, with the four categories, refund and "Undo". Next: step 6, editing, refunding and deleting. Still open from Phase 4: step 6 with the owner, a real invite between two phones and the computing times. Still open from Phase 3: measure a Google sign-in. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
+**Last step (2027-01-02):** Phase 5, step 5: the form for a new expense, with the four categories, refund and "Undo", and the changes the owner wanted after the first version. Next: step 6, editing, refunding and deleting. Still open from Phase 4: step 6 with the owner, a real invite between two phones and the computing times. Still open from Phase 3: measure a Google sign-in. Still open from Phase 2: the owner looks at the kitchen sink on a real phone.
 
 Things an agent needs to know that fit in no other document. The rule is in `AGENTS.md`, section "Keep the docs up to date". Correct or delete a note that is no longer true.
 

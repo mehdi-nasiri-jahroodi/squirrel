@@ -47,8 +47,8 @@ export function Field({
   const end = trailingIcon || trailingAction ? "pe-13" : "pe-4";
 
   return (
-    <div className="grid content-start gap-1.5">
-      <div className="relative text-text">
+    <div className="grid grid-cols-1 content-start gap-1.5">
+      <div className="relative text-text in-disabled:text-text-muted">
         {children({
           id,
           labelId,

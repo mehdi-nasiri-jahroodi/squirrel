@@ -1,16 +1,15 @@
 import {
   type Household,
-  RequestError,
+  UnclearSaveError,
   useAddExpense,
-  useChangeExpense,
+  useReloadHome,
 } from "@squirrel/api-client";
-import { formatMoney, useTranslation } from "@squirrel/i18n";
-import { type CalendarDate, type Expense, expenseSchema } from "@squirrel/schemas";
-import { useToast } from "@squirrel/ui";
+import type { CalendarDate, Expense, NewExpense } from "@squirrel/schemas";
 import { useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { checkOnSave, useAppForm } from "../../shared/form/use-app-form";
 import { EVERYONE, expenseFormSchema, type ExpenseFormValues } from "./expense-form-schema";
+import { useClosedFormMessages } from "./use-closed-form-messages";
 import { useSavedMessage } from "./use-saved-message";
 
 // One new expense. The ID stays the same for every try, so it is saved only once.
@@ -26,15 +25,6 @@ function startEntry(home: Household, date: CalendarDate) {
   };
   return { id: crypto.randomUUID(), values };
 }
-
-// What is saved now, if that is why saving was refused.
-function readCurrent(cause: unknown) {
-  if (!(cause instanceof RequestError) || cause.code !== "edit_conflict") return undefined;
-  return expenseSchema.safeParse(cause.details).data;
-}
-
-const isDeletedSince = (cause: unknown) =>
-  cause instanceof RequestError && cause.code === "expense_deleted";
 
 function useOpenExpenses(householdId: string) {
   const navigate = useNavigate();
@@ -67,26 +57,17 @@ type ExpenseFormSettings = {
 
 export function useExpenseForm({ home, today, isOpen, onClose }: ExpenseFormSettings) {
   const [entry, setEntry] = useState(() => startEntry(home, today));
-  // Something else is saved under this ID than what was typed. The person decides which one stays.
-  const [current, setCurrent] = useState<Expense | null>(null);
-  // Someone deleted it while the person was deciding. Then there is nothing left to keep or change.
-  const [isDeleted, setIsDeleted] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  // What was sent without a clear answer. It may be saved, so only exactly this is sent again.
+  const [unclear, setUnclear] = useState<NewExpense | null>(null);
   const addsAnother = useRef(false);
   const isStillOpen = useIsStillOpen(isOpen);
   const { mutateAsync: addExpense } = useAddExpense(home.id);
-  const { mutateAsync: changeExpense } = useChangeExpense(home.id);
-  const { t, i18n } = useTranslation();
-  const showToast = useToast();
+  const reloadHome = useReloadHome(home.id);
   const sayItIsSaved = useSavedMessage(home);
+  const { sayItMayBeSaved, sayItIsNotSaved } = useClosedFormMessages();
   const openExpenses = useOpenExpenses(home.id);
   const schema = expenseFormSchema(home.displayCurrency);
-
-  function finish(saved: Expense) {
-    sayItIsSaved(saved);
-    if (!isStillOpen.current) return;
-    openExpenses();
-    onClose();
-  }
 
   const form = useAppForm({
     defaultValues: entry.values,
@@ -98,28 +79,33 @@ export function useExpenseForm({ home, today, isOpen, onClose }: ExpenseFormSett
     onSubmit: async ({ value, formApi }) => {
       const staysOpen = addsAnother.current;
       addsAnother.current = false;
-      const sent = { id: entry.id, ...schema.parse(value) };
+      const expense = unclear ?? { id: entry.id, ...schema.parse(value) };
       let saved: Expense;
+      setIsSaving(true);
       try {
-        saved = current
-          ? await changeExpense({ ...sent, version: current.version })
-          : await addExpense(sent);
+        saved = await addExpense({ expense, mayBeSaved: unclear !== null });
       } catch (cause) {
-        if (isDeletedSince(cause)) setIsDeleted(true);
-        const found = readCurrent(cause);
-        if (!found) throw cause;
-        if (isStillOpen.current) setCurrent(found);
-        // Nobody can be asked any more, but they must not believe that their correction is saved.
-        else {
-          const amount = formatMoney(found, i18n.language);
-          showToast({ title: t("expense_form.not_corrected.error", { amount }) });
-        }
-        return;
+        const isUnclear = cause instanceof UnclearSaveError;
+        if (!isStillOpen.current) return isUnclear ? sayItMayBeSaved() : sayItIsNotSaved(cause);
+
+        setIsSaving(false);
+        setUnclear(isUnclear ? expense : null);
+        // "Try again" goes on like the button that was pressed first.
+        addsAnother.current = isUnclear && staysOpen;
+        throw cause;
       }
-      if (!staysOpen) return finish(saved);
 
       sayItIsSaved(saved);
+      if (!isStillOpen.current) return;
+      // It stays locked while it disappears, so nothing can be typed or sent in that moment.
+      if (!staysOpen) {
+        openExpenses();
+        onClose();
+        return;
+      }
       const next = startEntry(home, value.date);
+      setIsSaving(false);
+      setUnclear(null);
       setEntry(next);
       formApi.reset(next.values);
     },
@@ -128,11 +114,15 @@ export function useExpenseForm({ home, today, isOpen, onClose }: ExpenseFormSett
   return {
     form,
     entryId: entry.id,
-    current,
-    isDeleted,
-    keepCurrent: () => {
-      // "Save mine" is on its way and would still replace it.
-      if (current && !form.state.isSubmitting) finish(current);
+    isLocked: isSaving || unclear !== null,
+    isUnclear: unclear !== null,
+    close: () => {
+      // While it is saving, the answer that is still to come says what happened.
+      if (unclear && !isSaving) {
+        sayItMayBeSaved();
+        reloadHome();
+      }
+      onClose();
     },
     saveAndAddAnother: (element: HTMLFormElement | null) => {
       if (form.state.isSubmitting) return;

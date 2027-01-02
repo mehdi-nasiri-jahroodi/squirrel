@@ -15,6 +15,16 @@ export function useSavedMessage(home: Household) {
   const { today, month } = useOpenMonth(home);
 
   return (saved: Expense) => {
+    // Found by a second try, after someone else changed or deleted it. The answer does not say which
+    // of the two, and "Undo" would take back their change.
+    if (saved.version !== 1) {
+      showToast({
+        title: t("expense_form.changed_since.title"),
+        text: t("expense_form.changed_since.text"),
+      });
+      return;
+    }
+
     const amount = formatMoney(saved, i18n.language);
     // It is not in the list that is open now, so the message says where it went.
     const isElsewhere = budgetMonthOf(saved.date, home.monthStartDay) !== month;

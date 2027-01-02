@@ -41,25 +41,6 @@ test("two taps on Save send one expense", async () => {
   expect(sent).toHaveLength(1);
 }, 30_000);
 
-test("after a failed save, the form keeps everything, and the next try has the same ID", async () => {
-  const page = await openOak(getPage());
-  // The app tries a second time by itself.
-  const sent = await answerSaving(page, [(route) => route.abort(), (route) => route.abort()]);
-  await openForm(page);
-  await amount(page).fill("5");
-  await inForm(page, "Car").click();
-  await field(page, "Shop or note").fill("Fuel");
-  await inForm(page, "Save").click();
-  await form(page).getByRole("alert").getByText("There is no connection.").waitFor();
-  expect(await amount(page).inputValue()).toBe("5");
-  expect(await field(page, "Shop or note").inputValue()).toBe("Fuel");
-
-  await inForm(page, "Save").click();
-  await message(page, "€5.00 saved").waitFor();
-  expect(sent).toHaveLength(3);
-  expect(new Set(sent.map(({ id }) => id)).size).toBe(1);
-}, 30_000);
-
 test("Save and add another empties the form, keeps the date and uses a new ID", async () => {
   const page = await openOak(getPage());
   const sent = await answerSaving(page);

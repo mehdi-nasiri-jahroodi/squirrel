@@ -44,6 +44,35 @@ test("letters, spaces and a minus never get into an amount, everything else stay
   expect(await amount.inputValue()).toBe("12,50.");
 }, 30_000);
 
+const HINT = "Write thousands without a separator, such as 1250.";
+
+test("a third decimal does not appear, and a quiet hint says why until the amount changes", async () => {
+  const { page, form, amount } = await openForm();
+  const hint = form.getByRole("status");
+  expect(await hint.innerText()).toBe("");
+  await page.keyboard.type("1,250");
+  expect(await amount.inputValue()).toBe("1,25");
+  await hint.getByText(HINT).waitFor();
+  expect(await amount.getAttribute("aria-invalid")).toBeNull();
+  const described = (await amount.getAttribute("aria-describedby")) ?? "";
+  expect(described).toBe((await hint.getAttribute("id")) ?? "missing");
+
+  await page.keyboard.press("Backspace");
+  expect(await amount.inputValue()).toBe("1,2");
+  expect(await hint.innerText()).toBe("");
+}, 30_000);
+
+test("a pasted 1,250 never becomes another amount", async () => {
+  const { page, form, amount } = await openForm();
+  const paste = (text: string) => page.keyboard.insertText(text);
+  await paste("1,250");
+  expect(await amount.inputValue()).toBe("");
+  await form.getByText(HINT).waitFor();
+  await paste("1 250");
+  expect(await amount.inputValue()).toBe("1250");
+  expect(await form.getByText(HINT).count()).toBe(0);
+}, 30_000);
+
 test("nothing is red before the first try to save", async () => {
   const { form, amount, note } = await openForm();
   await amount.fill("1.2.3");
@@ -55,7 +84,6 @@ test("nothing is red before the first try to save", async () => {
 
 test.each([
   { typed: "1.2.3", error: "This is not an amount." },
-  { typed: "1.234", error: "Too many digits after the decimal point." },
   { typed: "1000000000", error: "This amount is too large." },
 ])(
   "an amount of $typed is refused in words",

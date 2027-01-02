@@ -45,7 +45,7 @@ test("an expense is added, lowered by a refund, and undone", async () => {
   expect((await categories.allInnerTexts())[0]).toBe("Shopping");
 }, 30_000);
 
-test("when the answer is lost, the expense is saved once, and a correction replaces it", async () => {
+test("when the answer is lost, Try again finds the saved expense, and it is there once", async () => {
   const page = getPage();
   await page.goto("/register");
   await register(page, "robin@example.com");
@@ -71,13 +71,11 @@ test("when the answer is lost, the expense is saved once, and a correction repla
   await form(page).getByRole("alert").waitFor();
   await page.evaluate(() => window.dispatchEvent(new Event("answers-arrive")));
 
-  await field(page, "Amount").fill("6");
-  await save.click();
-  await form(page).getByText("Your first try was saved after all").waitFor();
-  await form(page).getByRole("button", { name: "Save mine" }).click();
+  await form(page).getByRole("button", { name: "Try again" }).click();
   await form(page).waitFor({ state: "detached" });
-  await waitForTotal(page, "€6.00");
-  expect(await readRows(page)).toEqual(["Car\nAlex\n€6.00"]);
+  await page.getByRole("listitem").filter({ hasText: "€5.00 saved" }).waitFor();
+  await waitForTotal(page, "€5.00");
+  expect(await readRows(page)).toEqual(["Car\nAlex\n€5.00"]);
 
   await button(page, "Undo").click();
   await page.getByText("No expenses in").waitFor();

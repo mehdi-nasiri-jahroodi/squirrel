@@ -15,6 +15,8 @@ import {
   type TextFieldProps,
 } from "@squirrel/ui";
 import { useSelector } from "@tanstack/react-form";
+import { useState } from "react";
+import { changeAmountText } from "./change-amount-text";
 import { useFieldContext } from "./form-context";
 import { readFormError } from "./form-error";
 
@@ -64,24 +66,34 @@ export function FormTextField({ answerError, ...props }: FormTextFieldProps) {
   );
 }
 
-// Letters, spaces and a minus never get in. Everything else stays visible and is checked on saving:
-// removing a second separator would turn 1,250 into another amount without a word.
-const NOT_IN_AMOUNTS = /[^\d.,]/g;
-
-type FormAmountInputProps = Omit<AmountInputProps, FromForm | "currencySymbol" | "placeholder"> & {
-  currency: Currency;
-};
+type FormAmountInputProps = Omit<
+  AmountInputProps,
+  FromForm | "currencySymbol" | "placeholder" | "hint"
+> & { currency: Currency };
 
 export function FormAmountInput({ currency, ...props }: FormAmountInputProps) {
-  const { language } = useTranslation().i18n;
+  const { t, i18n } = useTranslation();
   const { state, handleChange, handleBlur } = useValueField<string>("string");
+  // Someone who means 1,250 must learn why the last digit does not appear.
+  const [hasHint, setHasHint] = useState(false);
+
+  function change(typed: string) {
+    const { text, isRefused } = changeAmountText(state.value, typed, currency);
+    if (isRefused) setHasHint(true);
+    else if (text !== state.value) {
+      setHasHint(false);
+      handleChange(text);
+    }
+  }
+
   return (
     <AmountInput
       {...props}
-      currencySymbol={currencySymbol(currency, language)}
-      placeholder={emptyAmount(currency, language)}
+      currencySymbol={currencySymbol(currency, i18n.language)}
+      placeholder={emptyAmount(currency, i18n.language)}
       value={state.value}
-      onChange={(text) => handleChange(text.replace(NOT_IN_AMOUNTS, ""))}
+      onChange={change}
+      hint={hasHint ? t("form.thousands_hint") : undefined}
       onBlur={handleBlur}
       error={useFieldError()}
     />

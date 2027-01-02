@@ -18,6 +18,11 @@ export class RequestError extends Error {
   }
 }
 
+// Saving failed, and nobody knows whether it was saved anyway.
+export class UnclearSaveError extends RequestError {
+  override name = "UnclearSaveError";
+}
+
 // Every query and mutation fails with this error, so a screen can read its code.
 declare module "@tanstack/react-query" {
   interface Register {
@@ -60,11 +65,14 @@ export async function loadAnswer<Content>(request: Promise<Answer<Content>>) {
   });
 }
 
+// None of these says what happened to a change: the answer got lost, or the API stopped on its way.
 const PASSING_FAILURES: RequestErrorCode[] = ["internal_error", "service_busy", "no_connection"];
 
+export const isPassing = ({ code }: RequestError) => PASSING_FAILURES.includes(code);
+
 // Asking again helps only when the cause can pass. Any other answer would stay the same.
-export const shouldRetry = (failures: number, { code }: RequestError) =>
-  failures < 3 && PASSING_FAILURES.includes(code);
+export const shouldRetry = (failures: number, error: RequestError) =>
+  failures < 3 && isPassing(error);
 
 // For a change that can be sent twice without harm, in case only the answer was lost. Only once and
 // at once, so a person without a connection does not wait for the message.

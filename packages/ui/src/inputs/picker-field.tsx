@@ -32,9 +32,10 @@ export function PickerField({
           // A label alone would hide the value from screen readers.
           aria-labelledby={`${labelId} ${id}`}
           disabled={isDisabled}
-          className={`${className} pressable truncate data-invalid:border-status-over ${value ? "" : "font-normal text-text-muted"}`}
+          className={`${className} pressable data-invalid:border-status-over ${value ? "" : "font-normal text-text-muted"}`}
         >
-          {value || placeholder}
+          {/* A button itself cuts its text only at its edge, under the arrow. */}
+          <span className="block truncate">{value || placeholder}</span>
         </button>
       )}
     </Field>

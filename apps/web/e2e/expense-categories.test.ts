@@ -25,7 +25,7 @@ test("a new home shows four everyday categories, and later the ones used most", 
   expect(await readCategories(page)).toEqual(["Pets", "Car", "Health", "Groceries", "More"]);
 }, 30_000);
 
-test("More shows all categories at once on a phone, and the chosen one takes its place", async () => {
+test("More shows all categories at once on a phone, and the chosen one gets its own button", async () => {
   await getPage().setViewportSize(PHONE);
   const page = await openOak(getPage());
   await openForm(page);
@@ -47,10 +47,18 @@ test("More shows all categories at once on a phone, and the chosen one takes its
     "Shopping",
     "Car",
     "Pets",
+    "More",
   ]);
   expect(await inForm(page, "Pets").getAttribute("aria-pressed")).toBe("true");
+  expect(await inForm(page, "More").getAttribute("aria-pressed")).toBeNull();
   await inForm(page, "Car").click();
-  expect((await readCategories(page)).at(-1)).toBe("More");
+  expect(await readCategories(page)).toEqual([
+    "Groceries",
+    "Dining out",
+    "Shopping",
+    "Car",
+    "More",
+  ]);
 }, 30_000);
 
 test("in a wide window, no name of a category is broken", async () => {

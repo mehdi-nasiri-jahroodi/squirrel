@@ -96,7 +96,7 @@ export function ExpenseDetails({ form, home, today }: DetailsProps) {
               ? t("expense_form.summary_everyone.text", summary)
               : t("expense_form.summary.text", { ...summary, person: findName(forWhom) })}
           </p>
-          <span className="-me-3 text-base">
+          <span className="-me-3 text-base in-disabled:invisible">
             <Button variant="text" onClick={open}>
               {t("expense_form.change_details.action")}
             </Button>

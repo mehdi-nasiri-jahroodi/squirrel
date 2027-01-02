@@ -97,8 +97,9 @@
     "change_details": {
       "action": "Change"
     },
-    "changed": {
-      "title": "This expense was changed while you were editing"
+    "changed_since": {
+      "title": "Your expense was saved",
+      "text": "Someone has changed or deleted it since."
     },
     "close": {
       "action": "Close"
@@ -112,23 +113,21 @@
     "everyone": {
       "label": "Everyone"
     },
-    "first_try": {
-      "title": "Your first try was saved after all"
-    },
     "for_whom": {
       "label": "For whom"
     },
     "home": {
       "text": "In {{home}}"
     },
-    "keep_saved": {
-      "action": "Keep the current one"
+    "may_be_saved": {
+      "title": "This expense may have been saved",
+      "text": "Check the list before you add it again."
     },
     "more": {
       "action": "More"
     },
-    "not_corrected": {
-      "error": "{{amount}} is saved, but your last change is not."
+    "not_saved": {
+      "title": "This expense was not saved"
     },
     "note": {
       "label": "Shop or note"
@@ -148,20 +147,23 @@
     "save": {
       "action": "Save"
     },
-    "save_mine": {
-      "action": "Save mine"
-    },
     "saved": {
       "text": "{{amount}} saved"
-    },
-    "saved_values": {
-      "text": "These values are saved now. Yours are still in the form below."
     },
     "summary": {
       "text": "{{day}}, paid by {{payer}}, for {{person}}"
     },
     "summary_everyone": {
       "text": "{{day}}, paid by {{payer}}, for everyone"
+    },
+    "try_again": {
+      "action": "Try again"
+    },
+    "unclear": {
+      "error": "We could not find out whether this expense was saved. Try again: it will never be saved twice."
+    },
+    "unclear_wait": {
+      "error": "We could not find out whether this expense was saved. Wait a minute, then try again: it will never be saved twice."
     },
     "undo": {
       "action": "Undo",
@@ -206,6 +208,7 @@
     "passwords_differ": "The two passwords are not the same.",
     "required": "This is needed.",
     "save_failed": "This could not be saved. Please try again.",
+    "thousands_hint": "Write thousands without a separator, such as 1250.",
     "too_large": "This amount is too large.",
     "too_long": "This text is too long.",
     "too_many_decimals": "Too many digits after the decimal point. Write thousands without a separator, such as 1250.",

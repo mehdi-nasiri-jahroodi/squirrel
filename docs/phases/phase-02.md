@@ -123,6 +123,7 @@ The usual limit for normal text is a contrast of 4.5. In light, red text is used
 - A form shows no error before the first try to save. Then the first field with an error gets the focus, and an error leaves as soon as it is corrected.
 - The message of a Zod rule is a name such as `"too_long" satisfies FormError`, with its text under `form` in `en.json`. A new name is added in `form-error.ts`.
 - A choice without a field of its own, such as chips, stands in `field.Group`, which shows its error and takes the focus.
+- `isLocked` of `Form` locks everything inside at once. A field looks locked by itself, with `in-disabled` or `disabled` classes.
 - What belongs to no field stands above the fields: a rule about several fields, and a failed save. `onSubmit` throws when saving fails, and `Form` says so. Texts for expected answers of the API, such as `edit_conflict`, come with the first form that saves, in Phase 3.
 - `useOpening` gives each opening of a form its own key. So it starts empty, and a slow save closes only its own form. If a save fails after its form was closed, a message says so.
 - A wrong field name fails the type check. A wrong kind of field, such as a switch on a text, does not; it throws as soon as the form is shown. An option of a `Select` that the schema does not know is refused when saving.
@@ -171,7 +172,7 @@ Taken from a review of all screens in `docs/design/`. "Seen in" names one or two
 | `Button` | Filled, tonal, outlined, text, on brand, destructive; with icon; full width; loading | Save, Add expense, Continue with Google |
 | `TextLink` | A link between words | Create an account |
 | `IconButton` | Plain, neutral, tonal, filled | Close, month arrows, profile, copy link |
-| `Chip` | Choice, filter, opens a menu, removable, add with one tap | Categories, expense filters, "Show all of January", suggested categories |
+| `Chip` | A chosen one has a light fill and a border, so only a filled `Button` looks like the main action. Choice, filter, opens a menu, removable, add with one tap | Categories, expense filters, "Show all of January", suggested categories |
 | `SegmentedControl` | Two or more options, with or without icons | Income or Cost, theme, report charts |
 
 ### Inputs
@@ -181,7 +182,7 @@ Taken from a review of all screens in `docs/design/`. "Seen in" names one or two
 | `Field` | Label, help text, error; wraps every input below | All forms |
 | `TextField` | One line, several lines; text, email, password with a button to show it | Home name, shop or note, signing in |
 | `FieldRow` | Two or three fields beside each other in a wide window | Date, paid by and for whom |
-| `AmountInput` | Large, and small inside a row; the placeholder comes from outside | Add expense, budgets on the web |
+| `AmountInput` | Large, and small inside a row; the placeholder comes from outside; `hint` explains something at the moment it happens | Add expense, budgets on the web |
 | `SearchField` | With clear button | Expenses |
 | `Select` | Menu on the web, bottom sheet on a phone | Paid by, currency, time zone |
 | `OptionGrid` | Two or three columns, with icons; `onDone` after a tap or Enter, not after an arrow key | All categories |

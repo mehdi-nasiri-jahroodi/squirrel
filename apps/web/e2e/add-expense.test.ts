@@ -1,4 +1,3 @@
-import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "bun:test";
 import { chooseInProfile, homePage } from "./home-page.ts";
 import {
@@ -138,7 +137,7 @@ test("an expense can be added with only the keyboard, also with a category from 
   }
   await page.keyboard.press("Enter");
   await all.waitFor({ state: "detached" });
-  await page.waitForFunction(() => document.activeElement?.textContent === "Utilities");
+  await page.waitForFunction(() => document.activeElement?.textContent === "More");
 
   await amount(page).focus();
   await page.keyboard.press("Enter");
@@ -147,7 +146,7 @@ test("an expense can be added with only the keyboard, also with a category from 
   expect(sent).toMatchObject([{ amountMinor: 750, categoryId: "utilities" }]);
 }, 30_000);
 
-test("a missing amount or category, zero, and 1,250 are refused in words", async () => {
+test("a missing amount or category, zero, and two separators are refused in words", async () => {
   const page = await openOak(getPage());
   const sent = await answerSaving(page);
   await openForm(page);
@@ -155,9 +154,9 @@ test("a missing amount or category, zero, and 1,250 are refused in words", async
   await form(page).getByText("This is needed.").first().waitFor();
   expect(await hasFocus(amount(page))).toBe(true);
 
-  await page.keyboard.type("1,250");
-  await form(page).getByText("Write thousands without a separator").waitFor();
-  expect(await amount(page).inputValue()).toBe("1,250");
+  await page.keyboard.type("1.2.");
+  await form(page).getByText("This is not an amount.").waitFor();
+  expect(await amount(page).inputValue()).toBe("1.2.");
   await amount(page).fill("0");
   await form(page).getByText("The amount cannot be zero.").waitFor();
   await amount(page).fill("1250");
@@ -216,93 +215,6 @@ test("when the home cannot be loaded, the form says so", async () => {
   await button(page, "Add expense").click();
   await form(page).getByText("The form could not be loaded.").waitFor();
 }, 30_000);
-
-test("date, paid by and for whom stand side by side in a wide window, and below each other on a phone", async () => {
-  const page = await openOak(getPage());
-  await openForm(page);
-  const readPlaces = () =>
-    Promise.all(
-      ["Date", "Paid by", "For whom"].map(async (label) => {
-        const box = await form(page).getByLabel(label).boundingBox();
-        if (!box) throw new Error(`${label} is not visible`);
-        return box;
-      }),
-    );
-  const wide = await readPlaces();
-  expect(new Set(wide.map(({ y }) => y)).size).toBe(1);
-  // The outer corners are large, and those between the fields small.
-  const corners = await form(page)
-    .getByLabel("Date")
-    .evaluate((node) => getComputedStyle(node).borderRadius);
-  expect(corners).toBe("20px 6px 6px");
-
-  await page.setViewportSize(PHONE);
-  await inForm(page, "Change").click();
-  const narrow = await readPlaces();
-  expect(new Set(narrow.map(({ x }) => x)).size).toBe(1);
-  expect(new Set(narrow.map(({ y }) => y)).size).toBe(3);
-}, 30_000);
-
-// A real keyboard exists only on a real phone. This proves that the panel follows what is visible.
-test("on a phone, Save stays above what covers the lower half of the screen", async () => {
-  await getPage().setViewportSize(PHONE);
-  const page = await openOak(getPage());
-  await openForm(page);
-  const readEnd = async () => {
-    const box = await inForm(page, "Save").boundingBox();
-    return box ? box.y + box.height : Number.NaN;
-  };
-  expect(await readEnd()).toBeGreaterThan(PHONE.height - 40);
-
-  await page.evaluate(() => {
-    const visible = window.visualViewport;
-    if (!visible) throw new Error("This browser has no visual viewport");
-    Object.defineProperty(visible, "height", { value: 400, configurable: true });
-    visible.dispatchEvent(new Event("resize"));
-  });
-  expect(await readEnd()).toBeLessThanOrEqual(400);
-  expect(await readEnd()).toBeGreaterThan(360);
-}, 30_000);
-
-test.each([
-  { colorScheme: "light", direction: "ltr" },
-  { colorScheme: "dark", direction: "ltr" },
-  { colorScheme: "light", direction: "rtl" },
-] as const)(
-  "axe finds no mistake in the form in $colorScheme, $direction, and it fits",
-  async ({ colorScheme, direction }) => {
-    await getPage().emulateMedia({ colorScheme });
-    const page = await openOak(getPage(), { recentUses: { subscriptions: 1 } });
-    await page.evaluate((dir) => {
-      document.documentElement.dir = dir;
-    }, direction);
-    const check = async (role = "dialog") => {
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
-        page.viewportSize()?.width ?? 0,
-      );
-      const opened = new AxeBuilder({ page }).include(`[role=${role}]`);
-      const { violations } = await opened.analyze();
-      expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([]);
-    };
-    for (const width of [320, 768, 1280]) {
-      await page.setViewportSize({ width, height: 740 });
-      await openForm(page);
-      await check();
-      if (width < 768) await inForm(page, "Change").click();
-      await inForm(page, "Save").click();
-      await form(page).getByText("This is needed.").first().waitFor();
-      await check();
-      await inForm(page, "More").click();
-      await page.getByRole("dialog", { name: "Choose a category" }).waitFor();
-      await check();
-      await page.keyboard.press("Escape");
-      await page.getByRole("dialog", { name: "Choose a category" }).waitFor({ state: "detached" });
-      await inForm(page, "Close").click();
-      await form(page).waitFor({ state: "detached" });
-    }
-  },
-  30_000,
-);
 
 test("a form that was closed starts empty the next time, also on another page", async () => {
   const page = await openOak(getPage());

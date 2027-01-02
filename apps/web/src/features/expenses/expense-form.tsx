@@ -1,4 +1,10 @@
-import { type Household, type Me, useHousehold, useMe } from "@squirrel/api-client";
+import {
+  type Household,
+  type Me,
+  UnclearSaveError,
+  useHousehold,
+  useMe,
+} from "@squirrel/api-client";
 import { rankCategories } from "@squirrel/core";
 import { useTranslation } from "@squirrel/i18n";
 import { Button, type OverlayProps, ResponsiveOverlay } from "@squirrel/ui";
@@ -10,7 +16,6 @@ import { useErrorText } from "../../shared/use-error-text";
 import { useToday } from "../../shared/use-today";
 import { CategoryChoice } from "./category-choice";
 import { ExpenseDetails } from "./expense-details";
-import { SavedValues } from "./saved-values";
 import { useExpenseForm } from "./use-expense-form";
 
 type ExpenseFormProps = {
@@ -41,6 +46,9 @@ export function ExpenseForm({ home: { id, name }, isOpen, onClose }: ExpenseForm
   );
 }
 
+// Trying again at once would only fail again.
+const NEEDS_A_MINUTE = ["too_many_requests", "service_busy"];
+
 type LoadedExpenseFormProps = { home: Household; shell: OverlayProps };
 
 function LoadedExpenseForm({ home, shell }: LoadedExpenseFormProps) {
@@ -50,24 +58,26 @@ function LoadedExpenseForm({ home, shell }: LoadedExpenseFormProps) {
   const today = useToday(readDeviceTimeZone());
   // As they were on opening, so no button moves away from under a finger.
   const [categories] = useState(() => rankCategories(home.categories));
-  const { form, entryId, current, isDeleted, keepCurrent, saveAndAddAnother } = useExpenseForm({
+  const { form, entryId, isLocked, isUnclear, close, saveAndAddAnother } = useExpenseForm({
     home,
     today,
     isOpen: shell.isOpen,
     onClose: shell.onClose,
   });
+  const readErrorText = useErrorText();
+  function describeFailure(cause: unknown) {
+    if (!(cause instanceof UnclearSaveError)) return readErrorText(cause);
+    return NEEDS_A_MINUTE.includes(cause.code)
+      ? t("expense_form.unclear_wait.error")
+      : t("expense_form.unclear.error");
+  }
 
-  const closeAction = (
-    <Button size="large" onClick={shell.onClose}>
-      {t("expense_form.close.action")}
-    </Button>
-  );
-  const saveActions = current ? (
+  const actions = isUnclear ? (
     <>
-      <Button size="large" variant="tonal" onClick={keepCurrent}>
-        {t("expense_form.keep_saved.action")}
+      <Button size="large" variant="tonal" onClick={close}>
+        {t("expense_form.close.action")}
       </Button>
-      <form.SaveButton formId={formId}>{t("expense_form.save_mine.action")}</form.SaveButton>
+      <form.SaveButton formId={formId}>{t("expense_form.try_again.action")}</form.SaveButton>
     </>
   ) : (
     <>
@@ -88,11 +98,8 @@ function LoadedExpenseForm({ home, shell }: LoadedExpenseFormProps) {
 
   return (
     <form.AppForm>
-      <ResponsiveOverlay {...shell} actions={isDeleted ? closeAction : saveActions}>
-        <form.Form id={formId} describeFailure={useErrorText()}>
-          {current && !isDeleted && (
-            <SavedValues key={current.version} saved={current} home={home} today={today} />
-          )}
+      <ResponsiveOverlay {...shell} onClose={close} actions={actions}>
+        <form.Form id={formId} isLocked={isLocked} describeFailure={describeFailure}>
           <div className="py-3">
             {/* With a key, so the next expense starts in this field again. */}
             <form.AppField key={entryId} name="amount">
