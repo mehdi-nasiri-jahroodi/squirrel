@@ -14,9 +14,7 @@ export type BottomBarProps = {
   // Four fit on a small phone. Only the open one shows its label.
   items: readonly BottomBarItem[];
   Link: NavLink;
-  addLabel: string;
-  onAdd: () => void;
-};
+} & ({ addLabel: string; onAdd: () => void } | { addLabel?: never; onAdd?: never });
 
 function BottomBarEntry({ item, Link }: { item: BottomBarItem; Link: NavLink }) {
   const { icon, label, isOpen } = item;
@@ -49,7 +47,7 @@ export function BottomBar({ items, Link, addLabel, onAdd }: BottomBarProps) {
           ))}
         </ul>
       </nav>
-      <IconButton icon="add" label={addLabel} variant="filled" onClick={onAdd} />
+      {onAdd && <IconButton icon="add" label={addLabel} variant="filled" onClick={onAdd} />}
     </div>
   );
 }

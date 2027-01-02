@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { chooseInProfile, homePage } from "./home-page.ts";
 import { createHome, heading, inviteSam, readPath, register } from "./joining-steps.ts";
 import { openApp, openSecondBrowser } from "./open-app.ts";
 import { button, field, PASSWORD } from "./sign-in-page.ts";
@@ -22,20 +23,20 @@ test("someone without an account joins, gets no extra home, and finds it again w
   await register(sam, "sam@example.com");
 
   await button(sam, "Join Oak Street").click();
-  await heading(sam, "Oak Street").waitFor();
-  expect(await readPath(sam)).toBe((await readPath(owner)).replace("/people", ""));
+  await homePage(sam, "Oak Street").waitFor();
+  expect(await readPath(sam)).toBe((await readPath(owner)).replace("/people", "/expenses"));
   await button(sam, "Oak Street").click();
   await sam.getByText("Editor, 2 people").waitFor();
   expect(await sam.getByRole("dialog").getByRole("listitem").count()).toBe(2);
   await sam.keyboard.press("Escape");
   // Nothing waits any more.
   await sam.goto("/");
-  await heading(sam, "Oak Street").waitFor();
+  await homePage(sam, "Oak Street").waitFor();
 
   await owner.reload();
   await owner.getByRole("listitem").filter({ hasText: "Sam" }).getByText("Editor").waitFor();
 
-  await button(sam, "Sign out").click();
+  await chooseInProfile(sam, "Sign out");
   await button(sam, "Sign in").waitFor();
   await sam.goto(link);
   await heading(sam, "This invite has ended").waitFor();
@@ -44,5 +45,5 @@ test("someone without an account joins, gets no extra home, and finds it again w
   await field(sam, "Email").fill("sam@example.com");
   await field(sam, "Password").fill(PASSWORD);
   await button(sam, "Sign in").click();
-  await heading(sam, "Oak Street").waitFor();
+  await homePage(sam, "Oak Street").waitFor();
 }, 60_000);

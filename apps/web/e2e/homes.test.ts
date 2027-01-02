@@ -1,6 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "bun:test";
 import type { Page } from "playwright";
+import { homePage } from "./home-page.ts";
 import { openApp } from "./open-app.ts";
 import { button, field, fillRegister, hasFocus } from "./sign-in-page.ts";
 import { homeId, signInAs } from "./signed-in-as.ts";
@@ -19,7 +20,7 @@ const row = (page: Page, name: string) => list(page).getByRole("button", { name 
 async function openOakStreet(page = getPage()) {
   await signInAs(page, "Alex", [OAK, BEACH]);
   await page.goto("/");
-  await heading(page, OAK.name).waitFor();
+  await homePage(page, OAK.name).waitFor();
   return page;
 }
 
@@ -32,7 +33,7 @@ test.each([
   { device: "the web", size: { width: 1280, height: 740 } },
   { device: "a phone", size: PHONE },
 ])(
-  "on $device, the title opens the list and leads to the other home",
+  "on $device, the name of the home opens the list and leads to the other home",
   async ({ size }) => {
     await getPage().setViewportSize(size);
     const page = await openOakStreet();
@@ -46,15 +47,15 @@ test.each([
     expect(await row(page, BEACH.name).getAttribute("aria-current")).toBe("false");
 
     await row(page, BEACH.name).click();
-    await heading(page, BEACH.name).waitFor();
+    await homePage(page, BEACH.name).waitFor();
     await page.getByText("Alex in Beach house").waitFor();
-    expect(await readPath(page)).toBe(`/homes/${homeId(BEACH.name)}`);
+    expect(await readPath(page)).toBe(`/homes/${homeId(BEACH.name)}/expenses`);
     expect(await list(page).count()).toBe(0);
-    expect(await hasFocus(page.getByRole("main", { name: BEACH.name }))).toBe(true);
+    expect(await hasFocus(homePage(page, BEACH.name))).toBe(true);
 
     await page.goBack();
-    await heading(page, OAK.name).waitFor();
-    expect(await readPath(page)).toBe(`/homes/${homeId(OAK.name)}`);
+    await homePage(page, OAK.name).waitFor();
+    expect(await readPath(page)).toBe(`/homes/${homeId(OAK.name)}/expenses`);
   },
   30_000,
 );
@@ -71,7 +72,7 @@ test.each([
     await row(page, OAK.name).click();
 
     await list(page).waitFor({ state: "detached" });
-    await heading(page, OAK.name).waitFor();
+    await homePage(page, OAK.name).waitFor();
     await page.waitForFunction(() => document.activeElement?.textContent === "Oak Street");
   },
   30_000,
@@ -91,19 +92,19 @@ test("the list works with only the keyboard", async () => {
   await page.waitForFunction(() => document.activeElement?.textContent?.includes("Owner"));
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
-  await heading(page, BEACH.name).waitFor();
+  await homePage(page, BEACH.name).waitFor();
 }, 30_000);
 
 test("the app starts with the home used last, and with the first one if that is gone", async () => {
   const page = await openOakStreet();
   await page.goto(`/homes/${homeId(BEACH.name)}`);
-  await heading(page, BEACH.name).waitFor();
+  await homePage(page, BEACH.name).waitFor();
   await page.goto("/");
-  await heading(page, BEACH.name).waitFor();
+  await homePage(page, BEACH.name).waitFor();
 
   await signInAs(page, "Alex", [OAK]);
   await page.goto("/");
-  await heading(page, OAK.name).waitFor();
+  await homePage(page, OAK.name).waitFor();
 }, 30_000);
 
 test("two tabs show two homes, also after a reload", async () => {
@@ -112,13 +113,13 @@ test("two tabs show two homes, also after a reload", async () => {
   await openOakStreet(second);
   await openList(second, OAK.name);
   await row(second, BEACH.name).click();
-  await heading(second, BEACH.name).waitFor();
+  await homePage(second, BEACH.name).waitFor();
 
   await first.reload();
-  await heading(first, OAK.name).waitFor();
+  await homePage(first, OAK.name).waitFor();
   await first.getByText("Alex in Oak Street").waitFor();
   await second.reload();
-  await heading(second, BEACH.name).waitFor();
+  await homePage(second, BEACH.name).waitFor();
   await second.getByText("Alex in Beach house").waitFor();
 }, 30_000);
 
@@ -130,14 +131,14 @@ test("leaving the form for another home leads back to the home it was opened fro
   // Another tab used another home in the meantime.
   await page.evaluate((id) => localStorage.setItem("last-home", id), homeId(BEACH.name));
   await button(page, "Back").click();
-  await heading(page, OAK.name).waitFor();
+  await homePage(page, OAK.name).waitFor();
 
   await page.goto("about:blank");
   const direct = await page.context().newPage();
   await signInAs(direct, "Alex", [OAK]);
   await direct.goto("/setup");
   await button(direct, "Back").click();
-  await heading(direct, OAK.name).waitFor();
+  await homePage(direct, OAK.name).waitFor();
 }, 30_000);
 
 test("a home that is saved after leaving the form does not open by itself", async () => {
@@ -156,19 +157,19 @@ test("a home that is saved after leaving the form does not open by itself", asyn
   await page.getByRole("option", { name: "Euro, EUR" }).click();
   await button(page, "Create home").click();
   await button(page, "Back").click();
-  await heading(page, OAK.name).waitFor();
+  await homePage(page, OAK.name).waitFor();
   sending.resolve();
 
   await openList(page, OAK.name);
   await row(page, "Late home").waitFor();
-  expect(await readPath(page)).toBe(`/homes/${homeId(OAK.name)}`);
+  expect(await readPath(page)).toBe(`/homes/${homeId(OAK.name)}/expenses`);
 }, 30_000);
 
 test("the address of a home that is not one's own leads to the own one", async () => {
   const page = await openOakStreet();
   await page.goto("/homes/unknown");
-  await heading(page, OAK.name).waitFor();
-  expect(await readPath(page)).toBe(`/homes/${homeId(OAK.name)}`);
+  await homePage(page, OAK.name).waitFor();
+  expect(await readPath(page)).toBe(`/homes/${homeId(OAK.name)}/expenses`);
 }, 30_000);
 
 test("when the access to a home was removed, the app leads to another one", async () => {
@@ -185,11 +186,11 @@ test("when the access to a home was removed, the app leads to another one", asyn
   await row(page, BEACH.name).click();
 
   await page.getByText("Alex in Oak Street").waitFor();
-  expect(await readPath(page)).toBe(`/homes/${homeId(OAK.name)}`);
+  expect(await readPath(page)).toBe(`/homes/${homeId(OAK.name)}/expenses`);
   expect(await button(page, OAK.name).getAttribute("aria-expanded")).toBe("false");
   await openList(page, OAK.name);
   // By its text, because everything behind an open sheet is hidden from screen readers.
-  expect(await page.locator("h1 button").getAttribute("aria-expanded")).toBe("true");
+  expect(await page.locator("header button").first().getAttribute("aria-expanded")).toBe("true");
   expect(await row(page, BEACH.name).count()).toBe(0);
 }, 30_000);
 
@@ -206,7 +207,7 @@ test("a person with a home creates another one, with the real API", async () => 
   await heading(page, "Set up your home").waitFor();
   expect(await button(page, "Back").count()).toBe(0);
   await create();
-  await heading(page, "Our home").waitFor();
+  await homePage(page, "Our home").waitFor();
   const firstAddress = await readPath(page);
 
   await openList(page, "Our home");
@@ -215,17 +216,17 @@ test("a person with a home creates another one, with the real API", async () => 
   expect(await field(page, "Name").inputValue()).toBe("");
   expect(await button(page, "Sign out").count()).toBe(0);
   await button(page, "Back").click();
-  await heading(page, "Our home").waitFor();
+  await homePage(page, "Our home").waitFor();
 
   await openList(page, "Our home");
   await row(page, "Create another home").click();
   await field(page, "Name").fill("Beach house");
   await create();
-  await heading(page, "Beach house").waitFor();
+  await homePage(page, "Beach house").waitFor();
   expect(await readPath(page)).not.toBe(firstAddress);
   // The form is no longer in the history.
   await page.goBack();
-  await heading(page, "Our home").waitFor();
+  await homePage(page, "Our home").waitFor();
   expect(await readPath(page)).toBe(firstAddress);
 }, 30_000);
 

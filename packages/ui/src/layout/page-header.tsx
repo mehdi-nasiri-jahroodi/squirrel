@@ -15,7 +15,10 @@ type TitleButton =
     };
 
 export type PageHeaderProps = TitleButton & {
-  title: string;
+  title: ReactNode;
+  // A second button above the title, such as the name of the home. Only on a phone, because the
+  // TopBar holds it in a wider window.
+  above?: { title: string; menu: (button: ReactElement) => ReactNode };
   onBack?: () => void;
   // Beside the title, such as the arrows for one month back and forward.
   titleActions?: ReactNode;
@@ -25,6 +28,7 @@ export type PageHeaderProps = TitleButton & {
 
 export function PageHeader({
   title,
+  above,
   onBack,
   onTitleClick,
   isTitleOpen,
@@ -45,7 +49,16 @@ export function PageHeader({
     </button>
   );
 
-  return (
+  const aboveButton = above && (
+    <button
+      type="button"
+      className="pressable focus-ring flex min-h-11 max-w-full items-center rounded-md font-bold text-brand-text"
+    >
+      <span className="truncate">{above.title}</span>
+      <Icon name="arrow_drop_down" />
+    </button>
+  );
+  const row = (
     // With a long title, the actions move into a row of their own.
     <div className="flex min-h-12 flex-wrap items-center gap-3">
       <div className="flex min-w-0 items-center gap-3">
@@ -60,6 +73,14 @@ export function PageHeader({
       </div>
       {titleActions}
       {actions && <div className="ms-auto flex shrink-0 items-center gap-2">{actions}</div>}
+    </div>
+  );
+
+  if (!aboveButton) return row;
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)]">
+      <div className="flex min-w-0 md:hidden">{above.menu(aboveButton)}</div>
+      {row}
     </div>
   );
 }

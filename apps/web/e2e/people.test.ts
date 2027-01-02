@@ -1,5 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "bun:test";
+import { chooseInProfile, homePage } from "./home-page.ts";
 import { openApp } from "./open-app.ts";
 import {
   dialog,
@@ -29,8 +30,8 @@ test("the owner invites someone, creates a new link, cancels it, and adds a pet,
   await page.getByLabel("Currency", { exact: true }).click();
   await page.getByRole("option", { name: "Euro, EUR" }).click();
   await button(page, "Create home").click();
-  await heading(page, "Our home").waitFor();
-  await button(page, "People").click();
+  await homePage(page, "Our home").waitFor();
+  await chooseInProfile(page, "People");
   await heading(page, "People").waitFor();
   expect(await rows(page).allInnerTexts()).toEqual(["A\nAlex\nYou, owner"]);
 
@@ -63,7 +64,7 @@ test("the owner invites someone, creates a new link, cancels it, and adds a pet,
   expect(await rows(page).count()).toBe(3);
 
   await button(page, "Back").click();
-  await heading(page, "Our home").waitFor();
+  await homePage(page, "Our home").waitFor();
   await button(page, "Our home").click();
   await page.getByText("Owner, 3 people").waitFor();
 }, 30_000);
@@ -158,7 +159,7 @@ test.each([
 test("the page can be opened directly, and leads back to its home", async () => {
   const page = await openPeople(getPage());
   await button(page, "Back").click();
-  await heading(page, HOME).waitFor();
+  await homePage(page, HOME).waitFor();
 });
 
 test.each([

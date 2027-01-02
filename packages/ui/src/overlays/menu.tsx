@@ -1,5 +1,5 @@
 import { DropdownMenu } from "radix-ui";
-import type { ReactElement } from "react";
+import { type ReactElement, useRef } from "react";
 import { Icon } from "../icons/icon";
 import type { IconName } from "../icons/icon-list";
 import { FLOATING_OPTION, FLOATING_PANEL } from "./floating-classes";
@@ -43,14 +43,23 @@ function MenuRow({ label, icon, isChosen, onSelect }: MenuOption) {
 }
 
 export function Menu({ trigger, options }: MenuProps) {
+  const panel = useRef<HTMLDivElement>(null);
+
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
+          ref={panel}
           align="start"
           sideOffset={8}
           collisionPadding={16}
+          onCloseAutoFocus={(event) => {
+            // Without this, the button takes the focus back from a page that was chosen here.
+            const { activeElement, body } = document;
+            const isTaken = activeElement !== body && !panel.current?.contains(activeElement);
+            if (isTaken) event.preventDefault();
+          }}
           className={`${FLOATING_PANEL} max-h-(--radix-dropdown-menu-content-available-height) min-w-52 overflow-y-auto rounded-lg p-1.5`}
         >
           {options.map((option) => (

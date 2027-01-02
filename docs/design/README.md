@@ -142,7 +142,7 @@ Drawn on 2027-01-01 for several homes, in the current colors. The rules are in [
 
 ### Expenses on a phone, Phase 5
 
-[Phone](images/expenses-phone-both.png). Rows grouped by day, with a total for each day. "Filter" opens category, paid by and for whom. The search button replaces the profile button. "Waiting" marks an entry not sent yet and comes in Phase 6.
+[Phone](images/expenses-phone-both.png). Rows grouped by day, with a total for each day. The title of a row is always the category, and the second line is who paid and the note, such as "Sam, Lunch". The owner decided this after the pictures, which show the note as the title, also in "Switching homes". "Filter" opens category, paid by and for whom. The search button replaces the profile button. "Waiting" marks an entry not sent yet and comes in Phase 6. The same list is used in a wider window below 1024 px. For a month of another year, the title on a phone is short, such as "Dec 2026".
 
 ### Budgets and savings target, Phase 9
 

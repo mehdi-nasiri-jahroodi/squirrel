@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { createHome, heading, inviteSam, register } from "./joining-steps.ts";
+import { homePage } from "./home-page.ts";
+import { createHome, inviteSam, register } from "./joining-steps.ts";
 import { openApp, openSecondBrowser } from "./open-app.ts";
 import { button, field, PASSWORD } from "./sign-in-page.ts";
 
@@ -28,7 +29,7 @@ test("someone with a home changes the account, joins with a password, and keeps 
   await button(sam, "Sign in").click();
 
   await button(sam, "Join Oak Street").click();
-  await heading(sam, "Oak Street").waitFor();
+  await homePage(sam, "Oak Street").waitFor();
   await button(sam, "Oak Street").click();
   const homes = sam.getByRole("dialog", { name: "Your homes" });
   expect(await homes.getByRole("listitem").allInnerTexts()).toEqual([
@@ -37,9 +38,9 @@ test("someone with a home changes the account, joins with a password, and keeps 
     "Create another home",
   ]);
   await homes.getByRole("button", { name: "Beach house" }).click();
-  await heading(sam, "Beach house").waitFor();
+  await homePage(sam, "Beach house").waitFor();
 
   // People use the old message to open the app.
   await sam.goto(link);
-  await heading(sam, "Oak Street").waitFor();
+  await homePage(sam, "Oak Street").waitFor();
 }, 60_000);

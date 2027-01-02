@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Icon } from "../icons/icon";
 import type { IconName } from "../icons/icon-list";
+import { Spinner } from "../icons/spinner";
 
 type ListRowBasics = {
   title: string;
@@ -22,6 +23,7 @@ export type ListRowProps = ListRowBasics &
         hasArrow?: never;
         isCommand?: never;
         isChosen?: never;
+        isLoading?: never;
         action?: ReactNode;
       }
     // The whole row is one button, so it cannot hold a second one. The types cannot check this
@@ -33,9 +35,24 @@ export type ListRowProps = ListRowBasics &
         isCommand?: boolean;
         // The one of several that is open now, such as a home. It gets a check.
         isChosen?: boolean;
+        // What it does is not done yet. Its icon turns.
+        isLoading?: boolean;
         action?: never;
       }
   );
+
+function RowStart({
+  icon,
+  leading,
+  isLoading,
+}: {
+  icon: IconName | undefined;
+  leading: ReactNode;
+  isLoading: boolean;
+}) {
+  if (isLoading) return <Spinner />;
+  return leading ?? (icon && <Icon name={icon} />);
+}
 
 function RowEnd({
   value,
@@ -67,12 +84,13 @@ export function ListRow({
   hasArrow = false,
   isCommand = false,
   isChosen = false,
+  isLoading = false,
 }: ListRowProps) {
   const color = isCommand ? "text-brand-text" : "text-text";
   const look = `joined-corners flex min-h-16 w-full items-center gap-3.5 bg-surface px-4 py-2.5 text-start ${color}`;
   const content = (
     <>
-      {leading ?? (icon && <Icon name={icon} />)}
+      <RowStart icon={icon} leading={leading} isLoading={isLoading} />
       <span className="grid min-w-0 flex-1">
         <span className="font-bold wrap-anywhere">{title}</span>
         {help && <span className="text-sm wrap-anywhere text-text-muted">{help}</span>}
@@ -95,6 +113,7 @@ export function ListRow({
           type="button"
           onClick={onClick}
           aria-current={isChosen}
+          aria-busy={isLoading || undefined}
           className={`pressable focus-ring ${look}`}
         >
           {content}

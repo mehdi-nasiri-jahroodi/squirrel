@@ -8,7 +8,8 @@ Last updated: 2027-01-02.
 
 - **Done:** step 1, adding and listing in the API, with the migration `0005_expenses.sql`. Its tests prove the rules of "Saving twice", adults as payers, archived rows, and every ID of another home when adding.
 - **Done:** step 2, changing, deleting and undo in the API. Its tests prove every row of "Changing, deleting and undo", also at the same moment, archived rows when editing, and every ID of another home.
-- **Remains:** steps 3 to 9. "Done when" items that also need a screen stay open.
+- **Done:** step 3, both bars, "More", the profile menu, switching homes, and the month as a list with arrows and totals. Its browser tests prove the right month in the time zone of the home and with a start day of 25. That item stays open until filters and search exist, because its total must fit them too. Until step 7, the arrows are also shown on a phone, and from 1024 px the list stands in for the table of step 8.
+- **Remains:** steps 4 to 9. The owner saw the first version of "More", the profile menu and the list on the web on 2027-01-02 and accepted them.
 
 **Goal:** adding an expense takes three taps plus the amount. Everyone in the home sees the same list for the month, and can correct, delete and filter it.
 
@@ -29,6 +30,7 @@ Made by the owner on 2027-01-02:
 | Whose use decides the four categories? | The whole home's, counted together | Both phones show the same, and it is easy to explain |
 | Who can be chosen in "Paid by"? | Adults only; the API refuses anyone else. "For whom" offers everyone | Shorter list. Children and pets do not pay |
 | What does search look through? | Only the month or day shown | Needs no new request and always fits the total beside it |
+| What is the title of a row in the list? | Always the category. The note stands in the second line, after who paid | The owner wants the same kind of title in every row |
 
 Made in this plan, and approved with it:
 
@@ -165,7 +167,7 @@ The app creates the ID. The server inserts only if the ID is free, in one statem
 - **Month and day are in the address:** `?month=2027-01` or `?day=2027-01-15`. So reloading, the back button and two tabs work. Without either, it is the current month in the time zone of the home. Filters and search are not in the address, because a search can be private.
 - **All of a month is loaded at once.** Filters, search and totals are worked out on the device, in `packages/core`.
 - **Phone and narrow web, below 1024 px:** rows by day, with a total for each day. **From 1024 px:** the table, because six columns do not fit below.
-- **Title of a row:** the note, or the category if there is none. Second line: category and who paid.
+- **Title of a row in the list:** always the category, never the note. Second line: who paid, then the note if there is one, such as "Sam, Lunch".
 - **Total:** "Total spent in January". With a filter or search it adds "3 of 24 expenses", so nobody takes a part for the whole.
 - **Filters:** category, paid by, for whom; one value each. On the web three menus, on a phone one panel. Archived ones cannot occur before Phase 11.
 - **Search** ignores upper and lower case, and looks in the note and the name of the category.
@@ -312,7 +314,7 @@ On 2027-01-02, in a copy outside the repository, with the local database:
 
 - [ ] The list shows the right month, also with a start day of 25, and its total fits the rows shown.
 - [ ] Filters, search and one day work together.
-- [ ] People, switching homes and signing out can be reached on phone and web.
+- [x] People, switching homes and signing out can be reached on phone and web.
 
 **Screens**
 

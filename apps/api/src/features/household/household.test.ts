@@ -78,6 +78,7 @@ test("setting up a home saves its members and the starting categories in order",
     name: "Our home",
     displayCurrency: "EUR",
     timeZone: "Europe/Berlin",
+    monthStartDay: 1,
     members: [
       {
         id: expect.any(String),

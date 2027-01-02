@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import type { Page } from "playwright";
+import { chooseInProfile, homePage } from "./home-page.ts";
 import { openApp } from "./open-app.ts";
 import { signInAs } from "./signed-in-as.ts";
 import { button, field, fillRegister, hasFocus, PASSWORD } from "./sign-in-page.ts";
@@ -128,11 +129,11 @@ test("a tab notices when another tab signed in someone else", async () => {
   const page = getPage();
   await signInAs(page, "Alex");
   await page.goto("/");
-  await page.getByRole("heading", { name: "Home of Alex" }).waitFor();
+  await homePage(page, "Home of Alex").waitFor();
 
   await signInAs(page, "Robin");
   await comeBack(page);
-  await page.getByRole("heading", { name: "Home of Robin" }).waitFor();
+  await homePage(page, "Home of Robin").waitFor();
 }, 30_000);
 
 test("a sign-out that fails is said, and the person stays signed in", async () => {
@@ -140,10 +141,10 @@ test("a sign-out that fails is said, and the person stays signed in", async () =
   await signInAs(page, "Alex");
   await page.route("**/api/auth/sign-out", (route) => route.fulfill({ status: 500 }));
   await page.goto("/");
-  await button(page, "Sign out").click();
+  await chooseInProfile(page, "Sign out");
 
   await page.getByRole("listitem").filter({ hasText: "Something went wrong." }).waitFor();
-  await page.getByRole("heading", { name: "Home of Alex" }).waitFor();
+  await homePage(page, "Home of Alex").waitFor();
 }, 30_000);
 
 test("after being led to another page, the back button goes where the person came from", async () => {
@@ -157,7 +158,7 @@ test("after being led to another page, the back button goes where the person cam
   await signInAs(page, "Alex");
   await page.goto("/nowhere");
   await page.goto("/sign-in");
-  await page.getByRole("heading", { name: "Home of Alex" }).waitFor();
+  await homePage(page, "Home of Alex").waitFor();
   await page.goBack();
   await page.getByRole("heading", { name: "Page not found" }).waitFor();
 }, 30_000);

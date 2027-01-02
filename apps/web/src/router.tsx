@@ -1,4 +1,5 @@
 import { useMe } from "@squirrel/api-client";
+import { type BudgetMonth, budgetMonthSchema } from "@squirrel/schemas";
 import {
   createRootRoute,
   createRoute,
@@ -6,9 +7,10 @@ import {
   Navigate,
   Outlet,
 } from "@tanstack/react-router";
-import { HomePage } from "./features/home/home-page";
+import { ExpensesPage } from "./features/expenses/expenses-page";
 import { InvitePage } from "./features/invite/invite-page";
 import { readWaitingInvite } from "./features/invite/waiting-invite";
+import { HomeFrame } from "./features/navigation/home-frame";
 import { PeoplePage } from "./features/people/people-page";
 import { SetupPage } from "./features/setup/setup-page";
 import { RegisterPage } from "./features/sign-in/register-page";
@@ -46,7 +48,20 @@ function OneHome() {
   const home = useOpenHome();
   useRememberHome(home?.id);
   // With a key, because what was typed for one home must not move to another.
-  return home ? <Outlet key={home.id} /> : <Navigate to="/" replace />;
+  return home ? (
+    <HomeFrame key={home.id} home={home}>
+      <Outlet />
+    </HomeFrame>
+  ) : (
+    <Navigate to="/" replace />
+  );
+}
+
+// Until the month screen of Phase 9, a home starts with its expenses.
+function HomeStart() {
+  const home = useOpenHome();
+  if (!home) return null;
+  return <Navigate to="/homes/$householdId/expenses" params={{ householdId: home.id }} replace />;
 }
 
 const signedOutPages = createRoute({
@@ -97,7 +112,17 @@ const setupRoute = createRoute({
 const homeRoute = createRoute({
   getParentRoute: () => oneHomePages,
   path: "/",
-  component: HomePage,
+  component: HomeStart,
+});
+const expensesRoute = createRoute({
+  getParentRoute: () => oneHomePages,
+  path: "/expenses",
+  // Without a month, or with a wrong one, the page shows the current one.
+  validateSearch: ({ month }: Record<string, unknown>): { month?: BudgetMonth } => {
+    const asked = budgetMonthSchema.safeParse(month);
+    return asked.success ? { month: asked.data } : {};
+  },
+  component: ExpensesPage,
 });
 const peopleRoute = createRoute({
   getParentRoute: () => oneHomePages,
@@ -106,13 +131,15 @@ const peopleRoute = createRoute({
 });
 
 export const router = createRouter({
+  // A new page starts at its top, and back returns to the same place in a long list.
+  scrollRestoration: true,
   routeTree: rootRoute.addChildren([
     inviteRoute,
     signedOutPages.addChildren([signInRoute, registerRoute]),
     signedInPages.addChildren([
       startRoute,
       setupRoute,
-      oneHomePages.addChildren([homeRoute, peopleRoute]),
+      oneHomePages.addChildren([homeRoute, expensesRoute, peopleRoute]),
     ]),
   ]),
 });

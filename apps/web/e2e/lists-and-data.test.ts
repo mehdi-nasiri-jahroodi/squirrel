@@ -131,7 +131,9 @@ test("the focus ring can be seen on every control", async () => {
     page.evaluate(() => {
       const root = document.querySelector("[role=dialog]") ?? document;
       const controls = root.querySelectorAll<HTMLElement>(".focus-ring:not(:disabled)");
-      return [...controls].flatMap((control) => {
+      // What only a phone shows cannot take the focus here.
+      const shown = [...controls].filter((control) => control.checkVisibility());
+      return shown.flatMap((control) => {
         control.focus();
         const { outlineColor, outlineOffset, outlineWidth, backgroundColor } =
           getComputedStyle(control);
