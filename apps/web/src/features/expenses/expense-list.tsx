@@ -5,9 +5,9 @@ import type { CalendarDate, Expense } from "@squirrel/schemas";
 import { Amount, ListGroup, ListRow, SectionHeader } from "@squirrel/ui";
 import { useCategoryLook } from "./use-category-look";
 
-type ExpenseRowProps = { expense: Expense; home: Household };
+type ExpenseRowProps = { expense: Expense; home: Household; onOpen: () => void };
 
-function ExpenseRow({ expense, home }: ExpenseRowProps) {
+function ExpenseRow({ expense, home, onOpen }: ExpenseRowProps) {
   const { t } = useTranslation();
   const describeCategory = useCategoryLook();
   const category = home.categories.find(({ id }) => id === expense.categoryId);
@@ -22,13 +22,19 @@ function ExpenseRow({ expense, home }: ExpenseRowProps) {
       title={label}
       help={payer && note ? t("expenses.row.text", { payer, note }) : (payer ?? note ?? "")}
       value={<Amount money={expense} />}
+      onClick={onOpen}
     />
   );
 }
 
-type ExpenseListProps = { expenses: Expense[]; home: Household; today: CalendarDate };
+type ExpenseListProps = {
+  expenses: Expense[];
+  home: Household;
+  today: CalendarDate;
+  onOpen: (expense: Expense) => void;
+};
 
-export function ExpenseList({ expenses, home, today }: ExpenseListProps) {
+export function ExpenseList({ expenses, home, today, onOpen }: ExpenseListProps) {
   const { t, i18n } = useTranslation();
   const currency = home.displayCurrency;
 
@@ -40,7 +46,12 @@ export function ExpenseList({ expenses, home, today }: ExpenseListProps) {
       />
       <ListGroup>
         {ofDay.map((expense) => (
-          <ExpenseRow key={expense.id} expense={expense} home={home} />
+          <ExpenseRow
+            key={expense.id}
+            expense={expense}
+            home={home}
+            onOpen={() => onOpen(expense)}
+          />
         ))}
       </ListGroup>
     </section>

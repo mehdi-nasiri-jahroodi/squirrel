@@ -4,27 +4,16 @@ import {
   useAddExpense,
   useReloadHome,
 } from "@squirrel/api-client";
+import { useTranslation } from "@squirrel/i18n";
 import type { CalendarDate, Expense, NewExpense } from "@squirrel/schemas";
 import { useMatchRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { checkOnSave, useAppForm } from "../../shared/form/use-app-form";
-import { EVERYONE, expenseFormSchema, type ExpenseFormValues } from "./expense-form-schema";
+import { expenseFormSchema } from "./expense-form-schema";
+import { emptyValues, refundValuesOf } from "./expense-form-values";
 import { useClosedFormMessages } from "./use-closed-form-messages";
 import { useSavedMessage } from "./use-saved-message";
-
-// One new expense. The ID stays the same for every try, so it is saved only once.
-function startEntry(home: Household, date: CalendarDate) {
-  const values: ExpenseFormValues = {
-    amount: "",
-    categoryId: "",
-    date,
-    paidBy: home.members.find(({ isMe }) => isMe)?.id ?? "",
-    forWhom: EVERYONE,
-    note: "",
-    isRefund: false,
-  };
-  return { id: crypto.randomUUID(), values };
-}
+import { useSending } from "./use-sending";
 
 function useOpenExpenses(householdId: string) {
   const navigate = useNavigate();
@@ -36,38 +25,31 @@ function useOpenExpenses(householdId: string) {
   };
 }
 
-// False as soon as the form was closed, also while it is still saving.
-function useIsStillOpen(isOpen: boolean) {
-  const isStillOpen = useRef(false);
-  useEffect(() => {
-    isStillOpen.current = isOpen;
-    return () => {
-      isStillOpen.current = false;
-    };
-  }, [isOpen]);
-  return isStillOpen;
-}
-
 type ExpenseFormSettings = {
   home: Household;
+  refundOf: Expense | undefined;
   today: CalendarDate;
   isOpen: boolean;
   onClose: () => void;
 };
 
-export function useExpenseForm({ home, today, isOpen, onClose }: ExpenseFormSettings) {
-  const [entry, setEntry] = useState(() => startEntry(home, today));
-  const [isSaving, setIsSaving] = useState(false);
-  // What was sent without a clear answer. It may be saved, so only exactly this is sent again.
-  const [unclear, setUnclear] = useState<NewExpense | null>(null);
+export function useExpenseForm({ home, refundOf, today, isOpen, onClose }: ExpenseFormSettings) {
+  const { i18n } = useTranslation();
+  // One new expense. The ID stays the same for every try, so it is saved only once.
+  const [entry, setEntry] = useState(() => ({
+    id: crypto.randomUUID(),
+    values: refundOf
+      ? refundValuesOf(refundOf, home, today, i18n.language)
+      : emptyValues(home, today),
+  }));
+  const { sending, unclear, isLocked, isStillOpen, send, unlock } = useSending<NewExpense>(isOpen);
   const addsAnother = useRef(false);
-  const isStillOpen = useIsStillOpen(isOpen);
   const { mutateAsync: addExpense } = useAddExpense(home.id);
   const reloadHome = useReloadHome(home.id);
   const sayItIsSaved = useSavedMessage(home);
   const { sayItMayBeSaved, sayItIsNotSaved } = useClosedFormMessages();
   const openExpenses = useOpenExpenses(home.id);
-  const schema = expenseFormSchema(home.displayCurrency);
+  const schema = expenseFormSchema(refundOf?.currency ?? home.displayCurrency);
 
   const form = useAppForm({
     defaultValues: entry.values,
@@ -81,15 +63,12 @@ export function useExpenseForm({ home, today, isOpen, onClose }: ExpenseFormSett
       addsAnother.current = false;
       const expense = unclear ?? { id: entry.id, ...schema.parse(value) };
       let saved: Expense;
-      setIsSaving(true);
       try {
-        saved = await addExpense({ expense, mayBeSaved: unclear !== null });
+        saved = await send(expense, () => addExpense({ expense, mayBeSaved: unclear !== null }));
       } catch (cause) {
         const isUnclear = cause instanceof UnclearSaveError;
         if (!isStillOpen.current) return isUnclear ? sayItMayBeSaved() : sayItIsNotSaved(cause);
 
-        setIsSaving(false);
-        setUnclear(isUnclear ? expense : null);
         // "Try again" goes on like the button that was pressed first.
         addsAnother.current = isUnclear && staysOpen;
         throw cause;
@@ -103,9 +82,8 @@ export function useExpenseForm({ home, today, isOpen, onClose }: ExpenseFormSett
         onClose();
         return;
       }
-      const next = startEntry(home, value.date);
-      setIsSaving(false);
-      setUnclear(null);
+      const next = { id: crypto.randomUUID(), values: emptyValues(home, value.date) };
+      unlock();
       setEntry(next);
       formApi.reset(next.values);
     },
@@ -114,11 +92,11 @@ export function useExpenseForm({ home, today, isOpen, onClose }: ExpenseFormSett
   return {
     form,
     entryId: entry.id,
-    isLocked: isSaving || unclear !== null,
+    isLocked,
     isUnclear: unclear !== null,
     close: () => {
       // While it is saving, the answer that is still to come says what happened.
-      if (unclear && !isSaving) {
+      if (unclear && !sending) {
         sayItMayBeSaved();
         reloadHome();
       }

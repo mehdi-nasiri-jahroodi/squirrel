@@ -13,6 +13,7 @@ import Close from "@material-symbols/svg-500/rounded/close.svg?react";
 import ContentCopy from "@material-symbols/svg-500/rounded/content_copy.svg?react";
 import Contrast from "@material-symbols/svg-500/rounded/contrast.svg?react";
 import DarkMode from "@material-symbols/svg-500/rounded/dark_mode.svg?react";
+import Delete from "@material-symbols/svg-500/rounded/delete.svg?react";
 import DirectionsBus from "@material-symbols/svg-500/rounded/directions_bus.svg?react";
 import DirectionsCar from "@material-symbols/svg-500/rounded/directions_car.svg?react";
 import DonutSmallFilled from "@material-symbols/svg-500/rounded/donut_small-fill.svg?react";
@@ -71,6 +72,7 @@ export const ICONS = {
   content_copy: ContentCopy,
   contrast: Contrast,
   dark_mode: DarkMode,
+  delete: Delete,
   directions_bus: DirectionsBus,
   directions_car: DirectionsCar,
   donut_small: DonutSmall,

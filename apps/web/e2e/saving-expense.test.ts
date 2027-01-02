@@ -182,19 +182,25 @@ test("two taps on Undo delete once, also while the message is leaving", async ()
   expect(deletions).toBe(1);
 }, 30_000);
 
-test("Undo without a connection is not repeated by itself", async () => {
+test("Undo with a lost answer is not repeated by itself, and trying again finds what it did", async () => {
   const page = await openOak(getPage());
   await answerSaving(page);
   let deletions = 0;
   await page.route("**/expenses/*?version=1", async (route) => {
     deletions += 1;
-    await route.abort();
+    if (deletions === 1) await route.abort();
+    else {
+      await route.fulfill({ status: 410, json: { code: "expense_deleted", requestId: "a1b2" } });
+    }
   });
   await openForm(page);
   await amount(page).fill("5");
   await inForm(page, "Car").click();
   await inForm(page, "Save").click();
   await button(page, "Undo").click();
-  await message(page, "There is no connection.").waitFor();
+  await message(page, "We could not find out whether €5.00 was removed").waitFor();
   expect(deletions).toBe(1);
+  await button(page, "Try again").click();
+  await message(page, "€5.00 removed").waitFor();
+  expect(deletions).toBe(2);
 }, 30_000);

@@ -1,13 +1,13 @@
 import type { Page, Route } from "playwright";
 import { button, field } from "./sign-in-page.ts";
-import { type HomeOfPerson, homeId, signInAs } from "./signed-in-as.ts";
+import { buildExpense, type HomeOfPerson, homeId, signInAs } from "./signed-in-as.ts";
 
 // The form for a new expense, in a home with invented answers.
 export const PHONE = { width: 360, height: 740 };
 export const OAK = "Oak Street";
 export const PATH = `/homes/${homeId(OAK)}/expenses`;
 export const PEOPLE_PATH = `/homes/${homeId(OAK)}/people`;
-const SAM = { id: "sam", displayName: "Sam", type: "adult" } as const;
+export const SAM = { id: "sam", displayName: "Sam", type: "adult" } as const;
 const MIKA = { id: "mika", displayName: "Mika", type: "child" } as const;
 
 export const form = (page: Page) => page.getByRole("dialog", { name: "Add expense" });
@@ -41,6 +41,52 @@ export async function openOak(page: Page, settings: Partial<HomeOfPerson> = {}, 
   await page.goto(path);
   await page.getByRole("main").getByRole("listitem").first().waitFor();
   return page;
+}
+
+// An expense in the list, and its form.
+export const LUNCH = buildExpense(OAK, {
+  amountMinor: 3420,
+  categoryId: "dining_out",
+  description: "Lunch",
+  version: 3,
+});
+export const editForm = (page: Page) => page.getByRole("dialog", { name: "Edit expense" });
+export const inEditForm = (page: Page, name: string) =>
+  editForm(page).getByRole("button", { name, exact: true });
+
+export async function openLunch(page: Page, settings: Partial<HomeOfPerson> = {}) {
+  await openOak(page, { expenses: [LUNCH], ...settings });
+  await page.getByRole("main").getByRole("listitem").first().getByRole("button").click();
+  await editForm(page).waitFor();
+  return page;
+}
+
+type ExistingAnswer = (route: Route) => Promise<void>;
+export const lose: ExistingAnswer = (route) => route.abort();
+export const refuse =
+  (code: string, status: number, details?: object): ExistingAnswer =>
+  (route) =>
+    route.fulfill({ status, json: { code, requestId: "a1b2", details } });
+
+// Answers each change, deletion and restoring in turn, and as done when nothing else is given.
+export async function answerExisting(page: Page, answers: ExistingAnswer[] = []) {
+  const sent: { action: string; content: Record<string, unknown> }[] = [];
+  await page.route(`**/api/households/${homeId(OAK)}/expenses/**`, async (route) => {
+    const address = new URL(route.request().url());
+    const method = route.request().method();
+    const content =
+      method === "DELETE"
+        ? { version: Number(address.searchParams.get("version")) }
+        : route.request().postDataJSON();
+    sent.push({ action: address.pathname.endsWith("/restore") ? "restore" : method, content });
+    const answer = answers.shift();
+    if (answer) return answer(route);
+    const version = content.version + 1;
+    await route.fulfill({
+      json: method === "DELETE" ? { version } : { ...LUNCH, ...content, version },
+    });
+  });
+  return sent;
 }
 
 export async function openForm(page: Page) {

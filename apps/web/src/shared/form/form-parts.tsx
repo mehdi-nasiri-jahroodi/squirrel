@@ -12,9 +12,10 @@ function readRuleError(errors: unknown) {
 }
 
 // Above the fields: what belongs to the whole form and not to one field.
-function FormProblem({ text }: { text: string }) {
+function FormProblem({ text, cause }: { text: string; cause?: unknown }) {
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => box.current?.focus(), []);
+  // Also when trying again fails with the same words.
+  useEffect(() => box.current?.focus(), [cause]);
 
   return (
     <div ref={box} role="alert" tabIndex={-1} className="focus-ring rounded-lg">
@@ -39,6 +40,9 @@ type FormProps = {
   describeFailure?: (cause: unknown) => string | undefined;
   // The name of the field that shows a failed save itself, such as an email address that is taken.
   findFailedField?: (cause: unknown) => string | undefined;
+  // A failure that does not come from saving, such as a failed delete. It stays until the screen takes
+  // it away.
+  otherFailure?: unknown;
   // Nothing can be changed, for example while it is not clear whether it is saved.
   isLocked?: boolean;
   children: ReactNode;
@@ -48,11 +52,13 @@ export function Form({
   id,
   describeFailure,
   findFailedField,
+  otherFailure,
   isLocked = false,
   children,
 }: FormProps) {
   const { t } = useTranslation();
   const showToast = useToast();
+  const readFailure = (cause: unknown) => describeFailure?.(cause) ?? t("form.save_failed");
   const form = useFormContext();
   const isValid = useSelector(form.store, (state) => state.isValid);
   const [problem, setProblem] = useState<{ text: string; isFailedSave: boolean } | null>(null);
@@ -78,7 +84,7 @@ export function Form({
     try {
       await form.handleSubmit();
     } catch (cause) {
-      const text = describeFailure?.(cause) ?? t("form.save_failed");
+      const text = readFailure(cause);
       const failedField = findFailedField?.(cause);
       // The form was closed while it was saving.
       if (!element.isConnected) showToast({ title: text });
@@ -109,6 +115,9 @@ export function Form({
       }}
       className="grid gap-5"
     >
+      {otherFailure !== undefined && (
+        <FormProblem text={readFailure(otherFailure)} cause={otherFailure} />
+      )}
       {problem && isShown && <FormProblem text={problem.text} />}
       {/* Locks every field inside, also one that is added later. */}
       <fieldset ref={fields} role="presentation" disabled={isLocked} className="contents">

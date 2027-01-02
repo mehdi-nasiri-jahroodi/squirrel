@@ -82,6 +82,15 @@ Different from the pictures, in the first built version of 2027-01-02:
 
 Not drawn: the hint about thousands under the amount, a refused amount, a clear refusal, the name of the home under the title, and the locked form after a lost answer. That one is grey, says above the fields that nobody knows yet whether the expense was saved, and has "Close" and "Try again".
 
+Also not drawn, in the built version of step 6. The owner saw the first version on 2027-01-02 and changed the words and cards for a change by someone else:
+
+- **Editing:** the same form with the title "Edit expense" and all details open. "Add refund" and "Delete" are text buttons between the fields and "Save", so only "Save" looks like the main action.
+- **Refund:** the same form with the title "Add refund", filled in, with the switch on.
+- **Someone else changed it:** two cards, "Saved now" and "Your change", with only the values that differ; side by side on the web and below each other on a phone. They take the place of the fields.
+- **Someone else changed it before it was deleted:** one card, "Saved now", with the whole expense and a small "was €34.20" under a changed value.
+- **Someone else deleted it:** only the message and "Close".
+- **A lost answer:** the locked form as above. For "Undo", a message with "Try again".
+
 ## Choosing a month, a day or a period
 
 Each page offers only what it needs. The month name is the button in the first two.

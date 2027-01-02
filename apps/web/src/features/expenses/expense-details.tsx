@@ -65,9 +65,14 @@ function DetailFields({ form, home, today }: DetailsProps) {
 
 // Always there in a wide window. On a phone, one line says what is filled in, and "Change" opens the
 // fields.
-export function ExpenseDetails({ form, home, today }: DetailsProps) {
+export function ExpenseDetails({
+  form,
+  home,
+  today,
+  startsOpen,
+}: DetailsProps & { startsOpen: boolean }) {
   const { t, i18n } = useTranslation();
-  const [isOpened, setIsOpened] = useState(false);
+  const [isOpened, setIsOpened] = useState(startsOpen);
   const group = useRef<HTMLDivElement>(null);
   const { date, paidBy, forWhom, note, isRefund } = useSelector(form.store, ({ values }) => values);
   // The line does not name these, so they are never hidden, such as after a phone was turned.
