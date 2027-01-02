@@ -3,6 +3,7 @@ export { sumAmounts } from "./amounts/sum-amounts";
 export { budgetMonthOf, budgetMonthPeriod, shiftMonth, type Period } from "./dates/budget-month";
 export { calendarDateIn } from "./dates/calendar-date";
 export { groupByDay } from "./expenses/group-by-day";
+export { rankCategories } from "./expenses/rank-categories";
 export {
   DEFAULT_FIRST_WARNING_DAY,
   getBudgetStatus,

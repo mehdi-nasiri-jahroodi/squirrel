@@ -7,6 +7,7 @@ import {
   Navigate,
   Outlet,
 } from "@tanstack/react-router";
+import { ExpenseFormOpener } from "./features/expenses/expense-form-opener";
 import { ExpensesPage } from "./features/expenses/expenses-page";
 import { InvitePage } from "./features/invite/invite-page";
 import { readWaitingInvite } from "./features/invite/waiting-invite";
@@ -49,9 +50,13 @@ function OneHome() {
   useRememberHome(home?.id);
   // With a key, because what was typed for one home must not move to another.
   return home ? (
-    <HomeFrame key={home.id} home={home}>
-      <Outlet />
-    </HomeFrame>
+    <ExpenseFormOpener key={home.id} home={home}>
+      {(openForm) => (
+        <HomeFrame home={home} onAddExpense={openForm}>
+          <Outlet />
+        </HomeFrame>
+      )}
+    </ExpenseFormOpener>
   ) : (
     <Navigate to="/" replace />
   );

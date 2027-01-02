@@ -58,10 +58,8 @@ function CategoryChips({ value: chosen, onChange }: CategoryChipsProps) {
         <OptionGrid
           label="All categories"
           value={chosen}
-          onChange={(category) => {
-            onChange(category);
-            setIsChoosing(false);
-          }}
+          onChange={onChange}
+          onDone={() => setIsChoosing(false)}
           options={CATEGORIES}
         />
       </ResponsiveOverlay>
@@ -104,7 +102,7 @@ function OpenExpenseForm({ isOpen, onClose }: ExpenseFormProps) {
       >
         <form.Form id={formId}>
           <form.AppField name="amount">
-            {(field) => <field.AmountInput label="Amount" currencySymbol="€" autoFocus />}
+            {(field) => <field.AmountInput label="Amount" currency="EUR" autoFocus />}
           </form.AppField>
           <form.AppField name="category">
             {(field) => (

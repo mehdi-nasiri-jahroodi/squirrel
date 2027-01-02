@@ -27,6 +27,14 @@ export function formatCalendarDate(
   );
 }
 
+// "15 Jan", and "15 Jan 2026" when the year is not the one of today.
+export const formatShortDate = (date: CalendarDate, today: CalendarDate, locale: string) =>
+  formatCalendarDate(
+    date,
+    locale,
+    date.slice(0, 4) === today.slice(0, 4) ? "short" : "short_with_year",
+  );
+
 const MONTH_PARTS = {
   // "January 2027"
   long: { month: "long", year: "numeric" },

@@ -110,6 +110,7 @@ test("setting up a home saves its members and the starting categories in order",
       defaultKey,
       name: null,
       icon: null,
+      recentUses: 0,
     })),
   });
   expect(await readMe(cookie)).toEqual({

@@ -1,8 +1,10 @@
-import { useTranslation } from "@squirrel/i18n";
-import { MIN_PASSWORD_LENGTH } from "@squirrel/schemas";
+import { currencySymbol, emptyAmount, useTranslation } from "@squirrel/i18n";
+import { type Currency, MIN_PASSWORD_LENGTH } from "@squirrel/schemas";
 import {
   AmountInput,
   type AmountInputProps,
+  DateField,
+  type DateFieldProps,
   FieldGroup,
   type FieldGroupProps,
   Select,
@@ -62,13 +64,24 @@ export function FormTextField({ answerError, ...props }: FormTextFieldProps) {
   );
 }
 
-export function FormAmountInput(props: Omit<AmountInputProps, FromForm>) {
+// Letters, spaces and a minus never get in. Everything else stays visible and is checked on saving:
+// removing a second separator would turn 1,250 into another amount without a word.
+const NOT_IN_AMOUNTS = /[^\d.,]/g;
+
+type FormAmountInputProps = Omit<AmountInputProps, FromForm | "currencySymbol" | "placeholder"> & {
+  currency: Currency;
+};
+
+export function FormAmountInput({ currency, ...props }: FormAmountInputProps) {
+  const { language } = useTranslation().i18n;
   const { state, handleChange, handleBlur } = useValueField<string>("string");
   return (
     <AmountInput
       {...props}
+      currencySymbol={currencySymbol(currency, language)}
+      placeholder={emptyAmount(currency, language)}
       value={state.value}
-      onChange={handleChange}
+      onChange={(text) => handleChange(text.replace(NOT_IN_AMOUNTS, ""))}
       onBlur={handleBlur}
       error={useFieldError()}
     />
@@ -79,6 +92,19 @@ export function FormSelect<Value extends string>(props: Omit<SelectProps<Value>,
   const { state, handleChange, handleBlur } = useValueField<Value | "">("string");
   return (
     <Select
+      {...props}
+      value={state.value}
+      onChange={handleChange}
+      onBlur={handleBlur}
+      error={useFieldError()}
+    />
+  );
+}
+
+export function FormDateField(props: Omit<DateFieldProps, FromForm>) {
+  const { state, handleChange, handleBlur } = useValueField<string>("string");
+  return (
+    <DateField
       {...props}
       value={state.value}
       onChange={handleChange}

@@ -89,6 +89,7 @@ export function DateFields() {
   const [date, setDate] = useState(TODAY);
   const [oldDate, setOldDate] = useState("2026-12-31");
   const [end, setEnd] = useState("");
+  const [visits, setVisits] = useState(0);
 
   return (
     <div className="grid gap-3 md:grid-cols-3">
@@ -97,7 +98,9 @@ export function DateFields() {
         icon="calendar_today"
         value={date}
         onChange={setDate}
+        onBlur={() => setVisits(visits + 1)}
         today={TODAY}
+        help={`Opened and left: ${visits}`}
       />
       <DateField label="Last paid" value={oldDate} onChange={setOldDate} today={TODAY} />
       <DateField

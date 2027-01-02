@@ -9,7 +9,9 @@ test("a typed amount becomes minor units", () => {
 test.each([
   { text: "", message: "required" },
   { text: "  ", message: "required" },
-  { text: "abc", message: "invalid" },
+  { text: "abc", message: "invalid_amount" },
+  { text: "1,250.50", message: "invalid_amount" },
+  { text: "1,250", message: "too_many_decimals" },
   { text: "1.234", message: "too_many_decimals" },
   { text: "1000000000", message: "too_large" },
 ])("'$text' is refused as $message", ({ text, message }) => {

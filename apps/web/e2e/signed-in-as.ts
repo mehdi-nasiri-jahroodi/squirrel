@@ -1,4 +1,4 @@
-import type { Expense } from "@squirrel/schemas";
+import { type CategoryKey, type Expense, STARTING_CATEGORY_KEYS } from "@squirrel/schemas";
 import type { Page } from "playwright";
 
 type OtherMember = {
@@ -16,12 +16,12 @@ export type HomeOfPerson = {
   monthStartDay?: number;
   // One for the rent if left out. Every month gets the same.
   expenses?: Expense[];
+  // How often each category was used lately. Never if left out.
+  recentUses?: Partial<Record<CategoryKey, number>>;
 };
 
 // An ID the address can hold, such as home-of-alex.
 export const homeId = (name: string) => name.toLowerCase().replaceAll(" ", "-");
-
-const CATEGORY_KEYS = ["rent", "groceries", "dining_out", "shopping", "car"] as const;
 
 // An invented expense, paid by the signed-in person.
 export const buildExpense = (home: string, values: Partial<Expense> = {}): Expense => ({
@@ -52,6 +52,7 @@ export async function signInAs(
     others: home.others ?? [],
     timeZone: home.timeZone ?? "Europe/Berlin",
     monthStartDay: home.monthStartDay ?? 1,
+    recentUses: home.recentUses ?? {},
     expenses: home.expenses ?? [buildExpense(home.name)],
   }));
   for (const { id, name: homeName, role, others, expenses, ...settings } of households) {
@@ -72,7 +73,12 @@ export async function signInAs(
         },
         ...others.map((other) => ({ role: null, invitedUntil: null, ...other, isMe: false })),
       ],
-      categories: CATEGORY_KEYS.map((key) => ({ id: key, defaultKey: key, name: null })),
+      categories: STARTING_CATEGORY_KEYS.map((key) => ({
+        id: key,
+        defaultKey: key,
+        name: null,
+        recentUses: settings.recentUses[key] ?? 0,
+      })),
     };
     await page.route(`**/api/households/${id}`, (route) => route.fulfill({ json: household }));
     await page.route(`**/api/households/${id}/expenses*`, (route) =>

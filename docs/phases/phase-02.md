@@ -93,12 +93,13 @@ The usual limit for normal text is a contrast of 4.5. In light, red text is used
 - The app opens and closes them with `isOpen` and `onClose`. The focus goes back to where it was.
 - Each open one has its own entry in the browser history, so the back button closes only the newest. The router of Phase 3 must keep `history.state.overlayDepth`; `apps/web/e2e/overlays.test.ts` tests this.
 - `actions` stay in view while the content scrolls. A save button there belongs to its form through the `form` attribute.
+- A full screen panel takes its place and height from `visualViewport`, so its `actions` stay above the keyboard of a phone.
 - `Popover` and `Menu` close with a tap outside or Escape, not with the back button.
 
 **Lists and data**
 
 - Rows are surfaces with shared corners on the web too. The owner chose this after the pictures, which show thin lines there.
-- `ListGroup` gives its rows or fields their corners: small inside, large at both ends. It does this with the classes `joined-group` and `joined-corners`, which `RadioGroup` and `Select` use too. Fields side by side, as in the web form of "Add expense", need an extension in Phase 5.
+- `ListGroup` gives its rows or fields their corners: small inside, large at both ends. It does this with the classes `joined-group` and `joined-corners`, which `RadioGroup` and `Select` use too. Fields side by side stand in a `FieldRow` inside it. It is one row with the class `joined-row` in a wide window, and its fields are rows of their own on a phone.
 - `ListRow` is a button when it has `onClick`. A row that leads to another page becomes a link in Phase 3, with the router.
 - `Table` does not sort: it shows the order and asks for another one. It is for the web; on a phone, lists are used.
 - Secondary text directly on a colored `Card` uses the class `muted`, which takes the color of the other text there. A component with its own surface sets its own text color, so it can stand on any card.
@@ -179,10 +180,11 @@ Taken from a review of all screens in `docs/design/`. "Seen in" names one or two
 | --- | --- | --- |
 | `Field` | Label, help text, error; wraps every input below | All forms |
 | `TextField` | One line, several lines; text, email, password with a button to show it | Home name, shop or note, signing in |
-| `AmountInput` | Large, and small inside a row | Add expense, budgets on the web |
+| `FieldRow` | Two or three fields beside each other in a wide window | Date, paid by and for whom |
+| `AmountInput` | Large, and small inside a row; the placeholder comes from outside | Add expense, budgets on the web |
 | `SearchField` | With clear button | Expenses |
 | `Select` | Menu on the web, bottom sheet on a phone | Paid by, currency, time zone |
-| `OptionGrid` | Two or three columns, with icons | All categories |
+| `OptionGrid` | Two or three columns, with icons; `onDone` after a tap or Enter, not after an arrow key | All categories |
 | `RadioGroup` | Rows with title, help text and value | When does it change?, report period |
 | `FieldGroup` | Error text and focus for a choice made of chips | Add expense |
 | `Switch` | On, off | Refund |

@@ -3,6 +3,7 @@ import { useTranslation } from "@squirrel/i18n";
 import {
   AppFrame,
   BottomBar,
+  Button,
   IconButton,
   Menu,
   type NavItem,
@@ -28,9 +29,9 @@ function useAddresses(householdId: string) {
   };
 }
 
-type BarProps = { home: Home; expenses: NavItem };
+type BarProps = { home: Home; expenses: NavItem; onAddExpense: () => void };
 
-function WebBar({ home, expenses }: BarProps) {
+function WebBar({ home, expenses, onAddExpense }: BarProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { signOut, isPending } = useSignOutAction();
@@ -42,34 +43,44 @@ function WebBar({ home, expenses }: BarProps) {
       items={[expenses]}
       Link={RouterLink}
       actions={
-        <Menu
-          trigger={
-            <IconButton
-              variant="neutral"
-              icon="person"
-              label={t("navigation.profile.label")}
-              isLoading={isPending}
-            />
-          }
-          options={[
-            {
-              label: t("navigation.people.action"),
-              icon: "group",
-              onSelect: () =>
-                void navigate({
-                  to: "/homes/$householdId/people",
-                  params: { householdId: home.id },
-                }),
-            },
-            { label: t("common.sign_out.action"), icon: "logout", onSelect: signOut },
-          ]}
-        />
+        <>
+          <Button icon="add" onClick={onAddExpense}>
+            {t("expense_form.add.action")}
+          </Button>
+          <Menu
+            trigger={
+              <IconButton
+                variant="neutral"
+                icon="person"
+                label={t("navigation.profile.label")}
+                isLoading={isPending}
+              />
+            }
+            options={[
+              {
+                label: t("navigation.people.action"),
+                icon: "group",
+                onSelect: () =>
+                  void navigate({
+                    to: "/homes/$householdId/people",
+                    params: { householdId: home.id },
+                  }),
+              },
+              { label: t("common.sign_out.action"), icon: "logout", onSelect: signOut },
+            ]}
+          />
+        </>
       }
     />
   );
 }
 
-function PhoneBar({ home, expenses, isPeopleOpen }: BarProps & { isPeopleOpen: boolean }) {
+function PhoneBar({
+  home,
+  expenses,
+  isPeopleOpen,
+  onAddExpense,
+}: BarProps & { isPeopleOpen: boolean }) {
   const { t } = useTranslation();
   const [isMoreOpen, setIsMoreOpen] = useState(false);
 
@@ -86,6 +97,8 @@ function PhoneBar({ home, expenses, isPeopleOpen }: BarProps & { isPeopleOpen: b
           },
         ]}
         Link={RouterLink}
+        addLabel={t("expense_form.add.action")}
+        onAdd={onAddExpense}
       />
       <MoreSheet
         home={home}
@@ -97,8 +110,10 @@ function PhoneBar({ home, expenses, isPeopleOpen }: BarProps & { isPeopleOpen: b
   );
 }
 
+type HomeFrameProps = { home: Home; onAddExpense: () => void; children: ReactNode };
+
 // Around every page of a home.
-export function HomeFrame({ home, children }: { home: Home; children: ReactNode }) {
+export function HomeFrame({ home, onAddExpense, children }: HomeFrameProps) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const addresses = useAddresses(home.id);
@@ -110,13 +125,14 @@ export function HomeFrame({ home, children }: { home: Home; children: ReactNode 
 
   return (
     <AppFrame
-      topBar={<WebBar home={home} expenses={expenses} />}
+      topBar={<WebBar home={home} expenses={expenses} onAddExpense={onAddExpense} />}
       bottomBar={
         // With a key, because a new page takes an open "More" with it.
         <PhoneBar
           key={pathname}
           home={home}
           expenses={expenses}
+          onAddExpense={onAddExpense}
           isPeopleOpen={pathname === addresses.people}
         />
       }

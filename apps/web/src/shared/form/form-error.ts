@@ -4,6 +4,8 @@ import { z } from "zod";
 const FORM_ERRORS = [
   "required",
   "invalid",
+  "invalid_amount",
+  "zero_amount",
   "too_many_decimals",
   "too_large",
   "password_too_short",

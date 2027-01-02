@@ -2,6 +2,7 @@ import { Dialog } from "radix-ui";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { OverlayHeader } from "./overlay-header";
 import { useBackToClose } from "./use-back-to-close";
+import { useVisibleArea } from "./use-visible-area";
 
 // What every overlay takes. The content does not know in which one it is shown.
 export type OverlayProps = {
@@ -25,7 +26,8 @@ const SHAPE_CLASSES = {
   wide_dialog: `${DIALOG_CLASSES} max-w-xl`,
   sheet: SHEET_CLASSES,
   tall_sheet: `${SHEET_CLASSES} h-[92dvh]`,
-  full_screen: "inset-0 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] [--start-y:2rem]",
+  full_screen:
+    "inset-x-0 top-(--visible-top,0px) h-(--visible-height,100dvh) px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] [--start-y:2rem]",
 };
 
 export type OverlayShape = keyof typeof SHAPE_CLASSES;
@@ -62,6 +64,7 @@ export function OverlayFrame({
   const opener = useRef(firstOpener);
   const isDialog = shape === "small_dialog" || shape === "wide_dialog";
   useBackToClose(isOpen, onClose);
+  useVisibleArea(isOpen && shape === "full_screen");
 
   // Radix gives the focus back only to a button of its own. This runs before the panel takes it.
   useLayoutEffect(() => {
@@ -95,7 +98,11 @@ export function OverlayFrame({
         >
           <OverlayHeader shape={shape} title={title} hasClose={!isQuestion} />
           {description && (
-            <Dialog.Description className="text-text-muted">{description}</Dialog.Description>
+            <Dialog.Description
+              className={`text-text-muted ${shape === "full_screen" ? "text-center" : ""}`}
+            >
+              {description}
+            </Dialog.Description>
           )}
           {children && (
             // The extra space at the sides keeps the focus ring visible.

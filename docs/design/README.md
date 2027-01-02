@@ -73,6 +73,14 @@ Speed is the goal: type an amount, choose a category, save. Nothing else is requ
 - **After saving,** a short message confirms it and offers "Undo". From Phase 9 it also says how much is left in that category, if it has a budget.
 - **On the web** it opens as a window over the page. "Save and add another" keeps the window open for the next expense.
 
+Different from the pictures, in the first built version of 2027-01-02:
+
+- An empty amount shows 0.00.
+- On a phone, "Save" is always at the lower edge of what is visible, above the keyboard. Each detail has its label above its value, like every field of the app.
+- On the web, "More" opens a dialog with a title, not a panel below the button. The note has its label above it.
+
+Not drawn: a refused amount, a failed save, the name of the home under the title, and the question after a lost answer. That one shows the saved values above the form, with "Keep the current one" and "Save mine".
+
 ## Choosing a month, a day or a period
 
 Each page offers only what it needs. The month name is the button in the first two.

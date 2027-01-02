@@ -8,6 +8,8 @@ export type AmountInputProps = {
   onChange: (value: string) => void;
   onBlur?: () => void;
   currencySymbol: string;
+  // What stands there before something is typed, such as "0.00".
+  placeholder: string;
   help?: string | undefined;
   error?: string | undefined;
   size?: "large" | "small";
@@ -56,14 +58,13 @@ export function AmountInput({
           type="text"
           inputMode="decimal"
           autoComplete="off"
-          placeholder="0"
           value={value}
           disabled={isDisabled}
           onChange={(event) => onChange(event.target.value)}
           aria-describedby={help || error ? messageId : undefined}
           aria-invalid={error ? true : undefined}
           // The width follows the text. size does the same, less exactly, in older browsers.
-          size={Math.max(value.length, 1)}
+          size={Math.max(value.length || rest.placeholder.length, 1)}
           className="field-sizing-content max-w-full min-w-0 caret-brand-text outline-none placeholder:text-inherit"
         />
       </label>

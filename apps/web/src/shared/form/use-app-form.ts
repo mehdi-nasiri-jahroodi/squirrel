@@ -2,6 +2,7 @@ import { createFormHook, revalidateLogic } from "@tanstack/react-form";
 import { fieldContext, formContext } from "./form-context";
 import {
   FormAmountInput,
+  FormDateField,
   FormFieldGroup,
   FormSelect,
   FormSwitch,
@@ -16,6 +17,7 @@ export const { useAppForm, withForm } = createFormHook({
   fieldComponents: {
     TextField: FormTextField,
     AmountInput: FormAmountInput,
+    DateField: FormDateField,
     Select: FormSelect,
     Switch: FormSwitch,
     Group: FormFieldGroup,
