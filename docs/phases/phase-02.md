@@ -203,7 +203,7 @@ Taken from a review of all screens in `docs/design/`. "Seen in" names one or two
 | `ResponsiveOverlay` | Chooses one of the three above by screen width | Adding and editing |
 | `ConfirmDialog` | Normal, destructive; built from `Dialog` | Cancel invite |
 | `Popover` | Placed beside its button | Calendar on the web |
-| `ResponsivePopover` | `Popover` on the web, `BottomSheet` on a phone | List of homes |
+| `ResponsivePopover` | `Popover` on the web, small or wide, `BottomSheet` on a phone | List of homes, calendar of Expenses |
 | `Menu` | List of options under a button | Filters, profile |
 
 ### Lists and data
@@ -250,7 +250,7 @@ They also belong in `packages/ui`, but are built when a screen first needs them.
 
 | Component | Phase | Notes |
 | --- | --- | --- |
-| `MonthGrid` | 5, built | Twelve months with arrows for the year. Phase 9 adds a second line for amounts |
+| `MonthGrid` | 5, built | Twelve months with arrows for the year. A month that cannot be opened is disabled. Phase 9 adds a second line for amounts |
 | `DayCalendar` | 5, built | One day; optional dots; a month with arrows, or exactly the days of a budget month |
 | `DateField` | 5, built | `PickerField` that opens `DayCalendar` beside it on the web and in a sheet on a phone |
 | `LineChart` | 9 | Highlighted line, comparison line, colored zone |

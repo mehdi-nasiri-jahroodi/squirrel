@@ -3,7 +3,7 @@ import { formatShortDate, useTranslation } from "@squirrel/i18n";
 import type { CalendarDate } from "@squirrel/schemas";
 import { Button, FieldRow, Icon, ListGroup, SectionHeader } from "@squirrel/ui";
 import { useSelector } from "@tanstack/react-form";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { flushSync } from "react-dom";
 import { EVERYONE } from "./expense-form-schema";
 import type { ExpenseFormApi } from "./use-expense-form";
@@ -69,10 +69,10 @@ export function ExpenseDetails({
   form,
   home,
   today,
-  startsOpen,
-}: DetailsProps & { startsOpen: boolean }) {
+  isOpened,
+  onOpen,
+}: DetailsProps & { isOpened: boolean; onOpen: () => void }) {
   const { t, i18n } = useTranslation();
-  const [isOpened, setIsOpened] = useState(startsOpen);
   const group = useRef<HTMLDivElement>(null);
   const { date, paidBy, forWhom, note, isRefund } = useSelector(form.store, ({ values }) => values);
   // The line does not name these, so they are never hidden, such as after a phone was turned.
@@ -87,7 +87,7 @@ export function ExpenseDetails({
 
   function open() {
     // At once, because "Change" disappears and would take the focus with it.
-    flushSync(() => setIsOpened(true));
+    flushSync(onOpen);
     group.current?.focus();
   }
 

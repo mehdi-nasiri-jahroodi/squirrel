@@ -8,11 +8,12 @@ Last updated: 2027-01-02.
 
 - **Done:** step 1, adding and listing in the API, with the migration `0005_expenses.sql`. Its tests prove the rules of "Saving twice", adults as payers, archived rows, and every ID of another home when adding.
 - **Done:** step 2, changing, deleting and undo in the API. Its tests prove every row of "Changing, deleting and undo", also at the same moment, archived rows when editing, and every ID of another home.
-- **Done:** step 3, both bars, "More", the profile menu, switching homes, and the month as a list with arrows and totals. Its browser tests prove the right month in the time zone of the home and with a start day of 25. That item stays open until filters and search exist, because its total must fit them too. Until step 7, the arrows are also shown on a phone, and from 1024 px the list stands in for the table of step 8.
+- **Done:** step 3, both bars, "More", the profile menu, switching homes, and the month as a list with arrows and totals. Its browser tests prove the right month in the time zone of the home and with a start day of 25. That item stays open until filters and search exist, because its total must fit them too. From 1024 px the list stands in for the table of step 8.
 - **Done:** step 4, `DayCalendar`, `MonthGrid` and `DateField`, in the kitchen sink only. Browser tests prove the keyboard, right to left, a budget month from 25 January to 24 February in one grid, devices in other time zones, and that the calendar is downloaded only when it is opened.
 - **Done:** step 5, the form for a new expense, the four categories, the refund switch and "Undo". Its browser tests prove three taps plus the amount, a lost answer, two homes and only the keyboard. Open: "Save" above the keyboard of a real phone. The owner saw the first version on 2027-01-02 and changed four things: the look of a chosen category, typing too many decimals, the locked form after a lost answer, and long names. They are built; the owner has not seen them yet. What has no drawing is listed in `docs/design/README.md`.
 - **Done:** step 6, changing, refunding and deleting, with "Undo" and the message about another change, and the hint for a pasted minus. Its browser tests prove two people with the same expense against the real API, a lost answer to changing, deleting and "Undo", and an old category or person that stays. The owner saw pictures of these screens on 2027-01-02 and changed the two about a change by someone else. They were never drawn and are listed in `docs/design/README.md`. "A refund lowers the total of its category" stays open: the total of the month and the day is proven, but no screen shows one for a category until the filters of step 7.
-- **Remains:** steps 7 to 9. The owner saw the first version of "More", the profile menu and the list on the web on 2027-01-02 and accepted them.
+- **Done:** the first part of step 7, choosing a month or a day. It is split into two pull requests, so each can be reviewed in about ten minutes. Browser tests prove the days of a budget month that starts on day 25, the keyboard, the back button on a phone, and that the calendar is downloaded only when it is opened. The owner has not seen it yet; what has no drawing is listed in `docs/design/README.md`.
+- **Remains:** the second part of step 7, filters and search, and steps 8 and 9. The owner saw the first version of "More", the profile menu and the list on the web on 2027-01-02 and accepted them.
 
 **Goal:** adding an expense takes three taps plus the amount. Everyone in the home sees the same list for the month, and can correct, delete and filter it.
 
@@ -200,6 +201,9 @@ The app creates the ID. The server inserts only if the ID is free, in one statem
 - `MonthGrid` shows twelve months, `DayCalendar` the days. Both take and give calendar dates as text, never a `Date`, so no time zone can move a day.
 - A dot marks days with expenses; today has an outline. Choosing a day shows only that day, and "Show all of January" leads back.
 - **If the month starts on another day,** the days of that budget month stand in one grid, such as 25 January to 24 February.
+- **Choosing a month** shows it at once and leaves the calendar open, because a day of that month can be next. Choosing a day closes it.
+- **The arrows on the web** move one day while only a day is shown, also into the next month. A phone has no arrows, as drawn.
+- **A message after saving or "Undo"** names the day of the expense when the month or day on screen does not show it.
 - **Loaded only when opened,** because it is about 20 KB compressed.
 - Words for months and days come from `packages/i18n`.
 - `DateField` opens the same `DayCalendar` in a form.
@@ -212,10 +216,10 @@ The app creates the ID. The server inserts only if the ID is free, in one statem
 - **With more than one home,** the form names the home under its title.
 - **Typing an amount:** letters, spaces and a minus are not accepted. A digit beyond the decimals of the currency does not appear, and a quiet hint says "Write thousands without a separator, such as 1250." until the amount changes. Screen readers say it at once. A second separator stays visible and is refused on saving.
 - **Pasting an amount:** only one amount is accepted, with a currency around it, such as "Fr. 50" or "12,50 EUR"; the currency is left out. 1 250 becomes 1250, and "25,-" becomes 25, because this dash stands for the cents. Anything else, such as 1,250 or 5-10, is refused as a whole with the same hint, and what stood there before stays.
-- **Pasting a minus,** such as -25, −25, 25- or (25), is refused as a whole with its own hint: "For money back, turn on Refund." The app does not turn the switch on by itself, because a bank statement shows normal costs with a minus too. With the switch on, -25 is accepted as 25, because it then means the same. The hint also comes for a minus typed beside an amount, which looks the same to the app as -25 pasted over 25. The owner decided the refusal on 2027-01-02.
+- **Pasting a minus,** such as -25, −25, 25- or (25), is refused as a whole with its own hint: "For money back, turn on Refund." The app does not turn the switch on by itself, because a bank statement shows normal costs with a minus too. With the switch on, -25 is accepted as 25, because it then means the same. On a phone, the hint also opens the details, where the switch is. The hint also comes for a minus typed beside an amount, which looks the same to the app as -25 pasted over 25. The owner decided the refusal on 2027-01-02.
 - **Saving checks the decimals again,** because removing a separator from 1,2.50 leaves 1,250. This is the same for every amount field of the app.
 - **Refund** is a switch and saves the amount as negative.
-- **After saving,** the form closes, Expenses opens, and a message offers "Undo". If the expense belongs to another month than the one shown, the message names its day.
+- **After saving,** the form closes, Expenses opens, and a message offers "Undo". If the month or day on screen does not show the expense, the message names its day.
 - **"Save and add another"** on the web empties the form, keeps the date, and uses a new ID.
 - **A failed save** keeps the form, its content and its ID. Whether it can be edited depends on the answer; see "Saving twice".
 

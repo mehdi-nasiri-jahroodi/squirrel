@@ -73,9 +73,16 @@ type FormAmountInputProps = Omit<
   currency: Currency;
   // Whether the switch for money back is on. Without it, a pasted minus is refused.
   isRefund: boolean;
+  // When the hint about that switch appears.
+  onMinusRefused?: () => void;
 };
 
-export function FormAmountInput({ currency, isRefund, ...props }: FormAmountInputProps) {
+export function FormAmountInput({
+  currency,
+  isRefund,
+  onMinusRefused,
+  ...props
+}: FormAmountInputProps) {
   const { t, i18n } = useTranslation();
   const { state, handleChange, handleBlur } = useValueField<string>("string");
   // Someone who means 1,250 or -25 must learn why it does not appear.
@@ -86,7 +93,8 @@ export function FormAmountInput({ currency, isRefund, ...props }: FormAmountInpu
   function changeText(typed: string) {
     const change = changeAmountText(state.value, typed, currency, isRefund);
     if (change.refusal) setRefusal(change.refusal);
-    else if (change.text !== state.value) {
+    if (change.refusal === "minus") onMinusRefused?.();
+    if (!change.refusal && change.text !== state.value) {
       setRefusal(undefined);
       handleChange(change.text);
     }

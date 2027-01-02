@@ -1,116 +1,83 @@
-import { type Household, type Me, useExpenses, useHousehold, useMe } from "@squirrel/api-client";
-import { budgetMonthPeriod, shiftMonth, sumAmounts } from "@squirrel/core";
-import { formatMonth, useTranslation } from "@squirrel/i18n";
-import type { BudgetMonth } from "@squirrel/schemas";
-import {
-  Amount,
-  Button,
-  EmptyState,
-  IconButton,
-  PageHeader,
-  type PageHeaderProps,
-} from "@squirrel/ui";
-import { useNavigate } from "@tanstack/react-router";
-import type { ReactElement } from "react";
-import { HomeSwitcher } from "../../shared/home-switcher";
+import { type Household, type Me, useExpenses, useHousehold } from "@squirrel/api-client";
+import { budgetMonthPeriod, sumAmounts } from "@squirrel/core";
+import { formatCalendarDate, formatMonth, useTranslation } from "@squirrel/i18n";
+import { Amount, Button, Chip, EmptyState } from "@squirrel/ui";
 import { LoadState } from "../../shared/load-state";
 import { useOpenHome } from "../../shared/open-home";
 import { Page } from "../../shared/page";
 import { useOpenExpenseForm } from "./expense-form-opener";
 import { ExpenseList } from "./expense-list";
-import { canOpenMonth } from "./open-month";
+import { ExpensesHeader, PeriodHeader } from "./expenses-header";
+import type { OpenMonth } from "./open-month";
 import { useOpenMonth } from "./use-open-month";
+import { useShowPeriod } from "./use-show-period";
 
-function ExpensesHeader(props: Pick<PageHeaderProps, "title" | "titleActions">) {
-  const home = useOpenHome();
-  const hasSeveralHomes = (useMe().data?.households.length ?? 0) > 1;
-  if (!home || !hasSeveralHomes) return <PageHeader {...props} />;
-
-  const above = {
-    title: home.name,
-    menu: (button: ReactElement) => <HomeSwitcher openHomeId={home.id} trigger={button} />,
-  };
-  return <PageHeader above={above} {...props} />;
-}
-
-type MonthArrowsProps = { month: BudgetMonth; home: Household };
-
-function MonthArrows({ month, home }: MonthArrowsProps) {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const arrow = (next: BudgetMonth) => ({
-    variant: "neutral" as const,
-    disabled: !canOpenMonth(next, home.monthStartDay),
-    onClick: () =>
-      void navigate({
-        to: "/homes/$householdId/expenses",
-        params: { householdId: home.id },
-        search: { month: next },
-      }),
-  });
-
-  return (
-    <div className="flex gap-2">
-      <IconButton
-        icon="chevron_left"
-        label={t("expenses.previous_month.action")}
-        {...arrow(shiftMonth(month, -1))}
-      />
-      <IconButton
-        icon="chevron_right"
-        label={t("expenses.next_month.action")}
-        {...arrow(shiftMonth(month, 1))}
-      />
-    </div>
-  );
-}
-
-function OneMonth({ home }: { home: Household }) {
+// The words for the month or day shown.
+function usePeriodTexts({ thisMonth, month, day }: OpenMonth) {
   const { t, i18n } = useTranslation();
-  const { today, thisMonth, month } = useOpenMonth(home);
-  const { addExpense, changeExpense } = useOpenExpenseForm();
-  const expenses = useExpenses(home.id, budgetMonthPeriod(month, home.monthStartDay));
-
   // The year matters only when it is another one.
   const isThisYear = month.slice(0, 4) === thisMonth.slice(0, 4);
   const monthInText = formatMonth(month, i18n.language, isThisYear ? "name" : "long");
+  const showMonth = t("expenses.show_month.action", { month: monthInText });
+  if (!day) {
+    return {
+      total: t("expenses.total.label", { month: monthInText }),
+      empty: t("expenses.empty.title", { month: monthInText }),
+      showMonth,
+    };
+  }
+  const dayInText = formatCalendarDate(day, i18n.language);
+  return {
+    total: t("expenses.day_total.label", { day: dayInText }),
+    empty: t("expenses.empty_day.title", { day: dayInText }),
+    showMonth,
+  };
+}
+
+function ExpensesOfMonth({ home }: { home: Household }) {
+  const { t } = useTranslation();
+  const open = useOpenMonth(home);
+  const { today, month, day } = open;
+  const texts = usePeriodTexts(open);
+  const show = useShowPeriod(home.id);
+  const { addExpense, changeExpense } = useOpenExpenseForm();
+  const expenses = useExpenses(home.id, budgetMonthPeriod(month, home.monthStartDay));
+  const shown = day ? expenses.data?.filter(({ date }) => date === day) : expenses.data;
   const currency = home.displayCurrency;
 
   return (
     <>
       <div className="grid gap-4 md:flex md:items-center md:justify-between">
-        <ExpensesHeader
-          title={
-            <>
-              {/* Short, so the arrows fit beside every month and stay in their place. */}
-              <span className="md:hidden">
-                {formatMonth(month, i18n.language, isThisYear ? "name" : "short")}
-              </span>
-              <span className="hidden md:inline">{formatMonth(month, i18n.language)}</span>
-            </>
-          }
-          titleActions={<MonthArrows month={month} home={home} />}
-        />
+        <PeriodHeader open={open} home={home} expenses={expenses.data} />
         {/* Always there, so screen readers say the new month after an arrow. */}
         <div aria-live="polite">
-          {expenses.data && (
+          {shown && (
             <p className="flex items-center justify-between gap-4 md:grid md:justify-items-end md:gap-0">
-              <span className="text-sm text-text-muted">
-                {t("expenses.total.label", { month: monthInText })}
-              </span>
-              <Amount
-                size="large"
-                money={{ amountMinor: sumAmounts(currency, expenses.data), currency }}
-              />
+              <span className="text-sm text-text-muted">{texts.total}</span>
+              <Amount size="large" money={{ amountMinor: sumAmounts(currency, shown), currency }} />
             </p>
           )}
         </div>
       </div>
-      {!expenses.data && <LoadState errorText={t("expenses.page.error")} load={expenses} />}
-      {expenses.data?.length === 0 && (
+      {day && (
+        <div className="flex">
+          <Chip
+            trailingIcon="close"
+            onClick={(event) => {
+              // This button goes, and would take the focus with it.
+              event.currentTarget.closest("main")?.focus({ preventScroll: true });
+              show({ month });
+            }}
+          >
+            {texts.showMonth}
+          </Chip>
+        </div>
+      )}
+      {!shown && <LoadState errorText={t("expenses.page.error")} load={expenses} />}
+      {shown?.length === 0 && (
         <EmptyState
           icon="receipt_long"
-          title={t("expenses.empty.title", { month: monthInText })}
+          title={texts.empty}
           action={
             <Button icon="add" onClick={addExpense}>
               {t("expense_form.add.action")}
@@ -118,8 +85,14 @@ function OneMonth({ home }: { home: Household }) {
           }
         />
       )}
-      {expenses.data && (
-        <ExpenseList expenses={expenses.data} home={home} today={today} onOpen={changeExpense} />
+      {shown && (
+        <ExpenseList
+          expenses={shown}
+          home={home}
+          today={today}
+          isOneDay={day !== undefined}
+          onOpen={changeExpense}
+        />
       )}
     </>
   );
@@ -128,7 +101,7 @@ function OneMonth({ home }: { home: Household }) {
 function ExpensesOfHome({ id }: Me["households"][number]) {
   const { t } = useTranslation();
   const home = useHousehold(id);
-  if (home.data) return <OneMonth home={home.data} />;
+  if (home.data) return <ExpensesOfMonth home={home.data} />;
 
   return (
     <>

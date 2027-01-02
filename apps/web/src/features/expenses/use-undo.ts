@@ -1,12 +1,12 @@
 import { RequestError, UnclearSaveError } from "@squirrel/api-client";
 import { useTranslation } from "@squirrel/i18n";
-import { useToast } from "@squirrel/ui";
+import { type ToastMessage, useToast } from "@squirrel/ui";
 import { useFailureToast } from "../../shared/use-failure-toast";
 
 type Undoing = {
   // Is told whether an earlier try may have worked already.
   request: (mayBeSaved: boolean) => Promise<unknown>;
-  readDoneText: () => string;
+  describeDone: () => Pick<ToastMessage, "title" | "text">;
   unclearText: string;
   // When someone else was faster, so that undoing would take back their change.
   tooLate: { code: RequestError["code"]; text: string };
@@ -20,10 +20,10 @@ export function useUndo() {
   const sayWhatFailed = useFailureToast();
 
   async function run(undoing: Undoing, mayBeSaved: boolean) {
-    const { request, readDoneText, unclearText, tooLate } = undoing;
+    const { request, describeDone, unclearText, tooLate } = undoing;
     try {
       await request(mayBeSaved);
-      showToast({ title: readDoneText() });
+      showToast(describeDone());
     } catch (cause) {
       if (cause instanceof UnclearSaveError) {
         showToast({

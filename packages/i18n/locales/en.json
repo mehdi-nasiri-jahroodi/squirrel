@@ -224,7 +224,7 @@
     "note": {
       "label": "Shop or note"
     },
-    "other_month": {
+    "other_day": {
       "text": "On {{day}}"
     },
     "page": {
@@ -275,24 +275,51 @@
     }
   },
   "expenses": {
+    "calendar": {
+      "title": "Choose a month or a day"
+    },
+    "day_total": {
+      "label": "Total spent on {{day}}"
+    },
     "empty": {
       "title": "No expenses in {{month}}"
+    },
+    "empty_day": {
+      "title": "No expenses on {{day}}"
+    },
+    "has_expenses": {
+      "label": "has expenses"
     },
     "header": {
       "title": "Expenses"
     },
+    "next_day": {
+      "action": "Next day"
+    },
     "next_month": {
       "action": "Next month"
+    },
+    "one_day": {
+      "title": "Or one day in {{month}}"
     },
     "page": {
       "error": "The expenses could not be loaded. Check your connection, or try again in a minute.",
       "title": "Expenses, {{home}}"
+    },
+    "previous_day": {
+      "action": "Previous day"
     },
     "previous_month": {
       "action": "Previous month"
     },
     "row": {
       "text": "{{payer}}, {{note}}"
+    },
+    "show_month": {
+      "action": "Show all of {{month}}"
+    },
+    "show_today": {
+      "action": "Go to today"
     },
     "today": {
       "label": "Today"

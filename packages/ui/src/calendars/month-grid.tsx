@@ -9,12 +9,14 @@ export type MonthGridProps = {
   // The year shown. It can differ from the year of the chosen month.
   year: number;
   onYearChange: (year: number) => void;
+  // For a month that cannot be opened. Every month can be chosen without it.
+  isDisabled?: (month: string) => boolean;
 };
 
 const MONTH_NUMBERS = Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, "0"));
 
 // The twelve months of a year, with arrows for the year before and after.
-export function MonthGrid({ value, onChange, year, onYearChange }: MonthGridProps) {
+export function MonthGrid({ value, onChange, year, onYearChange, isDisabled }: MonthGridProps) {
   const { t, i18n } = useTranslation();
   const yearName = formatMonth(`${year}-01`, i18n.language, "year");
 
@@ -46,8 +48,9 @@ export function MonthGrid({ value, onChange, year, onYearChange }: MonthGridProp
               key={number}
               type="button"
               aria-pressed={month === value}
+              disabled={isDisabled?.(month)}
               onClick={() => onChange(month)}
-              className="pressable focus-ring min-h-11 rounded-md font-medium text-text-muted aria-pressed:rounded-pill aria-pressed:bg-brand aria-pressed:font-bold aria-pressed:text-on-brand md:min-h-12"
+              className="pressable focus-ring min-h-11 rounded-md font-medium text-text-muted aria-pressed:rounded-pill aria-pressed:bg-brand aria-pressed:font-bold aria-pressed:text-on-brand disabled:opacity-50 md:min-h-12"
             >
               {formatMonth(month, i18n.language, "short_name")}
             </button>

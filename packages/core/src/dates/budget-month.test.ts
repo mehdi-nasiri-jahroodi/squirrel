@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { budgetMonthOf, budgetMonthPeriod, countDays } from "./budget-month";
+import { budgetMonthOf, budgetMonthPeriod, countDays, shiftDay } from "./budget-month";
 
 test.each([
   [1, "2027-01-31", "2027-01", "2027-01-01", "2027-01-31"],
@@ -54,4 +54,13 @@ test.each([
   { start: "2027-03-01", end: "2027-03-31", days: 31 },
 ])("$start to $end has $days days", ({ start, end, days }) => {
   expect(countDays({ start, end })).toBe(days);
+});
+
+test.each([
+  ["2027-01-31", 1, "2027-02-01"],
+  ["2027-01-01", -1, "2026-12-31"],
+  ["2028-02-28", 1, "2028-02-29"],
+  ["2027-03-01", -1, "2027-02-28"],
+])("%s moved by %p days is %s", (date, count, moved) => {
+  expect(shiftDay(date, count)).toBe(moved);
 });

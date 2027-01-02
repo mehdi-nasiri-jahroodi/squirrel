@@ -1,6 +1,12 @@
 export { readAmount, type AmountProblem, type ReadAmount } from "./amounts/read-amount";
 export { sumAmounts } from "./amounts/sum-amounts";
-export { budgetMonthOf, budgetMonthPeriod, shiftMonth, type Period } from "./dates/budget-month";
+export {
+  budgetMonthOf,
+  budgetMonthPeriod,
+  shiftDay,
+  shiftMonth,
+  type Period,
+} from "./dates/budget-month";
 export { calendarDateIn } from "./dates/calendar-date";
 export { groupByDay } from "./expenses/group-by-day";
 export { rankCategories } from "./expenses/rank-categories";

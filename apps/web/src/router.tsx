@@ -1,5 +1,10 @@
 import { useMe } from "@squirrel/api-client";
-import { type BudgetMonth, budgetMonthSchema } from "@squirrel/schemas";
+import {
+  type BudgetMonth,
+  budgetMonthSchema,
+  type CalendarDate,
+  calendarDateSchema,
+} from "@squirrel/schemas";
 import {
   createRootRoute,
   createRoute,
@@ -119,13 +124,16 @@ const homeRoute = createRoute({
   path: "/",
   component: HomeStart,
 });
+type OpenPeriod = { month?: BudgetMonth; day?: CalendarDate };
 const expensesRoute = createRoute({
   getParentRoute: () => oneHomePages,
   path: "/expenses",
-  // Without a month, or with a wrong one, the page shows the current one.
-  validateSearch: ({ month }: Record<string, unknown>): { month?: BudgetMonth } => {
-    const asked = budgetMonthSchema.safeParse(month);
-    return asked.success ? { month: asked.data } : {};
+  // A month or one day. Without either, or with a wrong one, the page shows the current month.
+  validateSearch: ({ month, day }: Record<string, unknown>): OpenPeriod => {
+    const askedDay = calendarDateSchema.safeParse(day);
+    if (askedDay.success) return { day: askedDay.data };
+    const askedMonth = budgetMonthSchema.safeParse(month);
+    return askedMonth.success ? { month: askedMonth.data } : {};
   },
   component: ExpensesPage,
 });
