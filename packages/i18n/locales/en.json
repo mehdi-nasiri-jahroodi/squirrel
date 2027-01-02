@@ -96,7 +96,7 @@
       "action": "Previous month"
     },
     "row": {
-      "text": "{{category}}, {{payer}}"
+      "text": "{{payer}}, {{note}}"
     },
     "today": {
       "label": "Today"

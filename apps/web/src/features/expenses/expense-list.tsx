@@ -11,15 +11,16 @@ function ExpenseRow({ expense, home }: ExpenseRowProps) {
   const { t } = useTranslation();
   const describeCategory = useCategoryLook();
   const category = home.categories.find(({ id }) => id === expense.categoryId);
-  const payer = home.members.find(({ id }) => id === expense.paidBy);
   // Someone who was added a moment ago can be missing until the home loads again.
+  const payer = home.members.find(({ id }) => id === expense.paidBy)?.displayName;
+  const note = expense.description;
   const { label, icon } = describeCategory(category);
 
   return (
     <ListRow
       icon={icon}
-      title={expense.description ?? label}
-      help={payer ? t("expenses.row.text", { category: label, payer: payer.displayName }) : label}
+      title={label}
+      help={payer && note ? t("expenses.row.text", { payer, note }) : (payer ?? note ?? "")}
       value={<Amount money={expense} />}
     />
   );

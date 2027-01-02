@@ -1,4 +1,5 @@
 import { AxeBuilder } from "@axe-core/playwright";
+import { MAX_DESCRIPTION_LENGTH } from "@squirrel/schemas";
 import { expect, test } from "bun:test";
 import type { Page } from "playwright";
 import { homePage } from "./home-page.ts";
@@ -83,8 +84,8 @@ test("expenses of the real API are shown in their month, and only there", async 
   await page.reload();
   await page.getByRole("heading", { name: "Today" }).waitFor();
   expect(await page.getByRole("main").getByRole("listitem").allInnerTexts()).toEqual([
-    "Groceries\nGroceries, Alex\n-€6.20",
-    "Weekly shop\nGroceries, Alex\n€46.20",
+    "Groceries\nAlex\n-€6.20",
+    "Groceries\nAlex, Weekly shop\n€46.20",
   ]);
   expect(await page.getByText("€40.00").count()).toBe(2);
 
@@ -99,11 +100,43 @@ test("rows stand under their day, with a total for each day and the month", asyn
   expect(period).toEqual({ start: "2027-01-01", end: "2027-01-31" });
 
   expect(await page.locator("main section").allInnerTexts()).toEqual([
-    "Today\n€46.20\nSupermarket\nGroceries, Sam\n€34.20\nDining out\nDining out, Alex in Oak Street\n€12.00",
-    "Friday 15 January\n-€25.00\nReturned shoes\nShopping, Sam\n-€25.00",
+    "Today\n€46.20\nGroceries\nSam, Supermarket\n€34.20\nDining out\nAlex in Oak Street\n€12.00",
+    "Friday 15 January\n-€25.00\nShopping\nSam, Returned shoes\n-€25.00",
   ]);
   const total = page.locator("main [aria-live]");
   expect(await total.innerText()).toBe("Total spent in January\n€21.20");
+});
+
+test("a payer who is not loaded yet leaves no empty comma", async () => {
+  const unknown = { paidBy: "new-person", date: "2027-01-16", amountMinor: 1200 };
+  const { page } = await openExpenses("2027-01-16T12:00Z", {
+    expenses: [buildExpense(OAK, { ...unknown, description: "Lunch" }), buildExpense(OAK, unknown)],
+  });
+  const rows = page.getByRole("main").getByRole("listitem");
+  await rows.first().waitFor();
+  expect(await rows.allInnerTexts()).toEqual(["Rent\nLunch\n€12.00", "Rent\n€12.00"]);
+});
+
+test.each([
+  { kind: "many words", note: "Bread and cheese ".repeat(12).slice(0, MAX_DESCRIPTION_LENGTH - 1) },
+  { kind: "one word", note: "x".repeat(MAX_DESCRIPTION_LENGTH) },
+])("on a phone, the longest note of $kind is shown whole beside its amount", async ({ note }) => {
+  await getPage().setViewportSize(PHONE);
+  const { page } = await openExpenses("2027-01-16T12:00Z", {
+    expenses: [buildExpense(OAK, { description: note, amountMinor: 123456 })],
+  });
+  const row = page.getByRole("main").getByRole("listitem");
+  const text = row.getByText(note);
+  const [whole, shown, amount] = [
+    await row.boundingBox(),
+    await text.boundingBox(),
+    await row.getByText("€1,234.56").boundingBox(),
+  ];
+  if (!whole || !shown || !amount) throw new Error("A part of the row is not visible");
+  expect(whole.x + whole.width).toBe(PHONE.width - 16);
+  expect(shown.x + shown.width).toBeLessThanOrEqual(amount.x);
+  expect(amount.x + amount.width).toBe(whole.x + whole.width - 16);
+  expect(await text.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
 });
 
 test.each([
